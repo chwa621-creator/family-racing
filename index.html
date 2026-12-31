@@ -2523,10 +2523,12 @@ const G3 = (() => { try {
   }
   // 경주: 핸들을 꺾은 정도마다 한 번만 그려 두고 다시 써요
   const FS = 400, TURNS = 6, SPINS = 30, film = new Map();
-  function frame(p) {
+  // 달리는 중에 자주 쓰는 모습은 카운트다운 동안 미리 찍어 둬요
+  function* warm(all) { for (const f of [0, 1, 2]) for (let n = 0; n <= TURNS; n++) for (const s of n ? [1, -1] : [1]) for (const p of all) { const lite = p.bot ? 2 : 1; if (n % lite || (f > 1 && p.bot)) continue; const k = frame(p, [n * s, f]); if (p.bot) City.load(k); yield; } }
+  function frame(p, want) {
     const lite = p.bot ? 2 : 1, FS = p.bot ? 320 : 400; // 컴퓨터 차 다섯 대는 조금 작게, 듬성듬성 찍어서 메모리를 아껴요
-    const r = Math.round((pose(p).spin || 0) * SPINS / lite) * lite % SPINS; // 맞아서 빙글 도는 중이면 돌아간 각도
-    const n = r ? 0 : Math.round((p.lean || 0) * TURNS / lite) * lite, f = p.boost > 0 ? 1 + (lite > 1 ? 0 : Math.floor(performance.now() / 70) % 2) : 0, key = p.who + n + '|' + f + '|' + r + '|' + lite;
+    const r = want ? 0 : Math.round((pose(p).spin || 0) * SPINS / lite) * lite % SPINS; // 맞아서 빙글 도는 중이면 돌아간 각도
+    const n = want ? want[0] : r ? 0 : Math.round((p.lean || 0) * TURNS / lite) * lite, f = want ? want[1] : p.boost > 0 ? 1 + (lite > 1 ? 0 : Math.floor(performance.now() / 70) % 2) : 0, key = p.who + n + '|' + f + '|' + r + '|' + lite;
     let k = film.get(key);
     if (!k) {
       const a = n / TURNS, more = tall(p.who) + (kind[p.who] === 'f1' ? Math.abs(Math.sin(r / SPINS * Math.PI * 2)) * 1.3 : Math.abs(Math.sin(r / SPINS * Math.PI * 2)) * .6); // 긴 포뮬러카는 옆모습이 잘리지 않게 넓게 찍어요
@@ -2553,7 +2555,7 @@ const G3 = (() => { try {
       return { v:a.v, i:a.i, e:b.v, ei:b.i, H, r:r || .95, skin:'#' + skin.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('') };
     } finally { keepRaw = false; }
   }
-  return { hero, frame, attach, show, paint, car, film, shoot, glc, big, dress, headOf };
+  return { hero, frame, warm, attach, show, paint, car, film, shoot, glc, big, dress, headOf };
 } catch (e) { console.warn('3D를 쓸 수 없어 2D로 보여 줘요:', e); document.querySelectorAll('#hero svg').forEach(s => s.style.display = ''); document.querySelectorAll('#hero canvas').forEach(k => k.remove()); return null; } })();
 
 // 선수와 차 색
@@ -4401,7 +4403,7 @@ const FAR = {
 const City = (() => {
   const M = 285, SL = SEG / M, PRE = 80, POST = 900, TEX = 1024; // 게임 길이 285 = 1m, 한 칸 = 0.7m
   const cvs = $('world');
-  let fine = true, level = 0, tickN = 0, lastSM = null; const MP = [1.05, .8, .6, .6, .42]; // 화질 단계: 그릴 점의 수(백만)
+  let fine = true, level = 0, tickN = 0, lastSM = null; const Q = [[1.05, 4, 1.1, 34], [.82, 4, 1.4, 44], [.64, 2, 1.8, 56], [.5, 2, 2.3, 70], [.36, 2, 3, 90]], MP = Q.map(q => q[0]); // 화질 단계: 그릴 점의 수(백만), 가장자리 다듬기, 이보다 작게 보이면 안 그리는 크기(점), 이보다 작으면 간단한 모양으로 그리는 크기(점)
   let gl = null, state = 0, prog = {}, mesh = {}, road = null, path = null, pathTex, texArr, pano, fbo = {}, shadowSize = 1536, N = 0, zoneAt = [], builtFor = null;
   const V = (...a) => a, mixN = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mixN(v, b[i], t));
   const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
@@ -4417,11 +4419,11 @@ float ss(float a,float b,float x){ x=clamp((x-a)/(b-a),0.,1.); return x*x*(3.-2.
   const PATH = `uniform sampler2D uPath; uniform mat4 uVP; uniform vec2 uMirror; uniform float uTime;
 vec4 track(float along){ float f=max(along/${SL.toFixed(6)}+${PRE}.,0.); int i=int(f); f-=float(i); return mix(texelFetch(uPath,ivec2(i&1023,i>>10),0),texelFetch(uPath,ivec2((i+1)&1023,(i+1)>>10),0),f); }
 `;
-  const LIGHT = `uniform sampler2DArray uTex; uniform sampler2DShadow uShadow; uniform mat4 uSM; uniform vec3 uCam,uSun,uSunC,uZen,uHor,uAmbG; uniform float uFogD,uNight,uTime,uExp; uniform vec4 uCar; uniform vec2 uMirror;
+  const LIGHT = `uniform sampler2DArray uTex; uniform sampler2DShadow uShadow; uniform mat4 uSM; uniform vec3 uCam,uSun,uSunC,uZen,uHor,uAmbG; uniform float uFogD,uNight,uTime,uExp; uniform vec4 uCar; uniform vec2 uMirror; uniform float uRich;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 vec3 skyCol(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uZen,1.-exp(-h*3.2)); float s=max(dot(d,uSun),0.); return c+uSunC*(pow(s,6.)*.10+pow(s,64.)*.35)*(1.-uNight); }
-float shadow(vec3 w){ vec3 q=(uSM*vec4(w,1.)).xyz*.5+.5; if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99)))) return 1.; float t=1./${shadowSize}.,s=0.;
- s+=texture(uShadow,q+vec3(-.7,-.3,0)*t); s+=texture(uShadow,q+vec3(.3,-.7,0)*t); s+=texture(uShadow,q+vec3(.7,.3,0)*t); s+=texture(uShadow,q+vec3(-.3,.7,0)*t);
+float shadow(vec3 w){ vec3 q=(uSM*vec4(w,1.)).xyz*.5+.5; if(any(lessThan(q,vec3(.01)))||any(greaterThan(q,vec3(.99)))) return 1.; float t=1./${shadowSize}.,s=0.; if(uRich<.5) s=texture(uShadow,q)*4.; else {
+ s+=texture(uShadow,q+vec3(-.7,-.3,0)*t); s+=texture(uShadow,q+vec3(.3,-.7,0)*t); s+=texture(uShadow,q+vec3(.7,.3,0)*t); s+=texture(uShadow,q+vec3(-.3,.7,0)*t); }
  vec2 e=abs(q.xy-.5)*2.; return mix(s*.25,1.,ss(.8,.97,max(e.x,e.y))); }
 vec3 lamps(vec3 t,vec3 n){ if(uNight<.01) return vec3(0.); float a=mod(t.z+12.,24.)-12.,s=t.x<0.?-1.:1.; vec3 l=vec3(s*8.6-t.x,6.4-t.y,-a); float d=dot(l,l);
  vec3 c=vec3(1.,.62,.3)*34./(d+10.); float hz=max(t.z-uCar.z,0.),hx=t.x-uCar.x; // 헤드라이트
@@ -4469,7 +4471,7 @@ void main(){ if(uMirror.x>1.5?vW.y>uMirror.y:(uMirror.x>.5&&vT.y<uMirror.y)) dis
     depth:[null, `uniform sampler2DArray uTex; in vec3 vW,vN,vC,vT; in vec2 vU; in float vE; flat in float vL,vS; void main(){ if(int(vL+.5)==8&&texture(uTex,vec3(vU,8.)).a<.4) discard; }`],
     road:[PATH + `layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; out vec3 vW,vT; out vec4 vC; out float vK;
 void main(){ vec4 g=track(aP.z); float h=aP.y; if(uMirror.x>1.5) h=2.*(uMirror.y-g.y)-h; else if(uMirror.x>.5) h=2.*uMirror.y-h; vec3 w=g.xyz+vec3(cos(g.w)*aP.x,h,-sin(g.w)*aP.x); vW=w; vT=aP.xyz; vC=aC; vK=aP.w; gl_Position=uVP*vec4(w,1.); }`,
-    LIGHT + `uniform sampler2D uRefl; uniform vec2 uRes; uniform float uRich; uniform vec4 uLane; in vec3 vW,vT; in vec4 vC; in float vK; out vec4 o;
+    LIGHT + `uniform sampler2D uRefl; uniform vec2 uRes; uniform vec4 uLane; in vec3 vW,vT; in vec4 vC; in float vK; out vec4 o;
 float line(float x,float at,float w){ float f=fwidth(x); return ss(w+f,w-f,abs(x-at)); }
 void main(){ if(uMirror.x>1.5?vW.y>uMirror.y:(uMirror.x>.5&&vT.y<uMirror.y)) discard;
  vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(n.y<0.) n=-n; vec3 v=normalize(uCam-vW); float x=vT.x,ax=abs(x),z=vT.z; vec3 alb; float gls=.06,wet=vC.a,stone=vK;
@@ -5374,7 +5376,26 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
     const tan = [.8, .66, .4]; tube([x, h + .085, -.005], [x, h + .1, -.005], .235, .225, tan, 0, 16); tube([x, h + .1, -.005], [x, h + .235, -.01], .13, .105, tan, 0, 12); tube([x, h + .1, -.005], [x, h + .135, -.005], .134, .13, TE, 0, 12); // 탐험가 모자
   }
   for (let j = 0; j < 4; j++) for (let i = 0; i < 24; i++) { const n = 'staff' + j + '_' + i; CAST.push(n); FAR3[n] = 170; EVER[n] = () => staff(j, i); }
-  function build3(name) { vb = []; MODELS[name](); const vao = gl.createVertexArray(), b = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vb), gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24], [4, 32], [1, 48]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, o); }); for (let i = 5; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } mesh[name] = { vao, ib, n:vb.length / 13, list:[], far:FAR3[name] || name === 'box' ? FAR3[name] || 430 : name === 'box' || name === 'lite' ? 430 : /^t(ree|all)/.test(name) ? 260 : name === 'bush' || name === 'rail' || name === 'reed' ? 130 : 200 }; vb = null; }
+  function build3(name) { vb = []; MODELS[name](); const vao = gl.createVertexArray(), b = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); const geo = new Float32Array(vb); gl.bufferData(gl.ARRAY_BUFFER, geo, gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24], [4, 32], [1, 48]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, o); }); for (let i = 5; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } mesh[name] = { vao, ib, n:vb.length / 13, geo, list:[], far:FAR3[name] || name === 'box' ? FAR3[name] || 430 : name === 'box' || name === 'lite' ? 430 : /^t(ree|all)/.test(name) ? 260 : name === 'bush' || name === 'rail' || name === 'reed' ? 130 : 200 }; vb = null; }
+
+  // 움직이는 모형의 간단한 모양은 출발을 기다리는 동안 하나씩 만들어요
+  function* thin() { for (const k in MODELS) { const m = mesh[k]; if (m && m.lo === undefined && m.n > 2400 && (dynNames ??= new RegExp('^(heart|qbox|eraft|efloat|cbus|etram|police|fire|moto|z[a-z]+\\d|staff\\d_|' + FOLK3.join('|') + ')')).test(k)) { if (!m.c) sizeOf(m); m.lo = simple(m); yield; } } }
+  let dynNames;
+  // ── 멀리서 볼 간단한 모양: 가까이 붙은 꼭짓점을 하나로 모으고, 납작해진 세모는 버려요 ──
+  function sizeOf(m) { const g = m.geo, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < g.length; i += 13) for (let j = 0; j < 3; j++) { if (g[i + j] < a[j]) a[j] = g[i + j]; if (g[i + j] > b[j]) b[j] = g[i + j]; } m.R = Math.hypot(...a.map((v, j) => (b[j] - v) / 2)); m.far2 = m.n > 7500 ? 2.2 : 1; m.c = a.map((v, j) => (v + b[j]) / 2); m.e = a.map((v, j) => (b[j] - v) / 2); }
+  function simple(m) {
+    const g = m.geo, cellR = Math.hypot(...m.e) / (m.n > 7500 ? 26 : 14), seen = new Map(), out = new Float32Array(g.length); let n = 0; const id = [0, 0, 0];
+    for (let i = 0; i < g.length; i += 39) {
+      const leaf = g[i + 12] === L.leaf; if (!leaf) { for (let k = 0; k < 3; k++) { const o = i + k * 13, key = Math.round(g[o] / cellR) * 4194304 + Math.round(g[o + 1] / cellR) * 2048 + Math.round(g[o + 2] / cellR); let v = seen.get(key); if (v === undefined) seen.set(key, v = o); id[k] = v; } if (id[0] === id[1] || id[1] === id[2] || id[0] === id[2]) continue; }
+      out.set(g.subarray(i, i + 39), n); if (!leaf) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) out[n + k * 13 + j] = g[id[k] + j]; n += 39;
+    }
+    if (n > g.length * .7) return null; const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, out.subarray(0, n), gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24], [4, 32], [1, 48]].forEach(([q, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, q, gl.FLOAT, false, 52, o); }); for (let i = 5; i < 8; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, n:n / 13 };
+  }
+  // 놓인 자리마다 지도 위의 가운데와 크기를 미리 구해 두면, 달릴 때 보이는지 바로 알 수 있어요
+  function placeOf(m) {
+    if (!m.c) sizeOf(m); if (m.lo === undefined && m.n > 900) m.lo = simple(m); const w = m.w = new Float32Array(m.list.length * 4), [cx, cy, cz] = m.c, [ex, ey, ez] = m.e;
+    m.list.forEach((v, i) => { const bent = v[7] < -1.1 && v[7] > -1.5, g = at(v[2] + (bent ? cz * v[6] : 0)), a = v[3] + g[3], x = cx * v[4], z = bent ? 0 : cz * v[6]; w[i * 4] = g[0] + Math.cos(g[3]) * v[0] + Math.cos(a) * x + Math.sin(a) * z; w[i * 4 + 1] = g[1] + v[1] + cy * v[5]; w[i * 4 + 2] = g[2] - Math.sin(g[3]) * v[0] - Math.sin(a) * x + Math.cos(a) * z; w[i * 4 + 3] = Math.hypot(ex * v[4], ey * v[5], ez * v[6]) * (bent ? 1.15 : 1.02) + .05; });
+  }
 
   // ── 거리 만들기 ──
   let gaps = []; // 하늘 점프에서 길이 끊긴 자리 [시작, 끝](m)
@@ -5954,7 +5975,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
       for (let i = 0; i < segs.length; i += 14) { const k = segs[i].curve; if (Math.abs(k) > 2.7 && !(segs[i].lim < 1.05)) put('chev', i * SL, -Math.sign(k) * 7.55, .1, { s:[Math.sign(k), 1, 1], r:Math.sign(k) * -.25 }); }
     }
     // 가까운 순서로 정리해서 보이는 것만 그려요
-    for (const k in MODELS) { const m = mesh[k]; m.list.sort((a, b) => a[2] - b[2]); m.z = m.list.map(a => a[2]); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.list.flat()), gl.STATIC_DRAW); }
+    for (const k in MODELS) { const m = mesh[k]; m.list.sort((a, b) => a[2] - b[2]); m.z = m.fix = m.list.map(a => a[2]); m.data = new Float32Array(m.list.flat()); if (m.list.length) placeOf(m); }
     mesh.trainZ = vz;
   }
   const PRE_END = () => segs.length;
@@ -5988,13 +6009,29 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
   }
   function target(w, h, unit, depth) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); let r; if (depth) { r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); } return { f, t, w, h, r }; }
   function sizes(w, h) {
-    if (fbo.w === w && fbo.h === h) return; for (const k of ['main', 'refl', 'b1', 'b2']) if (fbo[k]) { gl.deleteFramebuffer(fbo[k].f); gl.deleteTexture(fbo[k].t); gl.deleteRenderbuffer(fbo[k].r || null); } if (fbo.ms) { gl.deleteFramebuffer(fbo.ms); fbo.rb.forEach(r => gl.deleteRenderbuffer(r)); }
-    fbo.w = w; fbo.h = h; const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); fbo.ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.ms); fbo.rb = [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].map(([f, a]) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); return r; });
+    const n = Math.min(Q[level][1], gl.getParameter(gl.MAX_SAMPLES)); if (fbo.w === w && fbo.h === h && fbo.n === n) return; fbo.n = n; for (const k of ['main', 'refl', 'b1', 'b2']) if (fbo[k]) { gl.deleteFramebuffer(fbo[k].f); gl.deleteTexture(fbo[k].t); gl.deleteRenderbuffer(fbo[k].r || null); } if (fbo.ms) { gl.deleteFramebuffer(fbo.ms); fbo.rb.forEach(r => gl.deleteRenderbuffer(r)); }
+    fbo.w = w; fbo.h = h; fbo.ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.ms); fbo.rb = [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].map(([f, a]) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); return r; });
     fbo.main = target(w, h, 5); fbo.refl = target(w * .4 | 0, h * .4 | 0, 3, true); fbo.b1 = target(w >> 2, h >> 2, 6); fbo.b2 = target(w >> 2, h >> 2, 7);
   }
   const lower = (a, v) => { let l = 0, r = a.length; while (l < r) { const m = l + r >> 1; if (a[m] < v) l = m + 1; else r = m; } return l; };
-  function drawMeshes(z, back, reach, skip, low, only) {
-    for (const k in MODELS) { if (skip?.includes(k) || (only && !only.includes(k)) || (low && LOD[k])) continue; const m = mesh[k], a = lower(m.z, z + (!low && (k === 'tree2' || k === 'tall2') ? FAR2 : -back - (k === 'skyramp' ? 19 : RAMPS[k.slice(5)]?.len || 0))), b = lower(m.z, z + Math.min(LOD[k] ? FAR2 : m.far, reach)); if (b <= a) continue; gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(5 + i, 4, gl.FLOAT, false, 48, a * 48 + i * 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, b - a); }
+  // 보이는 것만 골라 한 묶음으로 보내요. seen(가운데 x, y, z, 크기): 0 안 보임, 1 자세히, 2 간단히
+  let stream = new Float32Array(48000), streamB = null; const small = [];
+  function gather(z, back, reach, low, plain0, seen) {
+    const out = []; let n = 0; streamB ??= gl.createBuffer();
+    for (const k in MODELS) {
+      if (low && LOD[k]) continue; const m = mesh[k]; if (!m.z.length) continue;
+      const a = lower(m.z, z + (!low && (k === 'tree2' || k === 'tall2') ? FAR2 : -back - (k === 'skyramp' ? 19 : RAMPS[k.slice(5)]?.len || 0))), b = lower(m.z, z + Math.min(LOD[k] ? FAR2 : m.far, reach)); if (b <= a) continue;
+      if (m.z !== m.fix) { // 움직이는 것은 거리로만 나눠요
+        const e = m.lo ? Math.max(a, Math.min(b, lower(m.z, z - 5 + m.R * plain0 * m.far2))) : b; if (e > a) out.push({ k, m, vao:m.vao, n:m.n, ib:m.ib, o:a, c:e - a }); if (b > e) out.push({ k, m, vao:m.lo.vao, n:m.lo.n, ib:m.ib, o:e, c:b - e }); continue; }
+      const w = m.w, d = m.data, o = n; small.length = 0; if ((n + b - a) * 12 > stream.length) { const s = new Float32Array((n + b - a) * 18); s.set(stream); stream = s; }
+      const copy = i => { for (let q = i * 12, e = q + 12, t = n * 12; q < e; q++, t++) stream[t] = d[q]; n++; };
+      for (let i = a; i < b; i++) { const v = seen(w[i * 4], w[i * 4 + 1], w[i * 4 + 2], w[i * 4 + 3], m.far2); if (v === 2 && m.lo) small.push(i); else if (v) copy(i); }
+      if (n > o) out.push({ k, m, vao:m.vao, n:m.n, ib:null, o, c:n - o }); if (small.length) { const s = n; for (const i of small) copy(i); out.push({ k, m, vao:m.lo.vao, n:m.lo.n, ib:null, o:s, c:n - s }); }
+    }
+    gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, streamB); gl.bufferData(gl.ARRAY_BUFFER, stream.subarray(0, n * 12), gl.STREAM_DRAW); return out;
+  }
+  function drawMeshes(list, skip, only, low, z, reach) {
+    for (const q of list) { if (skip?.includes(q.k) || (only && !only.includes(q.k))) continue; let c = q.c; if (low && !q.ib) while (c && stream[(q.o + c - 1) * 12 + 2] > z + reach) c--; if (!c) continue; const t = low && LOD[q.k] ? mesh[LOD[q.k]] : low && q.m.lo ? q.m.lo : q; gl.bindVertexArray(t.vao); gl.bindBuffer(gl.ARRAY_BUFFER, q.ib || streamB); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(5 + i, 4, gl.FLOAT, false, 48, q.o * 48 + i * 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, t.n, c); }
   }
   function drawRoad(z, back, reach) { const r = road, a = clamp(Math.floor(((z - back) / SL + PRE) / r.step), 0, r.rows - 2), b = clamp(Math.ceil(((z + reach) / SL + PRE) / r.step), a + 1, r.rows - 1); gl.bindVertexArray(r.vao); gl.drawElements(gl.TRIANGLES, (b - a) * r.row, gl.UNSIGNED_INT, a * r.row * 4); }
   const full = () => { gl.bindVertexArray(mesh.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
@@ -6020,17 +6057,21 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
     if (Math.abs(mesh.trainZ - z) < 330) { const m = mesh.train, x0 = mod(T * 15 + 60, 330) - 165; m.z = []; const d = []; for (let i = 0; i < 6; i++) { m.z.push(mesh.trainZ); d.push(x0 - i * 19.8, 13.2, mesh.trainZ - 2, Math.PI / 2, 1, 1, 1, -1, 1, 1, 1, 1); } gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); } else mesh.train.z = [];
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.shadow); const fresh = players.length > 1 || !lastSM || (tickN++ & 1) === 0; if (fresh) lastSM = sm; else base.uSM = lastSM; gl.viewport(0, 0, shadowSize, shadowSize); if (fresh) gl.clear(gl.DEPTH_BUFFER_BIT);
-    if (E.night < .95 && fresh) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.2, 5); use('depth', { ...base, uVP:sm }); drawMeshes(z, 40, 88, ['wire', 'lite', 'lantern'], true); gl.disable(gl.POLYGON_OFFSET_FILL); }
+    if (E.night < .95 && fresh) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.2, 5); const c1 = c0[0] * lr[0] + c0[1] * lr[1] + c0[2] * lr[2], c2 = c0[0] * lu[0] + c0[1] * lu[1] + c0[2] * lu[2];
+      const inSun = gather(z, 40, 88, true, 12, (x, y, s, R) => { if (R < .22) return 0; const p = x * lr[0] + y * lr[1] + s * lr[2] - c1, q = x * lu[0] + y * lu[1] + s * lu[2] - c2; return Math.abs(p) > S0 + R || Math.abs(q) > S0 + R ? 0 : R < 4 && Math.hypot(x - cam[0], s - cam[2]) > R * 5 ? 2 : 1; });
+      use('depth', { ...base, uVP:sm }); drawMeshes(inSun, ['wire', 'lite', 'lantern', 'etx']); gl.disable(gl.POLYGON_OFFSET_FILL); }
+    const px = fy * h / 2, hx = Math.hypot(1, fx), hy = Math.hypot(1, fy), least = Q[level][2], plain = Q[level][3];
+    const list = gather(z, 12, 850, false, px / plain, (x, y, s, R, big) => { x -= cam[0]; y -= cam[1]; s -= cam[2]; const d = x * f[0] + y * f[1] + s * f[2]; if (d < -R || Math.abs(x * r[0] + s * r[2]) * fx - d > R * hx || (!refl && Math.abs(x * u[0] + y * u[1] + s * u[2]) * fy - d > R * hy)) return 0; const e = R * px / Math.max(d, .5); return e < least ? 0 : e < plain * big ? 2 : 1; });
     // 물과 젖은 길에 비칠 모습
-    if (refl) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.refl.f); gl.viewport(0, 0, fbo.refl.w, fbo.refl.h); gl.clear(gl.DEPTH_BUFFER_BIT); const mv = { ...base, uMirror:river ? [2, river.y] : [1, 0] }; use('mesh', mv); drawMeshes(z, 8, 190, ['wire', 'bush', 'pole', 'reed'], true); if (river) { use('road', mv); drawRoad(z, 10, 200); } use('sky', { ...base, uFlip:-1 });
+    if (refl) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.refl.f); gl.viewport(0, 0, fbo.refl.w, fbo.refl.h); gl.clear(gl.DEPTH_BUFFER_BIT); const mv = { ...base, uMirror:river ? [2, river.y] : [1, 0] }; use('mesh', mv); drawMeshes(list, ['wire', 'bush', 'pole', 'reed', 'tree2', 'tall2'], null, true, z, 190); if (river) { use('road', mv); drawRoad(z, 10, 200); } use('sky', { ...base, uFlip:-1 });
       // 거울 속 하늘은 위아래가 뒤집혀 보여요
       full(); }
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, fbo.refl.t);
     // 본 화면
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); use('mesh', base); drawMeshes(z, 12, 850, LEAFY);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); use('mesh', base); drawMeshes(list, LEAFY);
     use('road', { ...base }); drawRoad(z, 12, 430);
     const water = river ? smooth(-60, 0, z - river.a) * (1 - smooth(-10, 60, z - river.b)) : 0; use('plane', { ...base, uAt:[cam[0], river ? river.y : car[1] - 9, cam[2], river ? Math.max(water, .001) : 0] }); full();
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('mesh', base); drawMeshes(z, 12, 300, null, false, LEAFY); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('sky', base); full();
+    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('mesh', base); drawMeshes(list, null, LEAFY); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); use('sky', base); full();
     // 길 위의 물건: 음표, 상자, 상대 차. 멀리 있는 것부터
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); const day = mixN(1, .92, E.night);
     const cz0 = p => (p[0] - cam[0]) * f[0] + (p[1] - cam[1]) * f[1] + (p[2] - cam[2]) * f[2];
@@ -6070,7 +6111,8 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
       for (const q of flights.map(o => { const q = planeNow(o); return q && o.kind === 'over' ? straight(o, q) : q; }).filter(Boolean).sort((a, b) => a.z - b.z)) { mesh.plane.z.push(q.z); dyn.plane.push(q.x, q.y, q.z, q.r, 1, 1, 1, -1, 1, 1, 1, 1.2); }
       for (const [q, z] of racers().filter(q => q.sky && q.air > 1.2).map(q => [q, (p.dist + PZ + near(q.dist - p.dist)) / M]).sort((a, b) => a[1] - b[1])) { const s = q.sky, i = (q.dist + PZ) / SEG, open = smooth(0, 1, Math.min((i - s.a - UPHILL * .7) / 14, (s.b - i) / 12)); if (open > .02) { mesh.wings.z.push(z); dyn.wings.push(q.px * 7, q.air + (q === p ? .25 : .7) + Math.sin(T * 5) * .03, z, 0, open, open, 1, -1, 1, 1, 1, 1); } }
       for (const [o, d] of traffic.map(o => [o, p.dist + PZ + near(o.d - p.dist)]).sort((a, b) => a[1] - b[1])) {
-        const z = d / M, x = o.x * 7, K = o.kind === 'cbus' && course.town === 'ever' ? 'etram' : o.kind; (mesh[K].z = dyn[K] ? mesh[K].z : []).push(z); (dyn[K] ??= []).push(x, 0, z, 0, 1, 1, 1, -1, ...hex(o.tint), 1); blobS(d, o.x, o.kind === 'fire' || o.kind === 'cbus' ? 4.4 : o.kind === 'police' ? 3.2 : 1.5, .7);
+        const z = d / M, x = o.x * 7, K = o.kind === 'cbus' && course.town === 'ever' ? 'etram' : o.kind;
+        { const [long, wide] = { cbus:[5.6, 1.35], fire:[4.6, 1.35], police:[2.6, 1] }[o.kind] || [1.4, .5], eye = pz - (4.7 + p.speed / MAX * .35) * carSeat(w, h).pull; if (Math.abs(z - eye) < long + .8 && Math.abs(x - p.px * 7) < wide + .5) continue; } /* 스쳐 지나갈 때 화면이 차 속으로 들어가지 않게 해요 */ (mesh[K].z = dyn[K] ? mesh[K].z : []).push(z); (dyn[K] ??= []).push(x, 0, z, 0, 1, 1, 1, -1, ...hex(o.tint), 1); blobS(d, o.x, o.kind === 'fire' || o.kind === 'cbus' ? 4.4 : o.kind === 'police' ? 3.2 : 1.5, .7);
         if (o.kind === 'fire' || o.kind === 'police') for (const s of [-1, 1]) { // 경광등은 눈이 편하게 천천히 번갈아 밝아져요
           const fire = o.kind === 'fire', z2 = z + (fire ? 2.5 : -.35), e = .5 + .5 * Math.sin(T * 3.2) * s, red = s < 0, w = fire ? .62 : .38, y = fire ? 2.62 : 1.52, u = fire ? 1.6 : 1; mesh.beacon.z.push(z2); dyn.beacon.push(x + s * w, y, z2, 0, u, u, u, -1, ...(red ? [1, .04, .03] : [.04, .16, 1]), .4 + e * 1.8);
           add(glowOf(red ? '#ff3b3b' : '#3b7bff'), z2 * M - 60, o.x + s * w / 7, { add:true, y:y - 1.1, w:2.6, h:2.6, a:.12 + e * .38 });
@@ -6090,22 +6132,28 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
         blobS(p.dist + PZ + (d - back) * M, p.px, cw2 / (h / 2) / fv * d * 1.6 / (1 + p.air * .25), p.air > 3 ? 0 : .85 / (1 + p.air * .5));
       } for (const q of racers()) if (q !== p) { const { up, turn } = pose(q), d = p.dist + PZ + near(q.dist - p.dist), far = 4.9 * carSeat(w, h).pull, fit = touch.matches ? clamp(1 + near(q.dist - p.dist) / M / far, .2, 1) : 1 /* 뒤따라오는 차가 화면을 가리며 커지지 않게 */, k = G3 ? G3.big(q.who) : 1, S2 = 1.95 * fit, img = G3 ? G3.frame(q) : sprite[q.who]; if (G3 || img.complete) { blobS(d, q.px, 3.6 * fit, q.air > 2.5 ? 0 : .75); add(img, d, q.px, { y:up * S2 + q.air - .04, w:S2 * k, h:S2 * k, turn }); const wetQ = q.hurtLeft > 0 && q.hurt === 'trap'; if (wetQ || q.shield > 0) add(artOf('bubble', wetQ ? 1 : 0, ''), d - 30, q.px, { y:up * S2, w:3.2 * fit, h:3.2 * fit }); } }
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.heart.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(hearts), gl.DYNAMIC_DRAW);
-      for (const k in dyn) { gl.bindBuffer(gl.ARRAY_BUFFER, mesh[k].ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn[k]), gl.DYNAMIC_DRAW); }
+      for (const k in dyn) { if (!dyn[k].length) continue; gl.bindBuffer(gl.ARRAY_BUFFER, mesh[k].ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn[k]), gl.DYNAMIC_DRAW); }
       view(p, pw, ph, T, items); return true;
     } catch (e) { console.warn('3D 거리를 쓸 수 없어 2D로 보여 줘요:', e); state = -1; cvs.hidden = true; return false; }
   }
   // 느리면 화질을 한 단계씩 내리고, 한동안 넉넉하면 다시 올려요
-  let hold = 0, good = 0, cap = 0;
+  let hold = 0, good = 0, best = 0, fell = false, known = false; // best: 이보다 좋은 화질은 이 기기에 버거웠어요
   function setLevel(n) { level = clamp(n, 0, MP.length - 1); fine = level < 3; lastSM = null; }
   function tune() {
     const now = performance.now(); if (now < hold) { pace = 1 / 60; good = now; return; }
-    if (pace > .0205) { setLevel(level + 1); pace = 1 / 60; hold = now + 1200; good = now; cap = now + 25000; }
-    else if (pace > .0176) good = now;
-    else if (level && now - good > 6000 && now > cap) { setLevel(level - 1); hold = now + 1200; }
+    if (pace > .0205) { if (level < Q.length - 1) { setLevel(level + (pace > .03 ? 2 : 1)); best = level; fell = true; store.set('gfx', level); } pace = 1 / 60; hold = now + 1500; good = now; }
+    else if (pace > .0185) good = now;
+    else if (level > best && now - good > 12000) { setLevel(level - 1); store.set('gfx', level); hold = now + 1500; good = now; }
+  }
+  // 출발하기 전에 한 장면 그리는 시간을 재서 알맞은 화질로 시작해요. 오르락내리락하며 끊기지 않아요
+  function ready(draw) {
+    if (state < 1) return; pace = 1 / 60; hold = performance.now() + 5500; if (!known) { known = true; const v = parseInt(store.get('gfx', '')); if (v >= 0 && v < Q.length) setLevel(best = v); } else if (!fell && best) best--; fell = false;
+    const time = () => { let m = 1e9; draw(); for (let i = 0; i < 4; i++) { const a = performance.now(); draw(); API.finish(); m = Math.min(m, performance.now() - a); } return m; };
+    while (level < Q.length - 1 && time() > 12.5) setLevel(level + 1); best = Math.min(best, level);
   }
   let shadePic, ringP; const shade = () => shadePic ??= bake(64, 64, () => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, '#000000d0'); g.addColorStop(.6, '#00000080'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const ringPic = () => ringP ??= bake(256, 256, () => { c.fillStyle = '#2f9df088'; c.beginPath(); c.arc(128, 128, 118, 0, TAU); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 10; c.stroke(); });
-  return { show, hide() { cvs.hidden = true; }, setLevel, retry() { setLevel(level - 1); hold = performance.now() + 5500; cap = 0; }, tune, get level() { return level; }, get state() { return state; }, get gl() { return gl; }, finish() { const b = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } };
+  const API = { show, hide() { cvs.hidden = true; }, setLevel, ready, thin, tune, load(img) { if (state > 0) picture(img); }, get level() { return level; }, get state() { return state; }, get gl() { return gl; }, finish() { const b = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } }; return API;
 })();
 // (왕십리 3D 거리 끝)
 
@@ -7178,16 +7226,16 @@ async function startRace(who) {
   $('race').hidden = false; $('hero').hidden = true; document.querySelector('.ui').hidden = true;
   document.activeElement?.blur(); City.hide(); $('count').hidden = false;
   if (course.real) { // 3D 거리를 처음 만들 때는 잠깐 걸려요
-    City.retry(); $('count').textContent = '준비!'; $('count').style.fontSize = 'min(30vh,24vw)'; await new Promise(r => setTimeout(r, 60));
+    $('count').textContent = '준비!'; $('count').style.fontSize = 'min(30vh,24vw)'; await new Promise(r => setTimeout(r, 60));
   }
-  render();
-  if (Net.on && !await Net.gather()) return;
+  render(); if (course.real) City.ready(render);
+  if (Net.on && !await Net.gather()) return; const jobs = [G3?.warm(racers()), course.real && City.thin()].filter(Boolean), work = () => { while (jobs.length) { if (!jobs[0].next().done) return true; jobs.shift(); } };
   for (const [s, f] of [['3', 262], ['2', 262], ['1', 262], ['출발!', 523]]) {
     $('count').textContent = s;
     if (s === '1') players.forEach(p => p.ui.msg.textContent = '출발!에 맞춰 달리기!');
     if (s === '출발!') goAt = performance.now();
     $('count').style.fontSize = s.length > 1 ? 'min(30vh,24vw)' : '';
-    note(f, .7); await new Promise(r => setTimeout(r, s.length > 1 ? 500 : 800));
+    note(f, .7); const till = performance.now() + (s.length > 1 ? 500 : 800); while (performance.now() < till - 25 && work()) await new Promise(r => setTimeout(r, 4)); await new Promise(r => setTimeout(r, Math.max(0, till - performance.now())));
   }
   $('count').hidden = true; players.forEach(p => p.ui.msg.textContent = '');
   if (Net.on) Net.off();
