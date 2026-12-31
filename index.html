@@ -95,7 +95,7 @@ dialog .padon, .sw label:has(.padon) { outline:4px solid #1b8fc0; outline-offset
 .pad { display:none; position:absolute; bottom:14px; left:12px; right:12px; justify-content:space-between; }
 .pad span { display:flex; gap:8px; }
 .pad button { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; width:60px; height:60px; padding:0; opacity:.88; }
-@media (pointer:coarse) { .pad { display:flex; } .racer { bottom:84px; } }
+@media (pointer:coarse) { .pad { display:flex; } }
 .row { display:flex; gap:12px; flex-wrap:wrap; }
 .row button + button { background:#eadcc0; box-shadow:0 6px 0 #bfa984; }
 @media (max-aspect-ratio:1/1) {
@@ -325,7 +325,7 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
 #netRoom .row { position:sticky; bottom:-28px; padding:10px 0; background:var(--ivory); } #netRoom:has(#netSay:focus) .row { position:static; }
 @media (pointer:fine) { #netTalk:has(#talkBox:not([hidden])) ~ #netFeed { bottom:156px; } }
 @media (max-height:480px) { #netRoom .row { bottom:-14px; padding:6px 0; } #netLog { height:58px; padding:6px 12px; font-size:15px; } #netChat { margin-bottom:10px; } #netRoom #netNum { position:absolute; top:8px; right:22px; margin:0; } #netNum span { display:none; } #netRoom #netList canvas { width:46px; } #netRoom #netList li { padding:4px; } #netRoom #netList li.empty { min-height:60px; } #netChat .quick { margin-bottom:6px; } }
-@media (pointer:coarse) { #netTalk { left:50%; bottom:auto; top:calc(48px + env(safe-area-inset-top)); } #talkOpen { width:48px; height:48px; margin-left:32px; padding:0; justify-content:center; } #talkBox { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); } #netFeed { left:max(18px,env(safe-area-inset-left)); bottom:calc(96px + env(safe-area-inset-bottom)); max-width:38vw; } #netFeed div { padding:4px 10px; font-size:15px; } }
+@media (pointer:coarse) { #netTalk { left:50%; bottom:auto; top:calc(48px + env(safe-area-inset-top)); } #talkOpen { width:48px; height:48px; margin-left:32px; padding:0; justify-content:center; } #talkBox { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); } #netFeed { left:max(18px,env(safe-area-inset-left)); bottom:calc(clamp(44px,15vh,130px) + 82px + env(safe-area-inset-bottom)); max-width:38vw; } #netFeed div { padding:4px 10px; font-size:15px; } }
 @media (pointer:coarse) and (max-aspect-ratio:1/1) { #netFeed { max-width:70vw; bottom:calc(230px + env(safe-area-inset-bottom)); } }
 /* 스마트폰 */
 #stop { display:none; position:fixed; z-index:3; left:50%; top:calc(48px + env(safe-area-inset-top)); width:48px; height:48px; margin-left:-24px; padding:0; place-items:center; color:var(--ivory); background:#1b0b10b8; border:1px solid #fff6e260; }
@@ -335,8 +335,12 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
   body { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
   .nokey { display:none !important; }
   #race:not([hidden]) ~ #stop { display:grid; }
-  .pad { bottom:max(14px,env(safe-area-inset-bottom)); left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); }
-  .pad button { width:clamp(42px,13cqw,70px); height:clamp(56px,13cqw,70px); font-size:22px; }
+  .pad { display:grid; grid-template:'. . act' auto 'steer . go' auto / auto 1fr auto; gap:10px 0; bottom:calc(clamp(44px,15cqh,130px) + env(safe-area-inset-bottom)); left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); }
+  .pad span:nth-child(1) { grid-area:steer; } .pad span:nth-child(2) { grid-area:act; } .pad span:nth-child(3) { grid-area:go; }
+  .pad button { width:clamp(42px,17cqw,74px); height:clamp(56px,17cqw,74px); font-size:24px; opacity:.8; }
+  @container (max-width:300px) { .pad { grid-template:'act' auto 'go' auto 'steer' auto / auto; justify-content:center; } }
+  @container (min-width:300px) and (max-width:520px) and (max-height:480px) { .pad button { width:52px; height:60px; } .map { width:auto !important; height:66px !important; } }
+  @container (min-width:560px) { .pad { grid-template:'steer . act go' auto / auto 1fr auto auto; gap:0 8px; } .pad button { width:clamp(50px,8.6cqw,78px); height:clamp(56px,8.6cqw,78px); } }
   .pad button:active { background:var(--gold); }
   .hud { left:max(18px,env(safe-area-inset-left)); right:max(18px,env(safe-area-inset-right)); top:calc(16px + env(safe-area-inset-top)); }
 }
@@ -397,12 +401,12 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 #gpStop { position:absolute; top:max(14px,env(safe-area-inset-top)); left:50%; margin-left:-24px; width:48px; height:48px; padding:0; display:none; place-items:center; color:#fff; background:#090c12c0; border:1px solid #ffffff50; } #gpStop svg { width:20px; height:20px; fill:currentColor; }
 #gpPads { display:none; } #gpPads button { width:clamp(62px,19vh,84px); height:clamp(62px,19vh,84px); padding:0; font-size:18px; font-weight:800; color:#fff; background:#0b0f16a8; border:1px solid #ffffff60; border-radius:18px; touch-action:none; user-select:none; -webkit-user-select:none; } #gpPads button:active { background:#ffffffb0; color:#0a0d13; }
 @media (pointer:coarse) {
-  #gpStop { display:grid; } #gpPads { position:absolute; inset:auto 0 0 0; display:flex; justify-content:space-between; align-items:flex-end; padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); pointer-events:none; } #gpPads span { display:flex; gap:10px; align-items:flex-end; } #gpPads button { pointer-events:auto; } #gpPads [data-k=drift] { width:52px; height:52px; font-size:13px; } #gpPads [data-k=item] { background:#0a86aab0; } #gpPads [data-k=up] { background:#1b8a43b0; } #gpPads [data-k=down] { background:#a5121cb0; }
+  #gpStop { display:grid; } #gpPads { position:absolute; inset:auto 0 0 0; display:flex; justify-content:space-between; align-items:flex-end; padding:0 max(14px,env(safe-area-inset-right)) calc(clamp(44px,15vh,130px) + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); pointer-events:none; } #gpPads span { display:flex; gap:10px; align-items:flex-end; } #gpPads button { pointer-events:auto; } #gpPads [data-k=drift] { width:52px; height:52px; font-size:13px; } #gpPads [data-k=item] { background:#0a86aab0; } #gpPads [data-k=up] { background:#1b8a43b0; } #gpPads [data-k=down] { background:#a5121cb0; }
   #gpNear { display:none; }
   #gpDash { right:50%; transform:translateX(50%); width:clamp(140px,38vh,220px); } #gpRank { left:auto; right:calc(50% + clamp(72px,20vh,112px)); bottom:12px; } #gpRank b { font-size:clamp(40px,12vh,84px); } #gpBrake { bottom:44%; } #gpLamps { top:17%; }
   #gpTower li:nth-child(n+7):not(.me) { display:none; } #gpTower { width:176px; } #gpTower li { height:21px; font-size:12px; } #gpTower li em { font-size:11px; } #gpInfo .t { font-size:21px; }
 }
-@media (pointer:coarse) and (orientation:portrait) { #gpPads { padding-left:10px; padding-right:10px; } #gpPads span { gap:6px; } #gpPads button { width:54px; height:62px; font-size:15px; border-radius:14px; } #gpPads [data-k=drift] { width:44px; height:44px; font-size:12px; } #gpDash { bottom:84px; width:190px; } #gpRank { right:calc(50% + 98px); bottom:104px; } #gp #gpTower { width:140px; left:12px; } #gpTower li em { display:none; } #gpBrake { bottom:50%; } }
+@media (pointer:coarse) and (orientation:portrait) { #gpPads { padding-left:10px; padding-right:10px; } #gpPads span { gap:6px; } #gpPads button { width:54px; height:62px; font-size:15px; border-radius:14px; } #gpPads [data-k=drift] { width:44px; height:44px; font-size:12px; } #gpDash { bottom:4px; width:134px; } #gpRank { right:calc(50% + 78px); bottom:20px; } #gp #gpTower { width:140px; left:12px; } #gpTower li em { display:none; } #gpBrake { bottom:50%; } }
 #gpBox, #gpEnd, #gpNo { color:#fff; background:#10141c; border:1px solid #2b3342; } #gpBox { width:min(980px,95vw); max-height:95vh; overflow:auto; padding:24px 28px; } #gpBox h2 { font-size:30px; font-weight:900; font-style:italic; margin-bottom:4px; } #gpBox p { margin-bottom:14px; color:#c3ccd7; } #gpWins { color:#ffd21f; font-weight:700; }
 #gpBox fieldset { border:0; padding:0; margin:0 0 14px; display:grid; gap:10px; } #gpBox legend { font-weight:700; margin-bottom:8px; color:#c3ccd7; } #gpTracks { grid-template-columns:repeat(4,1fr); } #gpLevels { grid-template-columns:repeat(3,1fr); } #gpWho { grid-template-columns:repeat(6,1fr); }
 #gpBox label { position:relative; padding:12px 14px; border-radius:10px; background:#1b212d; border:2px solid transparent; cursor:pointer; text-align:left; } #gpBox label:hover { background:#242c3b; } #gpBox label:has(:checked) { border-color:#ff2f3b; background:#2b1620; } #gpBox label:has(:focus-visible), #gpBox label:has(.padon) { outline:3px solid #7fe0ff; outline-offset:2px; } #gpBox label input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; } #gpBox label b { display:block; font-size:18px; } #gpBox label small { display:block; margin-top:3px; font-size:14px; line-height:1.4; color:#b4bfcc; } #gpWho label { text-align:center; padding:10px 4px; font-weight:700; } #gpWho label:has(:disabled) { opacity:.42; cursor:not-allowed; } #gpWho label:has(:disabled):hover { background:#1b212d; } #gpWho input:disabled { cursor:not-allowed; } #gpWho { margin-bottom:8px; } #gpBox #gpRule { color:#ffd21f; font-weight:600; } #gpBox .row button[value=go]:disabled, #gpBox .row button[value=go]:disabled:hover { background:#3a4150; color:#9aa5b3; cursor:not-allowed; }
@@ -5994,7 +5998,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
   function view(p, w, h, T, items) { // w, h: 화면 픽셀. 아래쪽 왼편이 원점인 자리에 그려요
     const { x:ox, y:oy } = items; sizes(w, h);
     const z = (p.dist + PZ) / M, lat = p.px * 7, car = at(z), E = env(z), fast = p.speed / MAX, kick = p.boost > 0 ? Math.min(1, p.boost) : 0;
-    const back = 4.7 + fast * .35 + kick * .5, yaw = car[3], slope = (at(z + 10)[1] - at(z - 3)[1]) / 13, sh = T ? Math.sin(T * 31) * .006 * fast : 0;
+    const back = (4.7 + fast * .35 + kick * .5) * carSeat(w, h).pull, yaw = car[3], slope = (at(z + 10)[1] - at(z - 3)[1]) / 13, sh = T ? Math.sin(T * 31) * .006 * fast : 0;
     const cz = z - back, cp = world(cz, lat), cy = Math.max(at(cz)[1], car[1] - slope * back) + 2.75 + sh + camUp(p.air), cam = [cp[0], cy, cp[2]], pit = Math.atan(slope) * .85 - .105 - (p.sky ? .13 * clamp((p.air - 2) / 8) : .15 * clamp((p.air - 1.5) / 6));
     const f = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)], r = [Math.cos(yaw), 0, -Math.sin(yaw)], u = [-Math.sin(yaw) * Math.sin(pit), Math.cos(pit), -Math.cos(yaw) * Math.sin(pit)];
     const fy = 1 / Math.tan((h > w * 1.1 ? 33 : 28.5) * Math.PI / 180) * (1 - kick * .1), fx = fy * h / w, NR = .4, FR = 1400, vp = ROW(r, u, f, cam, fx, fy, (FR + NR) / (FR - NR), -2 * FR * NR / (FR - NR));
@@ -6074,9 +6078,9 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
         else { const k = o.kind === 'banana' ? 1.5 : 1.9; blobS(d, o.x, 1.5, .5); if (o.kind === 'missile') add(glowOf('#ff9a3d'), d, o.x, { add:true, y:0, w:4, h:4 }); add(artOf(o.kind, 0, ''), d, o.x, { y:o.kind === 'missile' ? .8 : .02, w:1.5 * k * .8, h:1.5 * k * .8 }); }
       }
       { // 내 차 그림자는 화면에 놓인 차 밑에 맞춰요
-        const cw2 = Math.max(110, Math.min(w * .3, h * .46)) * .8, fv = 1 / Math.tan((h > w * 1.1 ? 33 : 28.5) * Math.PI / 180), n = (-1 + 2 * ((touch.matches ? 84 : 0) + cw2 * .1) / h) / fv, d = (2.735 + .29 * n) / (.105 - .9945 * n), back = 4.7 + p.speed / MAX * .35 + (p.boost > 0 ? Math.min(1, p.boost) * .5 : 0);
+        const seat = carSeat(w, h), cw2 = seat.carW * .8, fv = 1 / Math.tan((h > w * 1.1 ? 33 : 28.5) * Math.PI / 180), n = (-1 + 2 * (seat.lift + cw2 * (touch.matches ? .03 : .1)) / h) / fv, d = (2.735 + .29 * n) / (.105 - .9945 * n), back = (4.7 + p.speed / MAX * .35 + (p.boost > 0 ? Math.min(1, p.boost) * .5 : 0)) * seat.pull;
         blobS(p.dist + PZ + (d - back) * M, p.px, cw2 / (h / 2) / fv * d * 1.6 / (1 + p.air * .25), p.air > 3 ? 0 : .85 / (1 + p.air * .5));
-      } for (const q of racers()) if (q !== p) { const { up, turn } = pose(q), d = p.dist + PZ + near(q.dist - p.dist), k = G3 ? G3.big(q.who) : 1, S2 = 1.95, img = G3 ? G3.frame(q) : sprite[q.who]; if (G3 || img.complete) { blobS(d, q.px, 3.6, q.air > 2.5 ? 0 : .75); add(img, d, q.px, { y:up * S2 + q.air - .04, w:S2 * k, h:S2 * k, turn }); const wetQ = q.hurtLeft > 0 && q.hurt === 'trap'; if (wetQ || q.shield > 0) add(artOf('bubble', wetQ ? 1 : 0, ''), d - 30, q.px, { y:up * S2, w:3.2, h:3.2 }); } }
+      } for (const q of racers()) if (q !== p) { const { up, turn } = pose(q), d = p.dist + PZ + near(q.dist - p.dist), far = 4.9 * carSeat(w, h).pull, fit = touch.matches ? clamp(1 + near(q.dist - p.dist) / M / far, .2, 1) : 1 /* 뒤따라오는 차가 화면을 가리며 커지지 않게 */, k = G3 ? G3.big(q.who) : 1, S2 = 1.95 * fit, img = G3 ? G3.frame(q) : sprite[q.who]; if (G3 || img.complete) { blobS(d, q.px, 3.6 * fit, q.air > 2.5 ? 0 : .75); add(img, d, q.px, { y:up * S2 + q.air - .04, w:S2 * k, h:S2 * k, turn }); const wetQ = q.hurtLeft > 0 && q.hurt === 'trap'; if (wetQ || q.shield > 0) add(artOf('bubble', wetQ ? 1 : 0, ''), d - 30, q.px, { y:up * S2, w:3.2 * fit, h:3.2 * fit }); } }
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.heart.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(hearts), gl.DYNAMIC_DRAW);
       for (const k in dyn) { gl.bindBuffer(gl.ARRAY_BUFFER, mesh[k].ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn[k]), gl.DYNAMIC_DRAW); }
       view(p, pw, ph, T, items); return true;
@@ -6116,7 +6120,7 @@ function effects(p, w, h, look, T, carW) {
     else { c.globalCompositeOperation = 'lighter'; const r = s * 2; c.drawImage(glowOf(look === 'city' ? ['#28e0ff', '#ff5fd0'][i % 2] : '#ffd86b'), x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; }
   }
   c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
-  const kx = w / 2, ky = h - carW * (.4 + Math.min(p.sky ? 2.5 : 3.6, p.air) * .24) - (touch.matches ? 84 : 0); // 떠오른 차를 따라 불꽃도 함께 올라가요
+  const kx = w / 2, ky = h - carW * (.4 + Math.min(p.sky ? 2.5 : 3.6, p.air) * .24) - carSeat(w, h).lift; // 떠오른 차를 따라 불꽃도 함께 올라가요
   if (p.burst > 0) { // 음표를 먹으면 별빛이 터져요
     const f = 1 - p.burst / .5;
     for (let i = 0; i < 16; i++) { const an = i / 16 * TAU, r = carW * (.35 + f * .75); shine(kx + Math.cos(an) * r, ky + Math.sin(an) * r * .8, carW * .09, RAINBOW[i % 6], 1 - f); }
@@ -6304,8 +6308,8 @@ function scene(p, w, h) {
   const ending = LAPS === 1 && p.dist > LEN / 2, zoneOf = s => ending && !s.zone ? course.zones.length - 1 : s.zone;
   const T = calmView ? 0 : clock, nowId = Math.floor(((z + PZ) % LEN) / SEG), zn = zoneOf(segs[nowId]);
   if (City.show(p, w, h, T)) { // 진짜 3D로 그리는 코스. 2D 도화지에는 앞쪽 효과만 올려요
-    c.clearRect(0, 0, w, h); if (!calmView) effects(p, w, h, course.zones[zn][1], T, Math.max(110, Math.min(w * .3, h * .46)));
-    return hud(p, calmView);
+    c.clearRect(0, 0, w, h); if (!calmView) effects(p, w, h, course.zones[zn][1], T, carSeat(w, h).carW);
+    return hud(p, calmView, w, h, false);
   }
   const mix = zn && segs[nowId].zone ? Math.min(1, (nowId - starts[zn]) / 60) : 1, L0 = lookOf(zn);
   if (mix < 1) backdrop(course.zones[zn - 1][1], p, w, h, T);
@@ -6313,7 +6317,8 @@ function scene(p, w, h) {
   const fog = blend(mix < 1 ? lookOf(zn - 1).fog : L0.fog, L0.fog, mix);
   const px1 = c.getTransform().d; // 실제 픽셀에 딱 맞춰야 길에 가는 줄이 안 생겨요
   const camY = CAM + heightAt((z + PZ) % LEN), base = Math.floor(z / SEG), f = z % SEG / SEG;
-  const proj = (wy, dz, wx) => { const s = DEPTH / dz; return { x: w / 2 + s * (wx - p.px * ROAD) * w / 2, y: Math.round((hy - s * (wy - camY) * hy) * px1) / px1, w: s * ROAD * w / 2 }; };
+  const { carW, pull } = carSeat(w, h, true), GAP = PZ * (pull - 1); // GAP: 스마트폰에서 카메라가 물러난 거리
+  const proj = (wy, dz, wx) => { const s = DEPTH / (dz + GAP); return { x: w / 2 + s * (wx - p.px * ROAD) * w / 2, y: Math.round((hy - s * (wy - camY) * hy) * px1) / px1, w: s * ROAD * w / 2 }; };
   // 다른 차들을 달리는 칸마다 모아 둬요. 먼 차부터 그려요
   const cars = new Map();
   for (const [q, far] of racers().filter(q => q !== p).map(q => [q, PZ + gap(p, q)]).sort((a, b) => b[1] - a[1])) {
@@ -6331,11 +6336,11 @@ function scene(p, w, h) {
   }
   let cx = 0, dx = -segs[base % segs.length].curve * f, maxY = h;
   const seen = [];
-  for (let n = 0; n < VIEW; n++) {
-    const id = (base + n) % segs.length, s = segs[id], z1 = (n - f) * SEG, z2 = z1 + SEG;
-    const x1 = cx, x2 = cx + dx; cx = x2; dx += s.curve;
-    if (z2 <= DEPTH * 100) continue;
-    const a = proj(s.y1, Math.max(z1, DEPTH * 100), x1), q = proj(s.y2, z2, x2);
+  for (let n = -Math.ceil(GAP / SEG); n < VIEW; n++) {
+    const id = (base + n + segs.length) % segs.length, s = segs[id], z1 = (n - f) * SEG, z2 = z1 + SEG;
+    const x1 = cx, x2 = n < 0 ? cx : cx + dx; cx = x2; if (n >= 0) dx += s.curve;
+    if (z2 + GAP <= DEPTH * 100) continue;
+    const a = proj(s.y1, Math.max(z1, DEPTH * 100 - GAP), x1), q = proj(s.y2, z2, x2);
     seen.push({ s, n, p: a, clip: maxY, x1, x2, z1 });
     if (q.y >= maxY || q.y >= a.y) continue;
     const key = Math.floor(id / 10), k = id % 10, oct = key % 7;
@@ -6365,19 +6370,18 @@ function scene(p, w, h) {
   const beam = L0.beam ?? (zn === 0 || L0.shine || L0 === ZONES.encore ? .3 : .12);
   c.globalAlpha = beam; c.drawImage(glowOf(L0.glow), w * .5 - h * .5, h * .56, h, h * .42);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-  const carW = Math.max(110, Math.min(w * .3, h * .46)), lift = touch.matches ? 84 : 0;
-  for (let i = seen.length - 1; i >= 0; i--) {
+    for (let i = seen.length - 1; i >= 0; i--) {
     const { s, n, p: a, clip, x1, x2, z1 } = seen[i];
     for (const [o, far] of lying.get(n) || []) {
       const t = (far - z1) / SEG, r = proj(s.y1 + (s.y2 - s.y1) * t, far, x1 + (x2 - x1) * t);
       c.save(); c.beginPath(); c.rect(0, 0, w, clip + (o.kind === 'boom' ? r.w * .4 : 1)); c.clip();
-      drawThing(o, r.x + o.x * r.w, r.y, r.w, Math.min(r.w * .3, hy * DEPTH * CAM * 600 / far / far), T); c.restore();
+      drawThing(o, r.x + o.x * r.w, r.y, r.w, Math.min(r.w * .3, hy * DEPTH * CAM * 600 / (far + GAP) / (far + GAP)), T); c.restore();
     }
     for (const [rival, far] of cars.get(n) || []) {
-      const t = (far - z1) / SEG, r = proj(s.y1 + (s.y2 - s.y1) * t, far, x1 + (x2 - x1) * t), k = PZ / far, size = carW * k;
+      const t = (far - z1) / SEG, r = proj(s.y1 + (s.y2 - s.y1) * t, far, x1 + (x2 - x1) * t), k = (PZ + GAP) / (far + GAP), size = carW * k;
       c.save(); c.beginPath(); c.rect(0, 0, w, clip + 1); c.clip();
       const { up, turn } = pose(rival);
-      c.translate(r.x + rival.px * r.w, r.y - lift * k - (up + (rival.air - viewAir) / 1.95) * size);
+      c.translate(r.x + rival.px * r.w, r.y - (up + (rival.air - viewAir) / 1.95) * size);
       c.save(); c.scale(turn, 1); if (G3) { const b = size * G3.big(rival.who); c.drawImage(G3.frame(rival), -b / 2, -b, b, b); } else if (sprite[rival.who].complete) c.drawImage(sprite[rival.who], -size / 2, -size, size, size); c.restore();
       const wet = rival.hurtLeft > 0 && rival.hurt === 'trap';
       if (wet || rival.shield > 0) c.drawImage(artOf('bubble', wet ? 1 : 0, ''), -size * .68, -size * 1.14, size * 1.36, size * 1.36);
@@ -6398,7 +6402,7 @@ function scene(p, w, h) {
     v.addColorStop(0, '#12061a00'); v.addColorStop(1, '#12061a80'); c.fillStyle = v; c.fillRect(0, 0, 128, 128);
   }));
   c.drawImage(tiles.get('dim'), 0, 0, w, h);
-  hud(p, calmView);
+  hud(p, calmView, w, h, true);
 }
 // ───────── 미니 지도 ─────────
 // 길의 굽은 정도를 차례로 이어서 위에서 본 코스 모양을 만들어요. 완주 코스는 아래가 출발, 위가 결승이에요
@@ -6436,7 +6440,8 @@ function showMap(p) {
   }
 }
 // 화면 위의 글자와 내 차
-function hud(p, calmView) {
+function hud(p, calmView, w, h, flat) {
+  if (touch.matches && p.seatAt !== w + 'x' + h + flat) { p.seatAt = w + 'x' + h + flat; const s = carSeat(w, h, flat); p.ui.racer.style.width = s.carW + 'px'; p.ui.racer.style.bottom = s.lift + 'px'; }
   showMap(p);
   const jolt = p.fx.find(o => (o.kind === 'missile' || o.kind === 'fly') && clock - o.at < .4);
   const u = p.ui, shake = calmView ? 0 : jolt ? Math.sin(clock * 75) * 40 * (.4 - clock + jolt.at) : Math.abs(p.px) > 1.02 && p.speed > 500 ? Math.sin(clock * 60) * 4 : Math.sin(clock * 30) * p.speed / MAX * 1.2;
@@ -6455,6 +6460,13 @@ function hud(p, calmView) {
   u.speed.textContent = (p.speed < 0 ? '후진 ' : '') + Math.round(Math.abs(p.speed) / MAX * 100) + ' km/h';
   const at = p.place + "등 / " + racers().length; if (u.rank.textContent !== at) u.rank.textContent = at;
   u.pips.forEach((e, i) => e.classList.toggle('on', i < p.got));
+}
+// 내 차가 놓일 자리. 스마트폰에서는 같은 곳을 달리는 다른 차와 크기와 자리가 똑같게 맞추고, 화면이 좁으면 카메라가 뒤로 물러나요(pull). flat: 3D 거리가 아닌 코스
+function carSeat(w, h, flat) {
+  if (!touch.matches) return { carW:Math.max(110, Math.min(w * .3, h * .46)), lift:0, pull:1 };
+  const fv = 1 / Math.tan((h > w * 1.1 ? 33 : 28.5) * Math.PI / 180), one = 1.95 * fv * h / 2, back = Math.min(10, Math.max(4.9, one / (w * .34)));
+  const lift = h / 2 * (1 + fv * (.105 * back - 2.75) / (.9945 * back + .29)), far = 1 / (1 - lift * 2 / h);
+  return flat ? { carW:Math.min(one / back, w / far * .72), lift, pull:far } : { carW:one / back / .8, lift, pull:back / 4.9 };
 }
 const touch = matchMedia('(pointer:coarse)');
 function render() {
