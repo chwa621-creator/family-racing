@@ -28,6 +28,7 @@ button:focus-visible, input:focus-visible { outline:3px solid var(--blue); outli
 .big { display:block; width:100%; text-align:left; padding:14px 18px; margin-bottom:10px; border-radius:10px; background:#22384a; font-size:19px; font-weight:800; }
 .big small { display:block; font-size:14px; font-weight:400; margin-top:3px; opacity:.85; }
 .big:hover { background:#2c4a61; } .big.main { background:var(--yel); color:#1c1600; } .big.main:hover { background:#ffdc5a; }
+.back { display:block; margin-bottom:18px; padding:10px 16px; border-radius:8px; background:#ffffff1f; font-size:16px; font-weight:700; } .back:hover { background:#ffffff38; }
 .rowb { display:flex; gap:10px; } .rowb .big { text-align:center; font-size:16px; padding:11px 8px; }
 /* 시험 화면 */
 #score { padding:10px 14px; }
@@ -67,6 +68,7 @@ dialog table { width:100%; border-collapse:collapse; font-size:15px; } dialog td
 <body>
 <canvas id="view" aria-label="운전면허 기능시험장 화면"></canvas>
 <main id="home"><div>
+  <button class="back" id="goBack">◀ 레이싱으로 돌아가기</button>
   <h1>운전면허<br><b>기능시험</b></h1>
   <p class="car">벤츠 E클래스로 보는 2종 보통 자동 장내기능시험.<br>감점과 실격은 실제 시험 기준과 같아요. 80점이면 합격!</p>
   <div class="who"><label>응시자 이름<input id="name" maxlength="8" value="주혁" autocomplete="off"></label><div id="faces" role="group" aria-label="면허증 얼굴"></div></div>
@@ -643,6 +645,7 @@ function showResult() { const e = ex, m = mode; paused = true; $('rTitle').textC
   $('rText').textContent = (e.why ? e.why + '. ' : '') + (e.ok && m === 'exam' ? '축하해요! 면허증이 나왔어요.' : e.ok && m === 'prac' ? '이 실력이면 충분해요. 실전 시험에서 합격하면 면허증이 나와요.' : m === 'demo' ? '이제 직접 해 보세요.' : '감점된 곳을 보고 다시 해 보세요.'); $('rLog').innerHTML = ''; for (const [w, n] of e.logs.length ? e.logs : [['감점 없음', '100점']]) { const r = $('rLog').insertRow(); r.insertCell().textContent = w; r.insertCell().textContent = typeof n === 'number' ? n + '점' : n; }
   if (e.ok && m === 'exam') { const d = new Date(); store.set('card', { name:$('name').value.trim() || '주혁', face:faceNo, pts:e.pts, date:`${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`, no:'GAME-' + String(Math.floor(rnd0() * 9000) + 1000) }); }
   $('rMain').textContent = e.ok && m === 'exam' ? '면허증 받기' : e.ok || m === 'demo' ? '실전 시험 보기' : '연습하기'; $('rMain').onclick = () => { $('result').close(); if (e.ok && m === 'exam') { goHome(); showCard(); } else begin(e.ok ? 'exam' : m === 'demo' ? 'exam' : 'prac'); }; $('rAgain').onclick = () => { $('result').close(); begin(m); }; $('result').showModal(); }
+$('goBack').onclick = () => { location.href = 'index.html'; };
 $('goExam').onclick = () => begin('exam'); $('goPrac').onclick = () => begin('prac'); $('goDemo').onclick = () => begin('demo'); $('goHelp').onclick = () => $('help').showModal(); $('hClose').onclick = () => $('help').close(); $('goCard').onclick = showCard; $('cClose').onclick = () => $('card').close(); $('menu').onclick = openPause; $('rHome').onclick = () => { $('result').close(); goHome(); }; $('result').oncancel = e => e.preventDefault();
 $('cSave').onclick = () => { const a = document.createElement('a'); a.download = '게임 운전면허증.png'; a.href = $('card').querySelector('canvas').toDataURL('image/png'); a.click(); };
 $('name').value = store.get('name', '주혁'); $('name').onchange = () => store.set('name', $('name').value);
