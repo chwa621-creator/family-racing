@@ -238,12 +238,10 @@ dialog button:hover { background:#ffcf66; }
 /* 완주 축하 */
 #party { position:fixed; inset:0; z-index:4; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:none; pointer-events:none; }
 #doneBox::backdrop { background:none; } /* 폭죽이 밝게 보이게, 어둡게 하는 건 축하 그림이 맡아요 */
-#race.over, #race.over ~ #stop { visibility:hidden; }
+#race.over, #race.over ~ #ctrl { visibility:hidden; }
 /* 미니 게임 */
 #mini { position:fixed; inset:0; background:#7cc4ec; }
 #mini canvas { display:block; width:100%; height:100%; }
-#miniStop { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:max(14px,env(safe-area-inset-right)); width:48px; height:48px; padding:0; display:grid; place-items:center; color:var(--ivory); background:#1b0b10b8; border:1px solid #fff6e260; }
-#miniStop svg { width:20px; height:20px; fill:currentColor; }
 #miniPads { display:none; position:absolute; bottom:max(12px,env(safe-area-inset-bottom)); left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); justify-content:space-between; gap:3vw; }
 #miniPads > div { flex:1; display:flex; justify-content:space-between; gap:8px; }
 #miniPads button { flex:0 1 128px; min-width:0; height:clamp(60px,18vh,92px); padding:0 4px; font-size:clamp(16px,2.6vw,22px); font-weight:800; opacity:.92; touch-action:none; user-select:none; -webkit-user-select:none; }
@@ -325,16 +323,27 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
 #netRoom .row { position:sticky; bottom:-28px; padding:10px 0; background:var(--ivory); } #netRoom:has(#netSay:focus) .row { position:static; }
 @media (pointer:fine) { #netTalk:has(#talkBox:not([hidden])) ~ #netFeed { bottom:156px; } }
 @media (max-height:480px) { #netRoom .row { bottom:-14px; padding:6px 0; } #netLog { height:58px; padding:6px 12px; font-size:15px; } #netChat { margin-bottom:10px; } #netRoom #netNum { position:absolute; top:8px; right:22px; margin:0; } #netNum span { display:none; } #netRoom #netList canvas { width:46px; } #netRoom #netList li { padding:4px; } #netRoom #netList li.empty { min-height:60px; } #netChat .quick { margin-bottom:6px; } }
-@media (pointer:coarse) { #netTalk { left:50%; bottom:auto; top:calc(48px + env(safe-area-inset-top)); } #talkOpen { width:48px; height:48px; margin-left:32px; padding:0; justify-content:center; } #talkBox { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); } #netFeed { left:max(18px,env(safe-area-inset-left)); bottom:calc(clamp(44px,15vh,130px) + 82px + env(safe-area-inset-bottom)); max-width:38vw; } #netFeed div { padding:4px 10px; font-size:15px; } }
+@media (pointer:coarse) { #netTalk { left:50%; bottom:auto; top:calc(48px + env(safe-area-inset-top)); } #talkOpen { width:48px; height:48px; margin-left:68px; padding:0; justify-content:center; } #talkBox { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); } #netFeed { left:max(18px,env(safe-area-inset-left)); bottom:calc(clamp(44px,15vh,130px) + 82px + env(safe-area-inset-bottom)); max-width:38vw; } #netFeed div { padding:4px 10px; font-size:15px; } }
 @media (pointer:coarse) and (max-aspect-ratio:1/1) { #netFeed { max-width:70vw; bottom:calc(230px + env(safe-area-inset-bottom)); } }
 /* 스마트폰 */
-#stop { display:none; position:fixed; z-index:3; left:50%; top:calc(48px + env(safe-area-inset-top)); width:48px; height:48px; margin-left:-24px; padding:0; place-items:center; color:var(--ivory); background:#1b0b10b8; border:1px solid #fff6e260; }
-#stop svg { width:20px; height:20px; fill:currentColor; }
+#ctrl { display:none; position:fixed; z-index:3; left:50%; top:calc(48px + env(safe-area-inset-top)); transform:translateX(-50%); gap:8px; }
+:is(#race,#mini,#gp):not([hidden]) ~ #ctrl { display:flex; }
+#count:not([hidden]) ~ #ctrl, #gp.fin ~ #ctrl, #gp:has(#gpLoad:not([hidden])) ~ #ctrl { visibility:hidden; } /* 준비하는 동안과 결승선 뒤에는 숨겨요 */
+#ctrl button { display:flex; align-items:center; gap:8px; min-height:48px; padding:4px 14px; font-size:16px; font-weight:700; white-space:nowrap; color:var(--ivory); background:#1b0b10b8; border:1px solid #fff6e260; box-shadow:none; }
+#ctrl button:hover { background:#1b0b10f0; } #ctrl button[hidden] { display:none; }
+#ctrl svg { width:18px; height:18px; fill:currentColor; } #quit svg { fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; }
+#mini:not([hidden]) ~ #ctrl { top:calc(12px + env(safe-area-inset-top)); left:auto; right:max(14px,env(safe-area-inset-right)); transform:none; }
+#mini:not([hidden]) ~ #ctrl button { padding:4px 11px; } #mini:not([hidden]) ~ #ctrl .nokey { display:none; }
+@media (pointer:coarse) { #mini:not([hidden]) ~ #ctrl button { width:48px; padding:0; justify-content:center; } #mini:not([hidden]) ~ #ctrl button > span { display:none; } }
+#gp:not([hidden]) ~ #ctrl { top:max(14px,env(safe-area-inset-top)); }
+@media (pointer:fine) and (min-aspect-ratio:1/1) { #race:not([hidden]):has(.view + .view) ~ #ctrl { top:auto; bottom:18px; } } /* 둘이 달릴 때는 지도를 가리지 않게 가운데 아래로 */
+@media (pointer:fine) { #gp:has(#gpLamps.on) ~ #ctrl { visibility:hidden; } } /* 출발 신호등을 가리지 않게 */
+@media (pointer:coarse) and (orientation:portrait) { #ctrl button { width:48px; padding:0; justify-content:center; } #ctrl button > span { display:none; } } /* 좁은 화면에서는 그림만 */
+@media (pointer:coarse) and (min-aspect-ratio:1/1) { #race:not([hidden]):has(.view + .view) ~ #ctrl { top:calc(10px + env(safe-area-inset-top)); flex-direction:column; } #race:not([hidden]):has(.view + .view) ~ #ctrl button { width:40px; padding:0; justify-content:center; } #race:not([hidden]):has(.view + .view) ~ #ctrl button > span { display:none; } } /* 두 화면 사이 좁은 틈에 */
 @media (pointer:coarse) {
   html { touch-action:manipulation; overscroll-behavior:none; }
   body { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
   .nokey { display:none !important; }
-  #race:not([hidden]) ~ #stop { display:grid; }
   .pad { display:grid; grid-template:'. . act' auto 'steer . go' auto / auto 1fr auto; gap:10px 0; bottom:calc(clamp(44px,15cqh,130px) + env(safe-area-inset-bottom)); left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); }
   .pad span:nth-child(1) { grid-area:steer; } .pad span:nth-child(2) { grid-area:act; } .pad span:nth-child(3) { grid-area:go; }
   .pad button { width:clamp(42px,17cqw,74px); height:clamp(56px,17cqw,74px); font-size:24px; opacity:.8; }
@@ -347,7 +356,6 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
 @media (pointer:coarse) and (max-height:480px) and (min-aspect-ratio:1/1) {
   .ui { left:max(20px,env(safe-area-inset-left)); width:200px; padding-top:13vh; } nav { gap:7px; }
   #hero { left:62%; }
-  #race:has(.view + .view) ~ #stop { top:168px; }
   dialog { padding:18px 22px; } dialog h2 { font-size:22px; margin-bottom:10px; }
   .course { grid-template-columns:1fr 1fr; gap:10px; } #courseBox, #itemBox { width:min(700px,92vw); } .guide { grid-template-columns:1fr 1fr; }
 }
@@ -398,10 +406,9 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 #gpYell { position:absolute; top:12%; left:0; right:0; text-align:center; font-size:clamp(60px,19vh,180px); font-weight:900; font-style:italic; letter-spacing:-.03em; line-height:1; color:#fff; -webkit-text-stroke:.09em #c3121c; paint-order:stroke fill; opacity:0; pointer-events:none; } #gpYell.on { animation:gpYell 1.5s cubic-bezier(.16,1,.3,1) both; } @keyframes gpYell { 0% { opacity:0; transform:scale(1.9); } 14% { opacity:1; transform:scale(1); } 78% { opacity:1; transform:scale(1.03); } 100% { opacity:0; transform:scale(1.08); } }
 #gpSkip { position:absolute; right:max(22px,env(safe-area-inset-right)); bottom:max(22px,env(safe-area-inset-bottom)); padding:11px 22px; font-size:17px; font-weight:700; color:#fff; background:#090c12d8; border:1px solid #ffffff55; border-radius:8px; pointer-events:auto; } #gpSkip:hover { background:#1c222d; } #gpSkip[hidden] { display:none; }
 #gpLoad { position:absolute; inset:0; display:grid; place-content:center; text-align:center; gap:8px; background:radial-gradient(circle at 50% 40%,#1a202b,#05070b 70%); } #gpLoad b { font-size:clamp(28px,6vh,50px); font-style:italic; font-weight:900; } #gpLoad span { color:#aab5c2; font-size:18px; }
-#gpStop { position:absolute; top:max(14px,env(safe-area-inset-top)); left:50%; margin-left:-24px; width:48px; height:48px; padding:0; display:none; place-items:center; color:#fff; background:#090c12c0; border:1px solid #ffffff50; } #gpStop svg { width:20px; height:20px; fill:currentColor; }
 #gpPads { display:none; } #gpPads button { width:clamp(62px,19vh,84px); height:clamp(62px,19vh,84px); padding:0; font-size:18px; font-weight:800; color:#fff; background:#0b0f16a8; border:1px solid #ffffff60; border-radius:18px; touch-action:none; user-select:none; -webkit-user-select:none; } #gpPads button:active { background:#ffffffb0; color:#0a0d13; }
 @media (pointer:coarse) {
-  #gpStop { display:grid; } #gpPads { position:absolute; inset:auto 0 0 0; display:flex; justify-content:space-between; align-items:flex-end; padding:0 max(14px,env(safe-area-inset-right)) calc(clamp(44px,15vh,130px) + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); pointer-events:none; } #gpPads span { display:flex; gap:10px; align-items:flex-end; } #gpPads button { pointer-events:auto; } #gpPads [data-k=drift] { width:52px; height:52px; font-size:13px; } #gpPads [data-k=item] { background:#0a86aab0; } #gpPads [data-k=up] { background:#1b8a43b0; } #gpPads [data-k=down] { background:#a5121cb0; }
+  #gpPads { position:absolute; inset:auto 0 0 0; display:flex; justify-content:space-between; align-items:flex-end; padding:0 max(14px,env(safe-area-inset-right)) calc(clamp(44px,15vh,130px) + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); pointer-events:none; } #gpPads span { display:flex; gap:10px; align-items:flex-end; } #gpPads button { pointer-events:auto; } #gpPads [data-k=drift] { width:52px; height:52px; font-size:13px; } #gpPads [data-k=item] { background:#0a86aab0; } #gpPads [data-k=up] { background:#1b8a43b0; } #gpPads [data-k=down] { background:#a5121cb0; }
   #gpNear { display:none; }
   #gpDash { right:50%; transform:translateX(50%); width:clamp(140px,38vh,220px); } #gpRank { left:auto; right:calc(50% + clamp(72px,20vh,112px)); bottom:12px; } #gpRank b { font-size:clamp(40px,12vh,84px); } #gpBrake { bottom:44%; } #gpLamps { top:17%; }
   #gpTower li:nth-child(n+7):not(.me) { display:none; } #gpTower { width:176px; } #gpTower li { height:21px; font-size:12px; } #gpTower li em { font-size:11px; } #gpInfo .t { font-size:21px; }
@@ -1238,7 +1245,6 @@ button { letter-spacing:.005em; } nav #duo { letter-spacing:0; } .hud b, #count 
   <div class="row"><button>닫기</button><button type="button" id="keyOpen" class="nokey">키보드 설정</button></div></form></dialog>
 
 <div id="race" hidden></div>
-<button id="stop" aria-label="잠깐 멈추기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 <!-- 인터넷 대전 채팅: 경주 중에 쓰는 칸과 잠깐 떴다 사라지는 말 -->
 <div id="netTalk" hidden>
   <button id="talkOpen" tabindex="-1" aria-label="채팅 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500h16v11.500h-9l-4.500 4v-4H4z"/></svg><span class="nokey">채팅 (T)</span></button>
@@ -1317,7 +1323,7 @@ button { letter-spacing:.005em; } nav #duo { letter-spacing:0; } .hud b, #count 
 
 <dialog id="pauseBox" aria-labelledby="pt"><form method="dialog">
   <h2 id="pt">잠깐 쉬는 중</h2>
-  <div class="row"><button value="go">계속하기</button><button value="menu">시작화면으로</button></div></form></dialog>
+  <div class="row"><button value="go">계속하기</button><button value="menu">그만하고 시작화면으로</button></div></form></dialog>
 
 <dialog id="doneBox" aria-labelledby="dt"><form method="dialog">
   <h2 id="dt">완주했어요!</h2>
@@ -1352,15 +1358,17 @@ button { letter-spacing:.005em; } nav #duo { letter-spacing:0; } .hud b, #count 
   <div id="gpCrew" role="status"></div><div id="gpYell" aria-hidden="true"></div><button id="gpSkip" type="button" hidden>건너뛰기</button>
   <div id="gpTitle"><small></small><b></b><span></span><p id="gpHelp"></p></div>
   <div id="gpPads"><span><button data-k="left" aria-label="왼쪽">◀</button><button data-k="right" aria-label="오른쪽">▶</button><button data-k="drift">시점</button></span><span><button data-k="item">부스트</button><button data-k="down">제동</button><button data-k="up">가속</button></span></div>
-  <button id="gpStop" tabindex="-1" aria-label="잠깐 멈추기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
   <div id="gpLoad" hidden><b></b><span role="status"></span></div>
 </div>
 <div id="mini" hidden>
   <canvas role="img" aria-label="미니 게임 화면"></canvas>
   <div id="miniPads"></div>
-  <button id="miniStop" tabindex="-1" aria-label="잠깐 멈추기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
 </div>
 <div id="count" role="status" hidden></div>
+<div id="ctrl">
+  <button id="stop" type="button" aria-label="멈춤" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg><span>멈춤<span class="nokey"> (Esc)</span></span></button>
+  <button id="quit" type="button" aria-label="그만하기" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span>그만하기</span></button>
+</div>
 <canvas id="party" popover="manual" aria-hidden="true" hidden></canvas>
 
 <script>
@@ -6508,11 +6516,12 @@ function raceLoop(t) {
 function run() { mode = 'race'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(raceLoop); }
 function clearKeys() { for (const p of players) p.keys = {}; }
 function pause() {
+  if (!$('pauseBox').open) $('pt').textContent = '잠깐 쉬는 중';
   if (mode === 'mini') return Mini.pause();
   if (mode === 'gp') return GP.pause();
   if (mode !== 'race') return;
   if (Net.on) return Net.hold();
-  $('pt').textContent = '잠깐 쉬는 중'; mode = 'pause'; engine(false); clearKeys();
+  mode = 'pause'; engine(false); clearKeys();
   $('pauseBox').returnValue = ''; $('pauseBox').showModal();
 }
 // ───────── 인터넷 대전 ─────────
@@ -7134,7 +7143,7 @@ const Party = (() => {
   };
 })();
 function toMenu() {
-  Mini.hide(); GP.hide(); City.hide(); mode = 'menu'; $('race').hidden = true; $('hero').hidden = false; document.querySelector('.ui').hidden = false;
+  $('stop').hidden = false; Mini.hide(); GP.hide(); City.hide(); mode = 'menu'; $('race').hidden = true; $('hero').hidden = false; document.querySelector('.ui').hidden = false;
   draw(); setMotion($('motion').checked); $('duo').focus();
 }
 // 스마트폰: 경주를 시작하면 전체 화면으로 가로로 눕히고, 달리는 동안 화면이 꺼지지 않게 해요. 안 되는 기기에서는 그냥 넘어가요
@@ -7146,7 +7155,7 @@ async function phoneReady() {
   try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch {}
 }
 async function startRace(who) {
-  phoneReady();
+  phoneReady(); $('stop').hidden = Net.on; // 인터넷 대전은 함께 달려서 멈출 수 없고, 그만하기만 돼요
   mode = 'count'; goAt = 0; cancelAnimationFrame(raf); bgm.step.race = 0;
   $('race').replaceChildren(); things = []; booms = []; clock = 0; pace = 1 / 60; setTraffic();
   // 사람은 뒷줄에서, 컴퓨터가 운전하는 나머지 식구는 빈자리에서 출발해요. [좌우, 앞뒤]
@@ -7762,7 +7771,6 @@ const Mini = (() => {
     $('count').hidden = true; go(); if (document.hidden) pause();
   }
   function pause() { if (st !== 'play') return; st = 'pause'; paint(); $('pauseBox').returnValue = ''; $('pauseBox').showModal(); }
-  $('miniStop').onclick = pause;
   $('miniEnd').onclose = e => { const v = e.target.returnValue; Party.stop(); if (v === 'again') start(game, humans); else { toMenu(); if (v === 'other') askMini(); } };
   return {
     start, paint, pause, resume:() => { if (st === 'pause') go(); }, busy:() => st === 'count' || st === 'play', over:() => st === 'done',
@@ -8701,7 +8709,7 @@ void main(){ int m=int(vM+.5); if(uHat>.5&&m==3&&vB>1.9&&vB<2.1) discard; vec3 V
     const kn = j => keyName(KEYS[1][j]); $('gpHelp').textContent = touch.matches ? '' : slots.some(s => s !== null) ? 'A 달리기, B 브레이크, Y 부스트, RB 카메라' : `${driveKeys(1)} 운전, ${kn('item')} 부스트, ${kn('drift')} 카메라 (또는 ${driveKeys(0)}, ${keyName(KEYS[0].item)}, ${keyName(KEYS[0].drift)})`;
     Crew.ready(); boomAt = 0; st = 'intro'; $('gpLoad').hidden = true; $('gpSkip').hidden = false; $('gpTitle').classList.add('on'); was = performance.now(); id = requestAnimationFrame(frame); if (document.hidden) pause();
   }
-  function finish() { const me = meCar(), r = 1 + cars.filter(c => c !== me && c.done && c.done <= me.done).length; st = 'end'; stT = 0; finalAt = time + 3.6; box.classList.remove('live'); say(r === 1 ? '우승! 체커기를 받았어요!' : `${r}위로 완주!`, 3.4); blip(784, .5, .15); setTimeout(() => blip(1047, .8, .15), 160); if (r <= 3) for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, q = Math.random() * 9; parts.push({ p:add3(me.pos, [Math.cos(a) * q + me.F[0] * 30, 7 + Math.random() * 9, Math.sin(a) * q + me.F[2] * 30]), v:[me.F[0] * 6, -1, me.F[2] * 6], t:0, life:4 + Math.random() * 3, r:.09, kind:2, w:3 + Math.random() * 8, c:[[1.6, 1.1, .25], [.95, .97, 1], [1, .08, .1]][i % 3], a:1, g:.8 }); } }
+  function finish() { const me = meCar(), r = 1 + cars.filter(c => c !== me && c.done && c.done <= me.done).length; st = 'end'; stT = 0; finalAt = time + 3.6; box.classList.remove('live'); box.classList.add('fin'); say(r === 1 ? '우승! 체커기를 받았어요!' : `${r}위로 완주!`, 3.4); blip(784, .5, .15); setTimeout(() => blip(1047, .8, .15), 160); if (r <= 3) for (let i = 0; i < 260; i++) { const a = Math.random() * TAU, q = Math.random() * 9; parts.push({ p:add3(me.pos, [Math.cos(a) * q + me.F[0] * 30, 7 + Math.random() * 9, Math.sin(a) * q + me.F[2] * 30]), v:[me.F[0] * 6, -1, me.F[2] * 6], t:0, life:4 + Math.random() * 3, r:.09, kind:2, w:3 + Math.random() * 8, c:[[1.6, 1.1, .25], [.95, .97, 1], [1, .08, .1]][i % 3], a:1, g:.8 }); } }
   function results() {
     const L = T.L, me = meCar(); for (const c of cars) c.end = c.done || raceT + Math.max(0, LAPN * L - c.prog) / Math.max(48, L * LAPN / (me.done || 1) * .98); const fin = [...cars].sort((a, b) => a.end - b.end), r = fin.indexOf(me) + 1, prize = Math.round(([150, 120, 100, 80, 70, 60, 50, 40, 30, 30, 20, 20][r - 1]) * lvl.prize);
     store.set('pt-' + who, pointsOf(who) + prize); const key = 'gp-best-' + T.id, old = parseInt(store.get(key, '99')); if (r < old) store.set(key, r); let table = fin.map((c, i) => ({ c, info:i ? '+' + (c.end - fin[0].end).toFixed(3) : clock2(c.end), pt:PTS[i] })), title = r === 1 ? '우승!' : r <= 3 ? `${r}위, 시상대에 올랐어요!` : `${r}위로 완주했어요`, note2 = `차고 점수 +${prize}점. 가장 빠른 바퀴 ${me.best ? clock2(me.best) : '-'}`, last = false, cup = false;
@@ -8717,7 +8725,7 @@ void main(){ int m=int(vM+.5); if(uHat>.5&&m==3&&vB>1.9&&vB<2.1) discard; vec3 V
   function camNext() { camN = (camN + 1) % 3; store.set('gp-cam', camN); needCam = true; say(['추격 카메라', 'TV 카메라', '운전석 시점'][camN], 1); }
   camN = cl(parseInt(store.get('gp-cam', '0')) || 0, 0, 2);
   function key(job, on) { if (job === 'drift') { if (on && (st === 'race' || st === 'lights')) camNext(); return; } keys[job] = on; }
-  document.querySelectorAll('#gpPads button').forEach(b => { const j = b.dataset.k, f = on => e => { e.preventDefault(); if (on) try { b.setPointerCapture(e.pointerId); } catch {} key(j, on); }; b.tabIndex = -1; b.onpointerdown = f(true); b.onpointerup = b.onpointercancel = f(false); }); $('gpStop').onclick = pause; $('gpSkip').onclick = () => Crew.skip();
+  document.querySelectorAll('#gpPads button').forEach(b => { const j = b.dataset.k, f = on => e => { e.preventDefault(); if (on) try { b.setPointerCapture(e.pointerId); } catch {} key(j, on); }; b.tabIndex = -1; b.onpointerdown = f(true); b.onpointerup = b.onpointercancel = f(false); }); $('gpSkip').onclick = () => Crew.skip();
 
   // ── 대회 고르기 ──
   const form = $('gpBox').querySelector('form'), radio = (box, name, list, on) => list.forEach(([v, html]) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = name; r.value = v; r.checked = v === on; r.onchange = () => { store.set(name, v); blip(520, .08, .06); }; l.append(r); l.insertAdjacentHTML('beforeend', html); box.append(l); });
@@ -8738,7 +8746,9 @@ void main(){ int m=int(vM+.5); if(uHat>.5&&m==3&&vB>1.9&&vB<2.1) discard; vec3 V
   };
 })();
 $('pauseBox').onclose = e => { if (Net.on) { if (e.target.returnValue === 'menu' && mode === 'race') { engine(false); Net.leave(); toMenu(); } return; } if (mode === 'gp' && e.target.returnValue !== 'menu') { phoneReady(); GP.resume(); } else if (mode === 'mini' && e.target.returnValue !== 'menu') { phoneReady(); Mini.resume(); } else if (e.target.returnValue === 'menu') toMenu(); else { phoneReady(); run(); } };
-$('stop').onclick = pause;
+// 멈춤과 그만하기 단추. 그만하기는 실수로 눌러도 괜찮게, 게임을 멈추고 한 번 더 물어봐요
+$('stop').onclick = e => { e.currentTarget.blur(); pause(); };
+$('quit').onclick = e => { e.currentTarget.blur(); pause(); if ($('pauseBox').open && !Net.on) $('pt').textContent = '정말 그만할까요?'; };
 $('doneBox').onclose = e => { Party.stop(); if (!Net.on) return doneNext(e.target.returnValue); const v = e.target.returnValue; if (v === 'again') { Net.undress(); toMenu(); Net.room(); } else { Net.leave(); toMenu(); if (v === 'garage') openGarage(players[0].who); } };
 const doneNext = v => (v === 'again' ? startRace(players.map(p => p.who)) : (toMenu(), v === 'garage' && openGarage(players[0].who)));
 
