@@ -230,6 +230,20 @@ dialog button:hover { background:#ffcf66; }
 .bay .sw { flex-wrap:wrap; } .bay .sw label { width:42px; }
 @media (max-width:700px) { #duoBox .pickers label, #bayTabs label { flex:1 0 30%; } .bay .sw { gap:5px; } .bay .sw label { width:36px; } }
 @media (max-aspect-ratio:1/1) { #hero { left:50%; width:min(98vw,64vh); top:27vh; } #hero-gp, #hero-gm, #hero-ju, #hero canvas:is([data-who=gp],[data-who=gm],[data-who=ju]) { top:-5vh; } }
+/* 카 스토어 */
+#storeBox { width:min(1120px,95vw); max-height:94vh; overflow:auto; padding:20px 24px; } #storeBox p { margin-bottom:10px; font-size:15px; }
+.stTop { display:flex; justify-content:space-between; align-items:center; gap:12px; } .stTop h2 { margin-bottom:4px; } #stPt { padding:6px 16px; border-radius:99px; color:var(--gold); background:var(--ink); font-variant-numeric:tabular-nums; }
+#stWho { margin-bottom:12px; } #stWho legend { float:none; } #stWho label { padding:9px 4px; font-size:16px; }
+.stMain { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:16px; align-items:start; }
+#stCar { padding:12px 14px; border-radius:14px; background:#eadcc0; } #stView { display:block; width:100%; } #stName { margin:2px 0; font-size:22px; } #stAbout { min-height:1.5em; } #stMsg { min-height:1.5em; margin:8px 0 0 !important; font-weight:700; }
+#stBars { display:grid; gap:6px; margin-bottom:12px; } #stBars div { display:grid; grid-template-columns:70px 1fr; align-items:center; gap:8px; font-size:14px; font-weight:700; } #stBars i { height:10px; border-radius:9px; overflow:hidden; background:#d3c19b; } #stBars u { display:block; height:100%; border-radius:9px; background:#b3202c; }
+#stGo { width:100%; } #stGo.no { background:#d9cbb0; }
+#stList { display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:10px; max-height:min(58vh,560px); overflow:auto; padding:4px; }
+#stList button { display:grid; justify-items:center; gap:2px; padding:6px 6px 9px; font-size:15px; text-align:center; border-radius:12px; background:var(--ivory); border:3px solid #eadcc0; } #stList button:hover { background:#fff; } #stList button[aria-pressed=true] { border-color:var(--ink); }
+#stList canvas { width:100%; aspect-ratio:30/19; } #stList span { padding:2px 12px; border-radius:99px; font-size:14px; font-weight:800; background:var(--gold); font-variant-numeric:tabular-nums; } #stList .far { background:#d9cbb0; } #stList .own { color:var(--ivory); background:#23805a; }
+.bay .types { flex-wrap:wrap; } #toStore, #toGarage { background:#eadcc0; }
+@media (max-width:700px) { .stMain { grid-template-columns:1fr; } #stList { grid-template-columns:1fr 1fr; max-height:none; } #stView { max-width:300px; margin:auto; } #stWho label { flex:1 0 30%; } }
+@media (max-height:560px) and (min-width:701px) { #stList { max-height:none; } .stMain { grid-template-columns:250px minmax(0,1fr); } #stCar { position:sticky; top:0; } #stView { max-width:170px; margin:auto; } #storeBox #stAbout { display:none; } #stBars { gap:3px; margin-bottom:8px; } #stGo { padding:8px; font-size:17px; } #stName { font-size:18px; } }
 /* 차 꾸미기 */
 .bay canvas { grid-row:2/8; } .deco { grid-column:2; min-width:0; } .deco[hidden], .ups[hidden] { display:none !important; }
 .deco .types { flex-wrap:wrap; } .deco .types label { flex:1 0 auto; padding:8px 10px; } .deco legend { width:66px; }
@@ -361,27 +375,29 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
   .course { grid-template-columns:1fr 1fr; gap:10px; } #courseBox, #itemBox { width:min(700px,92vw); } .guide { grid-template-columns:1fr 1fr; }
 }
 /* 시작화면 목차: 제목처럼 기울어진 판. 경주 셋은 크게, 나머지 넷은 작은 칸으로 */
-nav { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 8px; width:min(350px,100%); }
+nav { display:grid; grid-template-columns:repeat(5,1fr); gap:10px 7px; width:min(370px,100%); }
 nav button, nav #duo { position:relative; isolation:isolate; grid-column:1/-1; width:100%; min-height:56px; padding:8px 26px; gap:16px; border:0; background:none; color:#fff; font-size:20px; font-weight:700; text-shadow:0 1px 3px #0b1233a0; transition:transform .16s ease-out,color .12s; }
 nav button::before { content:''; position:absolute; inset:0; z-index:-1; border-radius:10px; transform:skewX(-9deg); background:linear-gradient(100deg,#142052f2,#1d2f78d9); box-shadow:inset 0 0 0 1.5px #8fb4ff52,0 6px 16px #0a0e2a59; transition:background-color .12s,box-shadow .12s; }
 nav #duo { min-height:74px; font-size:27px; font-weight:900; letter-spacing:-.03em; color:#3a1204; text-shadow:none; }
 nav #duo::before { background:linear-gradient(180deg,#ffdc62,#ffb02e 55%,#ff8a1f); box-shadow:inset 0 2px 0 #fff3bd,0 8px 20px #a03a0a66; }
 nav svg { width:26px; height:26px; stroke:#8fd0ff; } nav #duo svg { width:34px; height:34px; stroke:currentColor; stroke-width:2.2; }
-nav :is(#wins,#items,#pick,#opt) { grid-column:auto; flex-direction:column; justify-content:center; gap:5px; min-width:0; min-height:70px; padding:8px 2px; font-size:13.5px; font-weight:600; text-align:center; white-space:nowrap; }
-nav :is(#wins,#items,#pick,#opt) svg { width:25px; height:25px; stroke:#ffd257; }
+nav :is(#wins,#items,#pick,#store,#opt) { grid-column:auto; flex-direction:column; justify-content:center; gap:5px; min-width:0; min-height:70px; padding:8px 0; font-size:12.5px; letter-spacing:-.04em; font-weight:600; text-align:center; white-space:nowrap; }
+nav :is(#wins,#items,#pick,#store,#opt) svg { width:25px; height:25px; stroke:#ffd257; }
 nav button:hover, nav #duo:hover, nav button.padon { background:none; transform:translateX(6px); }
 nav button:hover { color:#fff; } nav #duo:hover { color:#3a1204; }
 nav button:not(#duo):is(:hover,.padon)::before { background:linear-gradient(100deg,#2447c8,#2f7cf0); box-shadow:inset 0 0 0 1.5px #bfe0ff,0 8px 20px #0a0e2a73; }
 nav #duo:is(:hover,.padon)::before { background:linear-gradient(180deg,#ffe98c,#ffc044 55%,#ff9a2e); }
-nav :is(#wins,#items,#pick,#opt):is(:hover,.padon) { transform:translateY(-4px); }
+nav :is(#wins,#items,#pick,#store,#opt):is(:hover,.padon) { transform:translateY(-4px); }
 nav button:active { transform:scale(.97); }
 nav button:focus-visible, nav button.padon { outline:0; } nav button:is(:focus-visible,.padon)::before { outline:3px solid #fff; outline-offset:3px; }
 #pads { grid-column:1/-1; margin:4px 0 0; }
 #full { border:0; background:linear-gradient(100deg,#142052e0,#1d2f78c8); box-shadow:inset 0 0 0 1.5px #8fb4ff52; color:#fff; } #full:hover { color:#fff; background:#2a5fdc; }
-@media (min-height:900px) and (min-width:1500px) { nav { width:440px; gap:13px 10px; } nav button { min-height:68px; padding:8px 32px; font-size:25px; } nav #duo { min-height:92px; font-size:35px; } nav svg { width:32px; height:32px; } nav #duo svg { width:44px; height:44px; } nav :is(#wins,#items,#pick,#opt) { min-height:88px; font-size:17px; } nav :is(#wins,#items,#pick,#opt) svg { width:31px; height:31px; } #pads { font-size:17px; } }
-@media (max-height:800px) and (min-aspect-ratio:1/1) { nav { width:min(306px,100%); gap:8px 6px; } nav button { min-height:50px; font-size:18px; } nav #duo { min-height:62px; font-size:24px; } nav :is(#wins,#items,#pick,#opt) { min-height:62px; font-size:13px; } }
-@media (max-aspect-ratio:1/1) { nav { width:min(100%,440px); gap:9px 7px; } nav #duo { min-height:62px; font-size:24px; } nav :is(#solo,#minis) { grid-column:span 2; min-height:52px; padding:6px 16px; gap:10px; font-size:17px; } nav :is(#wins,#items,#pick,#opt) { min-height:62px; font-size:13px; } }
-@media (max-height:480px) and (min-aspect-ratio:1/1) { .ui { width:min(222px,30vw); } nav { grid-template-columns:1fr 1fr; gap:6px; } nav button { min-height:44px; padding:4px 18px; font-size:16px; } nav #duo { min-height:50px; font-size:20px; } nav svg { width:20px; height:20px; } nav #duo svg { width:25px; height:25px; } nav :is(#wins,#items,#pick,#opt) { flex-direction:row; min-height:44px; padding:4px 5px; gap:5px; font-size:12.5px; } nav :is(#wins,#items,#pick,#opt) svg { width:18px; height:18px; } #pads { display:none; } }
+@media (min-height:900px) and (min-width:1500px) { nav { width:440px; gap:13px 10px; } nav button { min-height:68px; padding:8px 32px; font-size:25px; } nav #duo { min-height:92px; font-size:35px; } nav svg { width:32px; height:32px; } nav #duo svg { width:44px; height:44px; } nav :is(#wins,#items,#pick,#store,#opt) { min-height:88px; font-size:15.5px; } nav :is(#wins,#items,#pick,#store,#opt) svg { width:31px; height:31px; } #pads { font-size:17px; } }
+@media (max-height:800px) and (min-aspect-ratio:1/1) { nav { width:min(346px,100%); gap:8px 6px; } nav button { min-height:50px; font-size:18px; } nav #duo { min-height:62px; font-size:24px; } nav :is(#wins,#items,#pick,#store,#opt) { min-height:62px; font-size:12px; } }
+@media (max-aspect-ratio:1/1) { nav { grid-template-columns:repeat(10,1fr); width:min(100%,440px); gap:9px 7px; } nav #duo { min-height:62px; font-size:24px; } nav :is(#solo,#minis) { grid-column:span 5; min-height:52px; padding:6px 16px; gap:10px; font-size:17px; } nav :is(#wins,#items,#pick,#store,#opt) { grid-column:span 2; min-height:62px; font-size:12px; } }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { .ui { width:min(222px,30vw); } nav { grid-template-columns:1fr 1fr; gap:6px; } nav button { min-height:44px; padding:4px 18px; font-size:16px; } nav #duo { min-height:50px; font-size:20px; } nav svg { width:20px; height:20px; } nav #duo svg { width:25px; height:25px; } nav :is(#wins,#items,#pick,#store,#opt) { flex-direction:row; min-height:44px; padding:4px 5px; gap:5px; font-size:12.5px; } nav :is(#wins,#items,#pick,#store,#opt) svg { width:18px; height:18px; } #pads { display:none; } }
+@media (max-aspect-ratio:1/1) { nav button:is(#solo,#net,#gpGo,#minis) { grid-column:span 5; padding:6px 12px; gap:8px; font-size:16px; white-space:nowrap; } nav #gpGo > :not(svg) { display:none; } }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { nav #minis { grid-column:auto; padding:4px 5px; gap:5px; font-size:13.5px; justify-content:center; } }
 @media (prefers-reduced-motion:reduce) { nav button, nav button::before { transition:none; } }
 /* 월드 그랑프리 */
 nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shadow:inset 0 0 0 1.5px #ff9a8f80,0 6px 16px #0a0e2a59; } nav #gpGo:is(:hover,.padon)::before { background:linear-gradient(100deg,#f0202c,#8e0c14); box-shadow:inset 0 0 0 1.5px #ffd0c8,0 8px 20px #0a0e2a73; } nav #gpGo svg { stroke:#ffd257; } nav #gpGo small { margin-left:auto; font-size:.64em; font-weight:700; padding:2px 8px; border-radius:5px; color:#1b1218; background:var(--gold); text-shadow:none; white-space:nowrap; }
@@ -1092,11 +1108,22 @@ button { letter-spacing:.005em; } nav #duo { letter-spacing:0; } .hud b, #count 
     <button id="wins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h10v6a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.200 5.300 3.800 5.700M17 5h3.500c0 3.500-1.200 5.300-3.800 5.700M12 14.500v3.500M8 20.500h8M9.500 20.500c0-1.700 1-2.500 2.500-2.500s2.500.8 2.500 2.500"/></svg>우승 기록</button>
     <button id="items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8.500h16V12M2.500 7.500h19V12h-19zM12 7.500v13M12 7.500C10 3 5.500 2.500 6 5.500c.2 1.500 2 2 6 2 4 0 5.800-.5 6-2 .5-3-4-2.500-6 2"/></svg>아이템 보기</button>
     <button id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.500V9.500L12 4l9 5.500v11M7 20.500v-5l1.500-3.500h7l1.500 3.500v5M7 16h10M9.500 18.200h.01M14.500 18.200h.01"/></svg>차고</button>
+    <button id="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500 5 4h14l2 5.500M3 9.500a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M4.500 12.500V20h15v-7.500M8 20l1-4.500h6l1 4.500"/></svg>카 스토어</button>
     <button id="opt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M17 7h4M3 17h4M12 17h9"/><circle cx="14.500" cy="7" r="2.500"/><circle cx="9.500" cy="17" r="2.500"/></svg>설정</button>
     <p id="pads" role="status"></p>
   </nav>
   <button id="full" aria-keyshortcuts="F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>전체 화면<span class="nokey"> (F)</span></span></button>
 </main>
+
+<dialog id="storeBox" aria-labelledby="stT"><form method="dialog">
+  <div class="stTop"><h2 id="stT">카 스토어</h2><b id="stPt"></b></div>
+  <p>경주에서 모은 점수가 돈이에요. 산 차는 그 사람 차고에 들어가고, 타면 지붕이 열려요.</p>
+  <fieldset class="types pickers" id="stWho"><legend>누가 살까요?</legend></fieldset>
+  <div class="stMain">
+    <section id="stCar"><canvas id="stView" width="640" height="420" aria-hidden="true"></canvas><h3 id="stName"></h3><p id="stAbout"></p><div id="stBars"></div><button type="button" id="stGo"></button><p id="stMsg" role="status"></p></section>
+    <div id="stList"></div>
+  </div>
+  <div class="foot"><button type="button" id="toGarage">차고로 가기</button><button>닫기</button></div></form></dialog>
 
 <dialog id="kartBox" aria-labelledby="kt"><form method="dialog">
   <h2 id="kt">차고</h2>
@@ -1146,7 +1173,7 @@ button { letter-spacing:.005em; } nav #duo { letter-spacing:0; } .hud b, #count 
       <div class="ups"></div>
     </section>
   </div>
-  <div class="foot"><span id="shopMsg" role="status"></span><button>다 됐어</button></div></form></dialog>
+  <div class="foot"><button type="button" id="toStore">카 스토어 가기</button><span id="shopMsg" role="status"></span><button>다 됐어</button></div></form></dialog>
 
 <dialog id="itemBox" aria-labelledby="it"><form method="dialog">
   <h2 id="it">아이템 8가지</h2>
@@ -1870,7 +1897,7 @@ const G3 = (() => { try {
       [3, 3, 3, 2].reduce((o, s, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 44, o * 4); return o + s; }, 0);
       return { vao, span };
     }
-    return { blob, spike, tube, ring, patch, skull, plate, label, sheet, hull, shape, ground, done, shift:v => { dy = v; } };
+    return { blob, spike, tube, ring, patch, skull, plate, label, sheet, hull, shape, ground, done, shift:v => { dy = v + seat; } };
   }
   // jaw: [볼이나 턱을 넓히는 정도, 높이, 범위]
   const headAt = (at, r, jaw = [0, 0, 1]) => ({ at, r, wide:v => 1 + jaw[0] * Math.exp(-(((v - jaw[1]) / jaw[2]) ** 2)), on(x, y, off = 0) { const z = r[2] * Math.sqrt(Math.max(.02, 1 - (x / (r[0] * this.wide(y / r[1]))) ** 2 - (y / r[1]) ** 2)); return [at[0] + x, at[1] + y, at[2] + z + off]; } });
@@ -1958,7 +1985,160 @@ const G3 = (() => { try {
     b.ring([0, y + .1, .8], .34, .052, INK, .95, { gloss:.6 });
   }
 
+  // ───────── 카 스토어의 차 20대 ─────────
+  // 사진 속 차의 모양을 본뜬 이 게임만의 차예요. hull 차체 [z, 반폭, 아래, 위], y 문 높이, roof 뒤쪽 지붕 [z, 반폭, 위], wheel 바퀴
+  const HULL = {
+    sedan:[[-2.36, 1.24, .46, 1.08], [-1.95, 1.38, .38, 1.20], [-1.0, 1.42, .36, 1.17], [.2, 1.41, .36, 1.13], [1.2, 1.41, .37, 1.12], [1.95, 1.37, .40, 1.05], [2.36, 1.24, .42, .94]],
+    suv:[[-2.28, 1.30, .54, 1.36], [-1.85, 1.42, .46, 1.42], [-.9, 1.44, .43, 1.38], [.4, 1.43, .43, 1.35], [1.2, 1.44, .44, 1.35], [1.9, 1.42, .46, 1.29], [2.30, 1.34, .50, 1.20]],
+    van:[[-2.40, 1.34, .46, 1.50], [-1.9, 1.42, .40, 1.52], [-.8, 1.44, .38, 1.48], [.6, 1.43, .38, 1.44], [1.4, 1.43, .40, 1.38], [2.0, 1.40, .42, 1.24], [2.38, 1.30, .46, 1.08]],
+    wedge:[[-2.30, 1.34, .52, 1.10], [-1.9, 1.48, .40, 1.20], [-1.0, 1.48, .34, 1.14], [.0, 1.38, .32, 1.06], [1.0, 1.42, .32, .98], [1.8, 1.40, .32, .74], [2.46, 1.22, .32, .54]],
+    pod:[[-2.42, 1.00, .56, .94], [-1.9, 1.28, .40, 1.18], [-1.0, 1.38, .34, 1.22], [.1, 1.36, .32, 1.16], [1.1, 1.34, .32, 1.08], [1.9, 1.20, .34, .88], [2.46, .92, .40, .66]]
+  };
+  const BACK = {
+    sedan:[[-.92, 1.10, 1.70], [-1.25, 1.08, 1.66], [-1.65, 1.02, 1.46], [-2.05, .96, 1.20]],
+    coupe:[[-.92, 1.06, 1.66], [-1.25, 1.04, 1.60], [-1.75, .96, 1.38], [-2.22, .84, 1.12]],
+    suv:[[-.92, 1.20, 1.84], [-1.4, 1.19, 1.84], [-1.95, 1.15, 1.79], [-2.12, 1.12, 1.62], [-2.26, 1.10, 1.36]],
+    van:[[-.92, 1.26, 1.98], [-1.5, 1.26, 1.99], [-2.1, 1.24, 1.95], [-2.26, 1.22, 1.78], [-2.38, 1.20, 1.50]],
+    wedge:[[-.92, 1.04, 1.52], [-1.3, .98, 1.45], [-1.8, .86, 1.28], [-2.2, .70, 1.12]],
+    pod:[[-.92, 1.10, 1.70], [-1.35, 1.02, 1.62], [-1.85, .80, 1.36], [-2.3, .50, 1.00]]
+  };
+  const DARK3 = '#1c1b21', CHROME = '#e8edf2', LED = '#fff3c8', TAIL = '#ff3b35', WHT = '#ffffff';
+  const SHOW = {
+    s01:{ hull:'sedan', e:.38, bow:.36, y:1.15, w:1.22, roof:'sedan', wheel:[1.28, [-1.48, 1.52], .52, 5, { rim:'#8d96a3', wide:.06, twin:.16 }], plate:[.50, .80], make(T) { // 삼각 무늬 그릴과 한 줄 전조등
+      T.nose([[-1.0, .46], [1.0, .46], [1.12, .62], [.78, .80], [-.78, .80], [-1.12, .62]], DARK3); for (let i = 0; i < 4; i++) for (const y of [.55, .69]) T.f([[.12 + i * .22, y - .05], [.24 + i * .22, y], [.12 + i * .22, y + .05]], '#6d7480', .055);
+      T.noseLine([[-1.16, .885], [-.6, .90], [0, .905], [.6, .90], [1.16, .885]], .028, LED); T.f([[.80, .72], [1.18, .72], [1.18, .86], [.86, .84]], '#39424e'); T.f(oval(.98, .78, .07, .045), WHT, .06, GLOW);
+      T.flank([[1.2, .98], [-.5, .60], [-1.0, .62], [.6, .98]], WHT, PAINT, .025); T.side([[1.7, .98], [.4, 1.0], [-1.9, 1.06]], .026, WHT, PAINT);
+      T.tailLine([[-1.16, .92], [0, .95], [1.16, .92]], .034, TAIL); T.rl([[1.14, .92], [1.08, .72]], .034, TAIL); T.tail(box(-.8, .40, .8, .56), DARK3); } },
+    s02:{ hull:'sedan', e:.52, bow:.44, y:1.15, w:1.20, roof:'coupe', wheel:[1.28, [-1.50, 1.54], .54, 10, { rim:'#4b4e57', wide:.04 }], seat:'#a3212f', mat:'#7a1a25', plate:[.46, .76], make(T) { // 점점이 박힌 그릴의 은빛 쿠페
+      T.nose(soft([[-.74, .58], [.74, .58], [.62, .92], [-.62, .92]]), DARK3); for (let j = 0; j < 3; j++) for (let i = -4; i <= 4; i++) if (i || j !== 1) T.dot([i * .14 + (j % 2) * .02, .66 + j * .09], .022, CHROME); T.dot([0, .75], .105, CHROME); T.dot([0, .75], .075, '#59616d', .10); T.noseLine([[-.58, .75], [-.12, .75]], .02, CHROME, PLAIN); T.noseLine([[.12, .75], [.58, .75]], .02, CHROME, PLAIN);
+      T.f(soft([[.80, .74], [1.16, .74], [1.22, .92], [.90, .92]]), '#2b3038'); T.fl([[.88, .90], [1.18, .90]], .024, LED); T.f(oval(1.02, .81, .07, .05), WHT, .06, GLOW); T.f(soft([[.80, .44], [1.14, .46], [1.14, .62], [.88, .58]]), DARK3);
+      T.top([[.40, 1.1], [.36, 1.7], [.28, 2.25]], .028, WHT, PAINT); T.side([[1.4, .96], [0, .99], [-1.9, 1.05]], .024, WHT, PAINT); T.side([[1.0, .46], [-1.0, .46]], .035, DARK3, PLAIN);
+      T.r(soft([[.50, .84], [1.16, .78], [1.16, .98], [.56, .98]]), '#7d141b'); T.rl([[.60, .91], [1.12, .89]], .032, TAIL); T.pipes([.80], .50, .13); } },
+    s03:{ hull:'wedge', e:.56, bow:.44, y:1.10, w:1.16, roof:'coupe', wheel:[1.32, [-1.50, 1.56], .56, 10, { rim:'#2c2b31', wide:.05, brake:'#f0b02f' }], roofCol:'#1c1b21', plate:[.40, .80], nose:.34, make(T) { // 세로 살 그릴의 초록 그란투리스모
+      T.nose(soft([[-.66, .40], [.66, .40], [.56, .84], [-.56, .84]]), DARK3); for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1) T.noseLine([[i * .085, .46], [i * .078, .79]], .016, CHROME, PLAIN); else T.noseLine([[i * .085, .46], [i * .085, .52]], .016, CHROME, PLAIN); T.dot([0, .64], .12, CHROME); T.dot([0, .64], .085, '#59616d', .10);
+      T.f(soft([[.72, .38], [1.12, .40], [1.16, .60], [.80, .58]]), DARK3); T.f(soft([[.76, .68], [1.12, .66], [1.16, .84], [.84, .88]]), '#2b3038'); T.fl([[.82, .85], [1.14, .82]], .024, LED); T.f(oval(.98, .76, .07, .055), WHT, .06, GLOW);
+      T.top([[.52, 1.0], [.46, 1.6], [.40, 2.2]], .04, WHT, PAINT); T.deck([[.16, 1.55], [.36, 1.55], [.40, 1.25], [.16, 1.25]], DARK3); T.flank([[.95, .92], [.60, .92], [.70, .56], [.98, .56]], DARK3);
+      T.wing(1.52, -2.10, 1.24, DARK3); T.r(soft([[.62, .84], [1.20, .82], [1.18, .96], [.66, .96]]), '#7d141b'); T.rl([[.68, .90], [1.16, .89]], .03, TAIL); T.tail(box(-.86, .42, .86, .62), DARK3); T.pipes([.0, .16], .50, .08); } , over:{ hull:[[-2.30, 1.30, .50, 1.06], [-1.8, 1.48, .38, 1.18], [-1.0, 1.44, .35, 1.14], [.1, 1.36, .34, 1.10], [1.2, 1.44, .34, 1.12], [1.9, 1.42, .34, 1.04], [2.40, 1.28, .34, .90]] } },
+    s04:{ hull:'van', e:.24, bow:.24, y:1.46, w:1.28, roof:'van', wheel:[1.30, [-1.46, 1.50], .52, 6, { rim:'#5b5e68', wide:.08 }], mat:'#8a6a4a', seat:'#d8c19c', plate:[.56, .72], make(T) { // 지붕에 짐칸을 얹은 캠핑 밴
+      T.nose(box(-1.12, .84, 1.12, 1.04, .08), DARK3); T.noseLine([[-1.12, 1.06], [1.12, 1.06]], .024, LED); T.f(box(.86, .86, 1.16, 1.0, .05), WHT, .06, GLOW); T.nose(box(-.86, .46, .86, .62), '#3b3a42');
+      T.flank([[1.0, .72], [-1.95, .72], [-1.95, .50], [1.0, .50]], '#3b3a42'); T.flank([[-.40, 1.02], [-1.75, 1.02], [-1.75, .92], [-.40, .92]], '#e07a2e'); T.side([[.35, 1.38], [.35, .60]], .012, '#8b8578', PLAIN); T.side([[-.55, 1.38], [-.55, .60]], .012, '#8b8578', PLAIN);
+      const u = T.up; T.b.blob([0, 2.06 + u, -1.55], [1.02, .08, .58], '#3b3a42', { e:.3, gloss:.4 }); both(s => T.b.tube([[s * 1.0, 2.12 + u, -1.0], [s * 1.0, 2.18 + u, -1.55], [s * 1.0, 2.12 + u, -2.05]], .035, CHROME, { gloss:1 })); T.b.blob([0, 2.15 + u, -1.6], [.62, .08, .34], '#dfe4ea', { e:.4, gloss:.9 }); T.tail(box(-.22, .92, .22, 1.04), '#3b3a42');
+      T.r(box(1.10, .80, 1.24, 1.36, .05), '#7d141b'); T.rl([[1.17, .86], [1.17, 1.30]], .034, TAIL); T.tail(box(-.9, .48, .9, .64), '#3b3a42'); } },
+    s05:{ hull:'wedge', e:.34, bow:.40, y:1.08, w:1.10, roof:'wedge', wheel:[1.34, [-1.48, 1.56], .56, 5, { rim:'#26252b', wide:.06, twin:.15 }], plate:[.42, .82], nose:-1, make(T) { // 각진 황금 쐐기
+      T.nose([[-1.10, .36], [-.42, .36], [-.30, .48], [.30, .48], [.42, .36], [1.10, .36], [1.0, .54], [-1.0, .54]], DARK3, .03); T.deck([[.62, 2.22], [1.10, 1.92], [1.10, 1.70], [.74, 1.90]], '#23262d'); T.top([[.72, 2.12], [.92, 1.94], [1.10, 1.86]], .024, LED, GLOW); T.top([[.92, 1.94], [.94, 1.76]], .022, LED, GLOW);
+      T.top([[.16, 2.3], [.42, 1.6], [.62, 1.0]], .024, WHT, PAINT); T.deck([[.24, 1.55], [.50, 1.42], [.56, 1.22], [.30, 1.30]], DARK3);
+      T.flank([[-.10, .96], [-.92, 1.08], [-.92, .58], [-.42, .50]], DARK3); T.side([[1.1, .72], [.2, .66], [-.4, .50]], .026, WHT, PAINT); T.side([[1.0, .38], [-1.0, .38]], .045, DARK3, PLAIN);
+      T.b.blob([0, .36, 2.40], [1.26, .03, .20], DARK3, { e:.3, gloss:.5 }); T.slats(3); T.arrow(.94); T.tail([[-1.2, .56], [1.2, .56], [.96, .72], [-.96, .72]], DARK3); T.hex(.60); T.fin(DARK3); } },
+    s06:{ hull:'wedge', e:.48, bow:.46, y:1.08, w:1.10, roof:'wedge', wheel:[1.34, [-1.48, 1.56], .54, 5, { rim:'#8d949c', wide:.13 }], plate:[.42, .80], nose:-1, make(T) { // 매끈한 은빛 화살
+      T.f(soft([[.36, .36], [1.02, .36], [.96, .52], [.44, .50]]), DARK3); T.deck([[.60, 2.02], [.98, 1.80], [1.02, 1.46], [.72, 1.62]], '#3a414b'); T.top([[.76, 1.90], [.84, 1.62]], .045, WHT, GLOW); T.top([[.20, 2.3], [.34, 1.6], [.40, 1.0]], .022, WHT, PAINT);
+      T.flank([[-.42, .98], [-.98, 1.04], [-.98, .74], [-.62, .68]], DARK3); T.flank([[-.40, .54], [-.95, .54], [-.95, .40], [-.55, .40]], DARK3); T.side([[1.1, .76], [0, .72], [-1.0, .76]], .022, WHT, PAINT);
+      T.slats(4); T.r(soft([[.56, .84], [1.14, .82], [1.10, .98], [.62, .98]]), '#7d141b'); T.rl([[.64, .91], [1.08, .90]], .036, TAIL); T.tail(box(-1.0, .56, 1.0, .72), DARK3); T.pipes([0], .58, .15); } },
+    s07:{ hull:'wedge', e:.62, bow:.46, y:1.10, w:1.12, roof:'coupe', wheel:[1.34, [-1.48, 1.52], .58, 8, { rim:'#d5702a', wide:.05 }], plate:[.42, .78], make(T) { // 말굽 그릴과 C자 옆선의 하이퍼카
+      T.nose(oval(0, .62, .30, .25), CHROME); T.nose(oval(0, .62, .25, .20), DARK3, .06); T.f(soft([[.42, .40], [1.12, .42], [1.10, .60], [.46, .56]]), DARK3); T.f(soft([[.62, .70], [1.12, .68], [1.10, .84], [.68, .82]]), '#2b3038'); for (const x of [.74, .88, 1.02]) T.f(oval(x, .76, .048, .048), WHT, .06, GLOW);
+      T.b.tube([[0, 1.14, 1.05], [0, 1.10, 1.6], [0, .92, 2.3]], .03, WHT, { kind:PAINT, gloss:1 }); T.side([[.30, 1.05], [-.55, 1.08], [-.88, .86], [-.62, .56], [.35, .46]], .05, CHROME, PLAIN); T.flank([[-.50, 1.0], [-.78, .98], [-.80, .66], [-.50, .62]], DARK3);
+      T.slats(3); T.tailLine([[-1.14, .90], [0, .94], [1.14, .90]], .045, TAIL); T.tail(soft([[-1.0, .44], [1.0, .44], [.9, .76], [-.9, .76]]), DARK3); T.pipes([.16], .58, .11); T.wing(1.42, -2.16, 1.16, WHT); }, over:{ hull:[[-2.28, 1.30, .50, 1.08], [-1.8, 1.50, .38, 1.20], [-1.0, 1.46, .35, 1.16], [.1, 1.36, .34, 1.10], [1.2, 1.46, .34, 1.08], [1.9, 1.42, .34, .98], [2.36, 1.24, .34, .84]] } },
+    s08:{ hull:'wedge', e:.20, bow:.30, y:1.08, w:1.08, roof:'wedge', wheel:[1.36, [-1.48, 1.52], .60, 7, { rim:'#2c2b31', wide:.07 }], plate:[.42, .80], nose:-1, make(T) { // 종이접기처럼 뾰족한 빨간 용
+      const t = (a, z, c, col, k) => T.tri(a, z, c, col, k);
+      t([.10, .62, 2.50], [1.0, .52, 2.62], [.62, 1.02, 1.50]); t([1.0, .52, 2.62], [1.50, .74, 1.70], [.62, 1.02, 1.50]); t([.10, .62, 2.50], [.62, 1.02, 1.50], [.06, 1.10, 1.15]); t([.62, 1.02, 1.50], [1.50, .74, 1.70], [1.42, 1.22, .92]); t([.62, 1.02, 1.50], [1.42, 1.22, .92], [.70, 1.16, .98]); t([1.0, .52, 2.62], [1.56, .36, 2.20], [1.50, .74, 1.70]);
+      t([1.50, .98, .55], [1.46, .50, .70], [1.70, .72, -.75]); t([1.50, .98, .55], [1.70, .72, -.75], [1.46, 1.22, -.70]); t([1.46, .50, .70], [1.62, .40, -.80], [1.70, .72, -.75], DARK3, PLAIN); t([1.46, 1.22, -.70], [1.60, 1.24, -1.30], [1.22, 1.34, -1.60]); t([1.60, 1.24, -1.30], [1.56, 1.14, -2.10], [1.22, 1.34, -1.60]); t([1.56, 1.14, -2.10], [1.42, 1.78, -2.50], [1.22, 1.34, -1.60]); t([1.56, 1.14, -2.10], [1.42, 1.78, -2.50], [1.20, 1.14, -2.10], '#7a0f18', PLAIN); t([1.20, 1.14, -2.10], [1.42, 1.78, -2.50], [1.22, 1.34, -1.60]); t([1.0, 1.10, -2.05], [.80, 1.48, -2.36], [.72, 1.16, -1.70]);
+      t([.16, .64, 2.44], [.52, .96, 1.62], [.20, 1.04, 1.40], DARK3, PLAIN); T.b.tube([[-1.06, .58, 2.52], [-.86, .68, 2.32], [-.60, .72, 2.30]], .03, LED, { kind:GLOW }); T.b.tube([[1.06, .58, 2.52], [.86, .68, 2.32], [.60, .72, 2.30]], .03, LED, { kind:GLOW });
+      T.nose([[-1.0, .36], [1.0, .36], [.7, .50], [-.7, .50]], DARK3); T.arrow(.92); T.tail([[-1.2, .54], [1.2, .54], [.9, .74], [-.9, .74]], DARK3); T.hex(.60); T.slats(3); } },
+    s09:{ hull:'pod', e:.66, bow:.30, y:1.16, w:1.16, roof:'pod', glass:'#2b4a63', wheel:[1.30, [-1.46, 1.46], .62, 0, { rim:'#cfd6de' }], halo:'#4fd2ff', plate:[.50, .72], make(T) { // 푸른 고리 바퀴의 하얀 미래차
+      T.fender(.64, WHT); T.noseLine([[-.84, .62], [0, .64], [.84, .62]], .035, '#4fd2ff'); T.b.blob([0, .36, 2.40], [1.16, .05, .34], '#4fd2ff', { e:.6, kind:GLOW }); T.b.blob([0, .43, 2.38], [1.22, .05, .38], WHT, { e:.6, gloss:1 });
+      T.flank([[.62, 1.00], [-.62, 1.04], [-.50, .62], [.50, .58]], '#23405a'); T.side([[.62, 1.00], [-.62, 1.04], [-.50, .62], [.50, .58], [.62, 1.00]], .026, '#4fd2ff', GLOW); T.top([[.34, 1.1], [.30, 1.7], [.10, 2.3]], .022, '#4fd2ff', GLOW); T.tailLine([[-.92, .82], [0, .86], [.92, .82]], .04, TAIL); T.tailLine([[-.92, .66], [.92, .66]], .024, '#4fd2ff'); } },
+    s10:{ hull:'pod', e:.52, bow:.28, y:1.18, w:1.20, roof:'sedan', glass:'#6b4a3a', wheel:[1.32, [-1.50, 1.50], .62, 6, { rim:'#ff9a3c', wide:.05 }], halo:'#ff9a3c', plate:[.50, .74], make(T) { // 주황 빛줄기가 흐르는 리무진
+      const O = '#ff9a3c'; T.fender(.64, WHT); T.nose(soft([[-.72, .48], [.72, .48], [.84, .80], [-.84, .80]]), DARK3); T.noseLine([[-1.06, .60], [-.80, .84], [0, .88], [.80, .84], [1.06, .60]], .030, O); T.noseLine([[-.9, .46], [.9, .46]], .024, O);
+      T.side([[.85, .44], [0, .42], [-.85, .44]], .035, O, GLOW); T.side([[1.0, 1.02], [0, 1.08], [-1.3, 1.10]], .022, O, GLOW); T.b.tube([[0, 1.72, -.95], [0, 1.68, -1.25], [0, 1.48, -1.66], [0, 1.24, -2.02]], .024, O, { kind:GLOW }); T.tailLine([[-1.10, .72], [-.9, .92], [0, .96], [.9, .92], [1.10, .72]], .036, TAIL); T.tailLine([[-.9, .56], [.9, .56]], .024, O); }, over:{ hull:[[-2.42, 1.16, .50, 1.04], [-1.9, 1.36, .40, 1.20], [-1.0, 1.40, .34, 1.20], [.1, 1.38, .32, 1.18], [1.1, 1.38, .32, 1.14], [1.9, 1.34, .34, 1.04], [2.42, 1.14, .38, .90]] } },
+    s11:{ hull:'sedan', e:.54, bow:.42, y:1.15, w:1.20, roof:'coupe', glass:'#5d8199', wheel:[1.28, [-1.50, 1.54], .54, 12, { rim:'#6a717c', wide:.035 }], mat:'#b9c2cb', seat:'#eef1f4', plate:[.46, .72], make(T) { // 유리 지붕의 도시 전기차
+      T.noseLine([[-1.14, .84], [-.6, .89], [0, .90], [.6, .89], [1.14, .84]], .035, '#dff4ff'); for (let i = 0; i < 7; i++) T.f(oval(.62 + i * .08, .76 - i * .006, .022, .022), '#dff4ff', .05, GLOW); T.nose(soft([[-.80, .44], [.80, .44], [.66, .58], [-.66, .58]]), '#3a414b');
+      T.side([[1.3, .52], [0, .48], [-1.3, .54]], .035, '#7fd8ff', GLOW); T.side([[1.7, .92], [0, 1.0], [-1.9, 1.06]], .024, WHT, PAINT); T.dome('#7fa6bd'); T.tailLine([[-1.14, .90], [0, .95], [1.14, .90]], .045, TAIL); T.tail(box(-.8, .42, .8, .56), '#3a414b'); } },
+    s12:{ glass:'#2c4566', hull:'wedge', e:.44, bow:.46, y:1.08, w:1.10, roof:'wedge', wheel:[1.34, [-1.48, 1.54], .60, 12, { rim:'#ff7a3a', wide:.04 }], halo:'#ff7a3a', plate:[.42, .78], nose:-1, make(T) { // 어둠 속의 네온 스포츠카
+      const N = '#38a8ff'; T.top([[.10, 2.42], [.30, 1.7], [.66, 1.0]], .024, N, GLOW); T.top([[.62, 2.12], [1.0, 1.84], [1.20, 1.40]], .034, '#dff4ff', GLOW); T.noseLine([[-1.06, .40], [0, .38], [1.06, .40]], .034, N); T.f([[.30, .42], [1.0, .44], [.94, .54], [.40, .52]], DARK3);
+      T.side([[1.0, .40], [-1.0, .40]], .034, N, GLOW); T.side([[.85, .88], [0, .92], [-.80, 1.06]], .022, N, GLOW); T.flank([[-.36, .92], [-.92, 1.02], [-.92, .64], [-.60, .56]], '#0c0c10'); T.slats(3, N); T.tailLine([[-1.22, .90], [-.5, .84], [0, .92], [.5, .84], [1.22, .90]], .036, '#ff6a3a'); T.tailLine([[-1.0, .58], [1.0, .58]], .03, N); } },
+    s13:{ hull:'wedge', e:.50, bow:.44, y:1.10, w:1.12, roof:'coupe', glass:'#35506a', wheel:[1.34, [-1.48, 1.54], .60, 7, { rim:'#2f3742', wide:.09 }], plate:[.42, .80], nose:-1, mat:'#5a7288', seat:'#dbe8f2', make(T) { // 꼬리에 빛띠를 두른 얼음빛 쿠페
+      T.noseLine([[-1.08, .52], [0, .54], [1.08, .52]], .028, '#dff4ff'); T.f([[.24, .36], [.98, .36], [.90, .46], [.34, .46]], '#2f3742'); T.deck([[.70, 2.06], [1.10, 1.80], [1.12, 1.68], [.76, 1.92]], '#dff4ff', GLOW); T.top([[.26, 2.2], [.46, 1.5], [.58, 1.0]], .03, WHT, PAINT);
+      T.flank([[.60, .60], [-.92, .84], [-.92, .50], [.60, .46]], '#2f3742'); T.side([[.95, .92], [0, .96], [-1.1, 1.08]], .024, WHT, PAINT); T.b.tube([[-1.16, 1.22, -2.1], [-.6, 1.27, -2.3], [0, 1.28, -2.34], [.6, 1.27, -2.3], [1.16, 1.22, -2.1]], .05, WHT, { kind:PAINT, gloss:1 }); T.tailLine([[-1.24, .96], [0, .99], [1.24, .96]], .045, TAIL); T.tail([[-1.12, .50], [1.12, .50], [.84, .80], [-.84, .80]], '#2f3742'); T.tailLine([[-.7, .56], [.7, .56]], .022, '#7fd8ff'); } },
+    s14:{ hull:'pod', e:.80, bow:.30, y:1.18, w:1.12, roof:'pod', glass:'#2c4a3c', wheel:[1.30, [-1.46, 1.46], .60, 9, { rim:'#cfd6de', wide:.05 }], plate:[.52, .72], make(T) { // 물방울처럼 둥근 초록 차
+      T.fender(.62, CHROME, PLAIN); T.f(oval(.60, .66, .16, .10), '#2c4a3c'); T.f(oval(.60, .66, .10, .06), '#eaffd8', .06, GLOW); T.noseLine([[-.42, .52], [0, .48], [.42, .52]], .03, CHROME, PLAIN); T.top([[.50, 1.05], [.44, 1.7], [.20, 2.3]], .034, CHROME, PLAIN);
+      T.flank([[.62, 1.02], [-.62, 1.06], [-.46, .66], [.46, .62]], '#2c4a3c'); T.side([[.62, 1.02], [-.62, 1.06], [-.46, .66], [.46, .62], [.62, 1.02]], .03, CHROME, PLAIN); T.dome('#a9d8b4'); T.r(oval(.62, .80, .14, .10), '#7d141b'); T.r(oval(.62, .80, .09, .06), TAIL, .07, GLOW); T.tailLine([[-.7, .62], [.7, .62]], .03, CHROME, PLAIN); } },
+    s15:{ hull:'suv', e:.27, bow:.24, y:1.38, w:1.28, roof:'suv', wheel:[1.32, [-1.46, 1.48], .60, 5, { rim:'#8d949c', wide:.07, twin:.16 }], plate:[.56, .92], mat:'#4b4540', make(T) { // 세로 전조등의 큰 SUV
+      T.arches(.60); T.nose(box(-.86, .76, .86, 1.10, .08), DARK3); for (let i = -5; i <= 5; i++) T.noseLine([[i * .145, .80], [i * .145, 1.06]], .014, '#7a7f88', PLAIN); T.noseLine([[-.86, 1.12], [.86, 1.12]], .022, CHROME, PLAIN);
+      T.f(box(.92, .74, 1.26, 1.14, .06), '#2b3038'); T.fl([[.90, 1.15], [1.21, 1.15], [1.23, .92], [1.21, .66]], .030, LED); for (const y of [1.02, .86]) T.f(box(.98, y - .055, 1.18, y + .055, .03), WHT, .06, GLOW); T.nose(box(-.74, .50, .74, .62), CHROME);
+      T.rails(); T.side([[1.5, 1.18], [-1.9, 1.22]], .022, WHT, PAINT); T.side([[.9, .62], [-.9, .62]], .03, CHROME, PLAIN); T.r(box(1.02, .82, 1.26, 1.32, .06), '#7d141b'); T.rl([[1.09, .88], [1.09, 1.26]], .03, TAIL); T.rl([[1.20, .88], [1.20, 1.26]], .03, TAIL); T.tail(box(-.80, .52, .80, .66), CHROME); } },
+    s16:{ glass:'#55677a', hull:'sedan', e:.50, bow:.36, y:1.16, w:1.22, roof:'sedan', wheel:[1.28, [-1.50, 1.54], .52, 10, { rim:'#dfe4ea', wide:.06 }], mat:'#6b5140', seat:'#a08468', plate:[.48, .78], make(T) { // 크롬 그릴의 점잖은 세단
+      T.nose(soft([[-.60, .62], [.60, .62], [.70, .90], [-.70, .90]]), CHROME); T.nose(soft([[-.54, .65], [.54, .65], [.62, .87], [-.62, .87]]), DARK3, .06); for (const y of [.71, .81]) T.noseLine([[-.54, y], [.54, y]], .016, CHROME, PLAIN); T.dot([0, .76], .10, CHROME, .09);
+      T.f(soft([[.76, .70], [1.18, .68], [1.20, .92], [.82, .92]]), '#59616d'); T.f(oval(.92, .81, .075, .075), WHT, .06, GLOW); T.f(oval(1.08, .80, .055, .055), LED, .06, GLOW); T.fl([[.72, .54], [1.10, .56]], .03, LED); T.nose(box(-.60, .44, .60, .54), DARK3);
+      T.side([[1.3, 1.10], [0, 1.14], [-1.2, 1.16]], .026, CHROME, PLAIN); T.side([[1.0, .48], [-1.0, .48]], .026, CHROME, PLAIN); T.side([[1.6, .92], [-1.9, .98]], .022, WHT, PAINT); T.r(soft([[.62, .78], [1.18, .74], [1.18, .98], [.68, .98]]), '#7d141b'); T.r(oval(.98, .87, .10, .07), TAIL, .07, GLOW); T.tailLine([[-.58, .90], [.58, .90]], .024, CHROME, PLAIN); T.pipes([.82], .48, .12); } },
+    s17:{ glass:'#55677a', hull:'van', e:.28, bow:.30, y:1.46, w:1.28, roof:'van', wheel:[1.30, [-1.50, 1.50], .54, 10, { rim:'#dfe4ea', wide:.05 }], mat:'#7a5a40', seat:'#c9a988', plate:[.54, .76], make(T) { // 가족 모두 타는 까만 밴
+      T.nose(soft([[-.62, .76], [.62, .76], [.72, .98], [-.72, .98]]), CHROME); T.nose(soft([[-.56, .79], [.56, .79], [.64, .95], [-.64, .95]]), DARK3, .06); for (let i = -4; i <= 4; i++) T.noseLine([[i * .12, .81], [i * .12, .93]], .012, CHROME, PLAIN);
+      T.f(soft([[.78, .80], [1.22, .78], [1.26, 1.06], [.84, 1.02]]), '#59616d'); T.f(oval(.98, .90, .085, .075), WHT, .06, GLOW); T.fl([[.84, .80], [1.22, .80]], .022, LED); T.f(soft([[.86, .50], [1.14, .50], [1.14, .64], [.90, .64]]), CHROME); T.nose(box(-.66, .46, .66, .58), DARK3);
+      T.side([[.30, 1.40], [.30, .56]], .012, '#777a83', PLAIN); T.side([[-.75, 1.40], [-.75, .56]], .012, '#777a83', PLAIN); T.side([[-.8, 1.12], [-1.95, 1.12]], .024, '#777a83', PLAIN); T.side([[1.0, .50], [-1.0, .50]], .032, CHROME, PLAIN); T.rails(2.02);
+      T.r(soft([[.84, 1.02], [1.24, .98], [1.24, 1.36], [1.0, 1.34]]), '#7d141b'); T.rl([[.92, 1.08], [1.18, 1.06], [1.18, 1.30]], .034, TAIL); T.tailLine([[-.78, 1.12], [.78, 1.12]], .028, CHROME, PLAIN); T.tail(box(-.22, .92, .22, 1.04), '#3b3a42'); } },
+    s18:{ hull:'suv', e:.32, bow:.26, y:1.38, w:1.27, roof:'suv', wheel:[1.32, [-1.44, 1.46], .57, 5, { rim:'#c3cad3', wide:.11 }], plate:[.58, .92], make(T) { // 가로줄 그릴의 하얀 SUV
+      T.arches(.57); T.nose(box(-1.20, .88, 1.20, 1.10, .06), DARK3); for (const y of [.93, 1.05]) T.noseLine([[-.66, y], [.66, y]], .020, CHROME, PLAIN); T.dot([0, .99], .115, CHROME, .08); T.dot([0, .99], .085, '#39424e', .11); T.f(box(.74, .90, 1.20, 1.08, .05), '#59616d', .055); T.f(box(.80, .94, .94, 1.05, .03), WHT, .08, GLOW); T.f(box(1.0, .94, 1.14, 1.05, .03), WHT, .08, GLOW); T.fl([[.76, .895], [1.20, .895]], .020, LED);
+      T.nose(soft([[-.80, .52], [.80, .52], [.92, .72], [-.92, .72]]), DARK3); T.f(box(.98, .56, 1.20, .68, .04), LED, .06, GLOW); T.noseLine([[-.80, .50], [.80, .50]], .03, CHROME, PLAIN); T.rails(); T.side([[1.6, 1.14], [-1.9, 1.18]], .030, WHT, PAINT); T.side([[.9, .60], [-.9, .60]], .03, CHROME, PLAIN);
+      T.r(box(.72, .96, 1.26, 1.22, .06), '#7d141b'); T.rl([[.80, 1.15], [1.18, 1.15], [1.18, 1.03]], .03, TAIL); T.rl([[.80, 1.03], [1.02, 1.03]], .03, TAIL); T.tail(box(-.9, .52, .9, .66), DARK3); T.pipes([.80], .56, .10); } },
+    s19:{ hull:'sedan', e:.44, bow:.42, y:1.15, w:1.21, roof:'coupe', wheel:[1.28, [-1.50, 1.54], .52, 5, { rim:'#b9c0c9', wide:.05, twin:.18 }], plate:[.48, .78], make(T) { // 빨간 선을 두른 날쌘 세단
+      T.nose(soft([[-.62, .68], [.62, .68], [.72, .80], [.50, .90], [-.50, .90], [-.72, .80]]), DARK3); T.noseLine([[-.58, .69], [0, .67], [.58, .69]], .018, '#e0303e', PLAIN); T.f(soft([[.72, .72], [1.18, .76], [1.22, .94], [.80, .88]]), '#2b3038'); for (const [x, y] of [[.88, .80], [1.0, .82], [1.12, .85]]) T.f(oval(x, y, .040, .040), WHT, .06, GLOW);
+      T.nose([[-.76, .44], [.76, .44], [.60, .56], [-.60, .56]], DARK3); T.f([[.86, .44], [1.16, .50], [1.14, .64], [.94, .58]], DARK3); T.fl([[.90, .50], [1.12, .56]], .022, LED); T.top([[.44, 1.1], [.38, 1.7], [.26, 2.2]], .028, WHT, PAINT);
+      T.side([[1.2, .90], [0, .95], [-1.9, 1.06]], .026, WHT, PAINT); T.side([[1.0, .44], [-1.0, .44]], .040, DARK3, PLAIN); T.wing(1.30, -2.24, 1.06, WHT); T.r(soft([[.56, .80], [1.18, .78], [1.18, .98], [.62, .94]]), '#7d141b'); T.rl([[.62, .90], [1.12, .93], [1.12, .82]], .03, TAIL); T.tailLine([[-.6, .89], [.6, .89]], .022, TAIL); T.tail([[-.9, .42], [.9, .42], [.7, .60], [-.7, .60]], DARK3); T.pipes([.66, .84], .48, .08); } },
+    s20:{ hull:'suv', e:.30, bow:.30, y:1.38, w:1.28, roof:'suv', wheel:[1.32, [-1.46, 1.48], .60, 10, { rim:'#3b3e47', wide:.05 }], plate:[.60, .92], make(T) { // 호랑이 코 그릴의 진회색 SUV
+      T.arches(.60); T.nose(soft([[-.80, .80], [-.20, .84], [.20, .84], [.80, .80], [.86, 1.10], [.20, 1.05], [-.20, 1.05], [-.86, 1.10]]), CHROME); T.nose(soft([[-.75, .83], [-.20, .87], [.20, .87], [.75, .83], [.80, 1.07], [.20, 1.02], [-.20, 1.02], [-.80, 1.07]]), DARK3, .06); for (let i = -4; i <= 4; i++) if (i) T.dot([i * .16, .95], .035, '#7a7f88', .07);
+      T.f(soft([[.88, .84], [1.26, .86], [1.28, 1.10], [.92, 1.08]]), '#2b3038'); T.fl([[.90, 1.08], [1.24, 1.10], [1.20, .98]], .026, LED); T.f(oval(1.04, .95, .06, .055), WHT, .06, GLOW); T.nose(soft([[-.84, .52], [.84, .52], [.74, .70], [-.74, .70]]), DARK3); T.f(box(.96, .56, 1.20, .64, .03), LED, .06, GLOW); T.noseLine([[-.74, .50], [.74, .50]], .034, CHROME, PLAIN);
+      T.rails(); T.side([[1.5, 1.20], [-1.9, 1.22]], .026, WHT, PAINT); T.flank([[.60, .82], [.86, .82], [.86, 1.02], [.66, 1.02]], CHROME); T.side([[.9, .62], [-.9, .62]], .03, DARK3, PLAIN); for (const x of [1.0, 1.17]) { T.r(box(x - .07, .84, x + .07, 1.32, .04), '#7d141b'); T.rl([[x, .90], [x, 1.26]], .03, TAIL); } T.tail(box(-.86, .52, .86, .68), CHROME); } }
+  };
+  function showroom(b, row, key) {
+    const C = SHOW[key], S = C.over?.hull || HULL[C.hull], e = C.e, bow = C.bow, y0 = C.y, W = Math.max(...S.map(q => q[1])), line = curve(S, 5), zA = S[0][0], zB = S[S.length - 1][0];
+    b.ground(2.25, 3.05); const { F, B } = b.hull(S, { e, bow }), [wx, wz, wr, wn, wo] = C.wheel; rims(b, wx, wz, wr, wn, wo);
+    // 차체 겉면 위의 점: 보닛은 [x, z], 옆면은 [z, y]로 찾아요
+    const sec = z => { let i = 0; while (i < line.length - 2 && line[i + 1][0] < z) i++; const p = line[i], q = line[i + 1], t = Math.max(0, Math.min(1, (z - p[0]) / (q[0] - p[0]))); return [1, 2, 3].map(k => p[k] + (q[k] - p[k]) * t); };
+    const bend = (x, z) => z - Math.sign(z) * bow * (x / W) ** 2 * Math.min(1, Math.abs(z) / (z > 0 ? zB : -zA)) ** 3, up = q => (1 - Math.min(.999, q) ** (2 / e)) ** (e / 2);
+    const hood = (x, z, off = 0) => { const [w, a, c] = sec(z); return [x, (a + c) / 2 + (c - a) / 2 * up(Math.abs(x) / w) + off, bend(x, z)]; };
+    const door = (s, z, y, off = 0) => { const [w, a, c] = sec(z), x = w * up(Math.abs((y - (a + c) / 2) / ((c - a) / 2))); return [s * (x + off), y, bend(x, z)]; };
+    const quad = (q, at) => Array.from({ length:7 }, (_, i) => Array.from({ length:7 }, (_, j) => { const u = j / 6, v = i / 6, m = k => (q[0][k] * (1 - u) + q[1][k] * u) * (1 - v) + (q[3][k] * (1 - u) + q[2][k] * u) * v; return at(m(0), m(1)); }));
+    const dense = P => curve(P, 5), G = k => ({ kind:k, gloss:k === GLOW ? .3 : 1 });
+    // 뒤쪽 지붕
+    const shut = row < 0, back = BACK[C.roof], lift = shut ? { suv:1.35, van:1.25, wedge:1.12 }[C.roof] || 1.22 : 1, hi = y0 + (back[0][2] - y0) * lift, w0 = back[0][1], zf = { van:1.36, suv:1.22 }[C.roof] || 1.30; // shut: 스토어에 세워 둔 차는 지붕이 닫혀 있어요
+    const R = curve([...(shut ? [[zf, w0 * 1.02, y0 - .02], [zf - .42, w0 * 1.02, y0 + (hi - y0) * .62], [.30, w0 * 1.01, hi - .01], [-.35, w0 * 1.01, hi + .03]] : []), ...back.map(([z, w, t]) => [z, w, y0 + (t - y0) * lift])], 6), arc = (a0, a1, z0, z1, off, col, o) => b.sheet(R.filter(q => q[0] <= z0 && q[0] >= z1).map(([z, w, t]) => Array.from({ length:19 }, (_, j) => { const a = a0 + (a1 - a0) * j / 18, f = v => Math.sign(v) * Math.abs(v) ** .55; return [f(Math.cos(a)) * (w + off), y0 - .06 + Math.max(.02, t - y0 + .06 + off) * f(Math.sin(a)), z]; })), col, { mid:[0, y0 - .4, -1.1], ...o });
+    const GL = C.glass || '#23262e', end = R[R.length - 1][0], tall = R[0][2] - .10, drop = (R.find(q => q[0] < -.92 && q[2] < (shut ? hi - .08 : tall)) || R[R.length - 1])[0], RC = C.roofCol;
+    arc(0, Math.PI, shut ? 9 : -.5, -9, 0, RC || WHT, { kind:RC ? PLAIN : PAINT }); for (const a of [.10, Math.PI - .10]) arc(a, a < 1 ? .56 : Math.PI - .56, shut ? .62 : -1.0, Math.max(drop - .35, end + .12), .014, GL, { kind:PLAIN }); arc(.72, Math.PI - .72, drop + .04, end + .06, .014, GL, { kind:PLAIN });
+    if (shut) { arc(.62, Math.PI - .62, zf - .10, .34, .016, GL, { kind:PLAIN }); both(s => b.sheet([[-.22, .05], [-.36, .05]].map(([z]) => R.reduce((a, q) => Math.abs(q[0] - z) < Math.abs(a[0] - z) ? q : a)).map(([z, w, t], i) => Array.from({ length:8 }, (_, j) => { const a = .06 + j / 7 * .54, f = v => Math.abs(v) ** .55; return [s * f(Math.cos(a)) * (w + .026), y0 - .06 + (t - y0 + .08) * f(Math.sin(a)), -.22 - i * .13]; })), RC || WHT, { kind:RC ? PLAIN : PAINT, mid:[0, y0, -.3] })); }
+    const f0 = Array.from({ length:15 }, (_, j) => { const a = j / 14 * Math.PI, f = v => Math.sign(v) * Math.abs(v) ** .55; return [f(Math.cos(a)) * R[0][1], y0 - .06 + (R[0][2] - y0 + .06) * f(Math.sin(a)), R[0][0] + .01]; });
+    if (!shut) { b.sheet([f0, f0.map(p => [p[0], y0 - .06, p[2]])], '#2b2930', { kind:PLAIN, gloss:.2, mid:[0, y0, -3] }); b.tube(f0, .04, RC || WHT, { kind:RC ? PLAIN : PAINT, gloss:1 });
+    open(b, { y:y0, w:C.w, mat:C.mat || '#3a3d46', fold:'#25232a', back:-.80, frame:C.frame || '#2b2930' }); seats(b, y0 + .20, C.seat || '#4a4e58', -.78); }
+    if (C.halo) both(s => { for (const z of wz) b.tube(Array.from({ length:28 }, (_, i) => { const a = i / 14 * Math.PI; return [s * (wx + .21), wr + Math.cos(a) * wr * .84, z + Math.sin(a) * wr * .84]; }), .032, C.halo, { closed:true, kind:GLOW }); });
+    const flat = (at, d) => (P, r, col, k = GLOW, off = .05) => b.tube(P.map(([x, y]) => [x, y, at(x) + d * off]), r, col, G(k));
+    const T = { b, F, B, up:hi - back[0][2],
+      nose:(P, col, off = .035, k = PLAIN) => b.shape(P, F, off, col, G(k)), tail:(P, col, off = .035, k = PLAIN) => b.shape(P, B, off, col, G(k)),
+      f:(P, col, off = .035, k = PLAIN) => both(s => b.shape(side(P, s), F, off, col, { ...G(k), deep:.06 })), r:(P, col, off = .035, k = PLAIN) => both(s => b.shape(side(P, s), B, off, col, { ...G(k), deep:.06 })),
+      noseLine:flat(F, 1), tailLine:flat(B, -1), fl:(P, r, col, k = GLOW) => both(s => flat(F, 1)(side(P, s), r, col, k, .07)), rl:(P, r, col, k = GLOW) => both(s => flat(B, -1)(side(P, s), r, col, k, .07)),
+      dot:([x, y], r, col, off = .07) => b.blob([x, y, F(x) + off], [r, r, .03], col, { gloss:1 }),
+      top:(P, r, col, k) => both(s => b.tube(dense(P).map(([x, z]) => hood(s * x, z, .005)), r, col, G(k))), side:(P, r, col, k) => both(s => b.tube((P.length > 2 && k !== PLAIN ? dense(P) : dense(P)).map(([z, y]) => door(s, z, y, .005)), r, col, G(k))),
+      deck:(q, col, k = PLAIN) => both(s => b.sheet(quad(q, (x, z) => hood(s * x, z, .018)), col, { ...G(k), mid:[0, -2, q[0][1]] })), flank:(q, col, k = PLAIN, off = .018) => both(s => b.sheet(quad(q, (z, y) => door(s, z, y, off)), col, { ...G(k), mid:[0, q[0][1], q[0][0]] })),
+      tri:(p, q, r, col = WHT, k = PAINT) => both(s => { const [A, D, E] = [p, q, r].map(v => [v[0] * s, v[1], v[2]]), n = unit(cross(sub(D, A), sub(E, A))); b.sheet([[[...A, ...n], [...D, ...n]], [[...E, ...n], [...E, ...n]]], col, { ...G(k), mid:[0, .6, 0] }); }),
+      pipes:(xs, y, r) => { for (const x of xs) for (const s of x ? [-1, 1] : [1]) { b.blob([s * x, y, B(x) - .06], [r, r * .9, .14], '#d5dae0', { gloss:1 }); b.blob([s * x, y, B(x) - .18], [r * .72, r * .64, .04], DARK3); } },
+      hex:y => both(s => { b.shape(side(oval(.20, y, .15, .10), s), B, .06, '#d5dae0', { gloss:1 }); b.shape(side(oval(.20, y, .10, .065), s), B, .09, '#0f0e12'); }),
+      arrow:y => both(s => { flat(B, -1)([[s * .52, y], [s * .82, y - .06], [s * 1.14, y + .02]], .036, TAIL); flat(B, -1)([[s * .82, y - .06], [s * .92, y - .16]], .03, TAIL); }),
+      wing:(y, z, w, col) => { const o = col === WHT ? { kind:PAINT, gloss:1 } : { gloss:.8 }; b.blob([0, y, z], [w, .045, .22], col, { e:.35, rot:[.12, 0, 0], ...o }); both(s => b.tube([[s * w * .6, y - .34, z + .12], [s * w * .6, y, z]], .045, DARK3, { gloss:.7 })); },
+      slats:(n, col) => { for (let i = 0; i < n; i++) { const V = R.filter(q => q[0] < -.92), q = V[Math.round((i + 1.6) / (n + 1.4) * (V.length - 1))]; b.tube([-1, -.5, 0, .5, 1].map(x => [x * q[1] * .66, q[2] + .05 - x * x * .05, q[0]]), .032, col || '#0f0e12', { kind:col ? GLOW : PLAIN, gloss:.6 }); } },
+      fin:col => both(s => b.blob([s * 1.20, 1.24, -2.05], [.05, .12, .28], col, { e:.5, gloss:.7 })),
+      fender:(r, col, k = PAINT) => both(s => { for (const z of wz) b.tube(Array.from({ length:13 }, (_, i) => { const a = (i / 12 - .5) * Math.PI * 1.05; return [s * (wx + .02), r + Math.cos(a) * r * 1.20, z + Math.sin(a) * r * 1.24]; }), .15, col, G(k)); }),
+      arches:r => { arch(b, wx + .11, wz, r, .07, '#2b2930', 6); b.blob([0, .50, 0], [1.44, .11, 2.2], '#2b2930', { e:.3, gloss:.3 }); },
+      rails:(y = 1.88) => both(s => b.tube([[s * .90, y - .20, -.98], [s * .90, y + .05, -1.15], [s * .90, y + .05, -1.70], [s * .90, y - .20, -1.92]].map(p => [p[0], p[1] + (shut ? hi - back[0][2] : 0), p[2]]), .032, CHROME, { gloss:1 })),
+      dome:col => !shut && b.sheet([[y0 + .50, .78, C.w * .80], [y0 + .53, .55, C.w * .78]].map(([y, z, w]) => Array.from({ length:7 }, (_, j) => [(j / 3 - 1) * w, y + .02, z])), col, { kind:PLAIN, gloss:1 })
+    };
+    C.make(T); mirrors(b, C.w + .40, y0 + .20, .95);
+    for (const [z, f, y] of [[F(0) + .10, 1, C.plate[0]], [B(0) - .10, -1, C.plate[1]]]) { b.blob([0, y, z], [.36, .125, .03], WHT, { e:.3, gloss:.3 }); if (row >= 0) b.plate([0, y, z + f * .034], .33, .11, f, row); }
+    flames(b, .62, .46, -2.35);
+  }
+
+  let shopKey = null, seat = 0; // 만드는 중인 스토어 차와, 문 높이에 맞춰 사람을 올려 앉히는 정도
+  function build(who, k, only) { // 차종 k에 탄(또는 only: 'car' 빈 차) 모형
+    shopKey = SHOW[k] ? k : null; seat = shopKey ? SHOW[k].y - 1.08 : 0;
+    try { const m = MAKE[who](k !== 'own', only); if (only !== 'car') m.H.at[1] += seat; return m; } finally { shopKey = null; seat = 0; }
+  }
   function formula(b, row) { // 이 게임만의 오리지널 포뮬러카
+    if (shopKey) return showroom(b, row, shopKey);
     const P = { kind:PAINT, gloss:1 }, side = [0, 0, Math.PI / 2];
     b.ground(2.05, 2.9);
     for (const [z, r, w] of [[1.38, .47, .25], [-1.42, .57, .32]]) both(s => {
@@ -2395,8 +2575,8 @@ const G3 = (() => { try {
     return b.done();
   })();
   function topOf(who) {
-    const t = deco[who]?.top, f1 = kind[who] === 'f1'; if (!TOPS[t]) return null;
-    return tops[who + t + f1] ??= (() => { const b = builder(); TOPS[t](b, f1 ? 1.72 : DECK[who], NAMEROW[who]); return b.done(); })();
+    const t = deco[who]?.top, k = kind[who]; if (!TOPS[t]) return null;
+    return tops[who + t + k] ??= (() => { const b = builder(); TOPS[t](b, k === 'f1' ? 1.72 : SHOW[k] ? SHOW[k].y + (/suv|van/.test(SHOW[k].hull) ? .30 : .08) : DECK[who], NAMEROW[who]); return b.done(); })();
   }
 
   // 조명과 그림자
@@ -2489,8 +2669,8 @@ const G3 = (() => { try {
   const MAKE = { jh:makeJH, yj:makeYJ, gp:makeGP, ju:makeJU, un:makeUN, gm:makeGM }, models = {}, made = {}, kind = {}, body = {};
   for (const who of WHO) { models[who] = made[who + 'own'] = MAKE[who](); kind[who] = 'own'; body[who] = [.5, .5, .5]; }
 
-  function shoot(who, w, h, { yaw = 0, roll = 0, nod = 0, tilt = 0, blink = 1, flame = 0, eye, aim, wide, bare, limbs, spa, gold, cine = 0 }) { // bare: 사람이 내린 빈 차, spa: 주서방의 안마의자, limbs: 내려서 걷는 할머니의 팔다리 각도
-    const m = limbs ? made[who + 'walk'] ??= MAKE[who](false, 'walk') : spa ? made['ju' + spa.part] ??= makeJU(false, spa.part) : bare ? made[who + 'car' + kind[who]] ??= MAKE[who](kind[who] === 'f1', 'car') : models[who], [hx, hy, hz] = m.H.at, top = !limbs && !spa && topOf(who), D = deco[who] || {};
+  function shoot(who, w, h, { yaw = 0, roll = 0, nod = 0, tilt = 0, blink = 1, flame = 0, eye, aim, wide, bare, limbs, spa, gold, mesh, col, cine = 0 }) { // bare: 사람이 내린 빈 차, spa: 주서방의 안마의자, limbs: 내려서 걷는 할머니의 팔다리 각도
+    const m = mesh ? mesh : limbs ? made[who + 'walk'] ??= MAKE[who](false, 'walk') : spa ? made['ju' + spa.part] ??= makeJU(false, spa.part) : bare ? made[who + 'car' + kind[who]] ??= build(who, kind[who], 'car') : models[who], [hx, hy, hz] = m.H.at, top = !mesh && !limbs && !spa && topOf(who), D = !mesh && deco[who] || {};
     const car = mul(turnY(yaw), turnZ(roll)), head = mul(car, about(mul(turnY(nod), turnZ(tilt)), hx, hy - .8, hz));
     const mats = [car, head, mul(head, about(size(1, blink, 1), hx, hy - .13, hz)), mul(car, about(size(1, 1, flame || 1), 0, .4, -2.1)), car];
     if (spa) { // 받침만 두고 의자와 사람이 함께 뒤로 누워요
@@ -2511,7 +2691,7 @@ const G3 = (() => { try {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shade); gl.uniform1i(MU.uShade, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, text); gl.uniform1i(MU.uText, 0);
     gl.uniformMatrix4fv(MU.uVP, false, mul(lens(wide, wide * h / w, Math.hypot(...sub(eye, aim))), look(eye, aim))); gl.uniformMatrix4fv(MU.uL, false, LV);
     gl.uniform1i(MU.uSkin, D.skin || 0); gl.uniform3fv(MU.uDeco, D.col || [1, 1, 1]); gl.uniform3fv(MU.uRim, D.rim || [-1, -1, -1]);
-    gl.uniform3fv(MU.uBody, body[who]); gl.uniform3fv(MU.uSun, SUN); gl.uniform3fv(MU.uEye, eye); gl.uniform3fv(MU.uHead, m.H.at);
+    gl.uniform3fv(MU.uBody, mesh ? hex(col) : body[who]); gl.uniform3fv(MU.uSun, SUN); gl.uniform3fv(MU.uEye, eye); gl.uniform3fv(MU.uHead, m.H.at);
     if (MU === DIP3) { // 젖은 바닥에 비친 차를 먼저, 깊이의 맨 뒤쪽에 그려요
       gl.disable(gl.BLEND); gl.depthRange(.9, 1); const dip = size(1, -1, 1);
       for (const i of [0, 1]) { gl.uniformMatrix4fv(MU.uG, false, mul(dip, mats[i])); gl.drawElements(gl.TRIANGLES, m.span[i][1], gl.UNSIGNED_INT, m.span[i][0] * 4); }
@@ -2528,8 +2708,14 @@ const G3 = (() => { try {
   }
   const look3 = {}; for (const k of document.querySelectorAll('.bay canvas')) look3[k.dataset.who] = k.getContext('2d'); // 차고 안의 모습
   function car(who, k) { // 차종 바꾸기. 포뮬러카는 처음 고를 때 만들어요
-    models[who] = made[who + k] ??= MAKE[who](k === 'f1'); kind[who] = k;
+    models[who] = made[who + k] ??= build(who, k); kind[who] = k;
     heroes[who].canvas.setAttribute('aria-label', CARS[k].name(who) + '에 탄 ' + NAME[who]);
+  }
+  let stood = null, stoodKey = '';
+  function stand(k, col, ctx, yaw = .62) { // 스토어에 세워 둔 빈 차를 ctx에 그려요
+    const { width:w, height:h } = ctx.canvas, q = Math.min(1, GW / w, GH / h), a = Math.round(w * q), z = Math.round(h * q);
+    if (stoodKey !== k) { if (stood) gl.deleteVertexArray(stood.vao); const b = builder(); showroom(b, -1, k); stood = { ...b.done(), H:{ at:[0, 2.5, 0] } }; stoodKey = k; }
+    shoot('jh', a, z, { mesh:stood, col, yaw, eye:[0, 3.4, 12], aim:[0, .98, 0], wide:5.6 }); ctx.clearRect(0, 0, w, h); ctx.drawImage(glc, 0, 0, a, z, 0, 0, w, h);
   }
   let at = 0;
   function hero(t = at, only) { // only: 움직일 때는 한 번에 한 명씩 번갈아 그려 가볍게 해요
@@ -2575,12 +2761,12 @@ const G3 = (() => { try {
       return { v:a.v, i:a.i, e:b.v, ei:b.i, H, r:r || .95, skin:'#' + skin.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('') };
     } finally { keepRaw = false; }
   }
-  return { hero, frame, warm, attach, show, paint, car, film, shoot, glc, big, dress, headOf };
+  return { hero, frame, warm, attach, show, paint, car, stand, film, shoot, glc, big, dress, headOf };
 } catch (e) { console.warn('3D를 쓸 수 없어 2D로 보여 줘요:', e); document.querySelectorAll('#hero svg').forEach(s => s.style.display = ''); document.querySelectorAll('#hero canvas').forEach(k => k.remove()); return null; } })();
 
 // 선수와 차 색
 const NAME = { jh:'주혁', yj:'엄마', gp:'할아버지', ju:'주서방', un:'삼촌', gm:'할머니' };
-const karts = { red:['#b3202c','#741019','빨강'], blue:['#2466b8','#123a70','파랑'], green:['#23805a','#0f4a33','초록'], silver:['#c3cad3','#6d7683','은색'], yellow:['#f2b21c','#a5740a','노랑'], pink:['#d9568f','#8c2a57','분홍'], orange:['#ee7420','#9a430b','주황'], purple:['#7d4cc4','#452479','보라'], sky:['#58b7e8','#2a6f9b','하늘'], mint:['#4cc9a5','#1f7d63','민트'], black:['#2d2b34','#121116','검정'], white:['#f4f1ea','#a9a49a','하양'] };
+const karts = { red:['#b3202c','#741019','빨강'], blue:['#2466b8','#123a70','파랑'], green:['#23805a','#0f4a33','초록'], silver:['#c3cad3','#6d7683','은색'], yellow:['#f2b21c','#a5740a','노랑'], pink:['#d9568f','#8c2a57','분홍'], orange:['#ee7420','#9a430b','주황'], purple:['#7d4cc4','#452479','보라'], sky:['#58b7e8','#2a6f9b','하늘'], mint:['#4cc9a5','#1f7d63','민트'], black:['#2d2b34','#121116','검정'], white:['#f4f1ea','#a9a49a','하양'], gray:['#747e8c','#3b424d','회색'], beige:['#c8b89c','#857660','베이지'], gold:['#d9a01a','#8a610a','금색'], lime:['#5cae2c','#2f6412','연두'], titan:['#929aa6','#4c535e','은회색'] };
 const color = {}, sprite = {};
 function setKart(who, k) {
   if (!karts[k]) k = { jh:'red', yj:'silver', gp:'green', ju:'blue', un:'yellow', gm:'pink' }[who];
@@ -2599,8 +2785,23 @@ function setKart(who, k) {
 // 차종과 업그레이드. 점수와 단계는 이 컴퓨터(브라우저)에 저장돼요
 const CARS = { // speed 최고 속도, accel 가속, turn 핸들, off 길 밖에서의 속도
   own: { name:who => ({ jh:'패밀리 SUV', yj:'오픈 세단', gp:'럭셔리 오픈카', ju:'스마트 세단', un:'클래식 스포츠카', gm:'스포츠 SUV' })[who], speed:1, accel:1, turn:1, off:.3 },
-  f1: { name:() => '포뮬러카', speed:1.04, accel:1.12, turn:1.06, off:.21 }
+  f1: { name:() => '포뮬러카', speed:1.04, accel:1.12, turn:1.06, off:.21, rev:1.7 }
 };
+// 카 스토어에서 파는 차. [이름, 값, 처음 색, 최고 속도, 가속, 핸들, 길 밖, 엔진 소리 높이, 소개]. 값은 경주에서 모은 점수로 내요
+const SHOP = {
+  s01:['에어로 세단', 1000, 'gray', 1.01, 1.02, 1.03, .30, 1, '삼각 무늬 얼굴의 날렵한 세단'], s19:['스피드 세단', 1200, 'titan', 1.015, 1.04, 1.02, .29, 1.1, '빨간 선을 두른 날쌘 세단'], s16:['젠틀 세단', 1400, 'black', 1.015, 1.02, 1.04, .30, 1, '크롬이 반짝이는 점잖은 세단'],
+  s18:['스노우 SUV', 1700, 'white', 1.01, 1.05, 1.02, .42, 1, '풀밭도 잘 달리는 하얀 SUV'], s15:['빅 패밀리 SUV', 2000, 'beige', 1.015, 1.05, 1.02, .45, 1, '세로 전조등이 멋진 큰 SUV'], s20:['타이거 SUV', 2200, 'gray', 1.02, 1.06, 1.02, .46, 1, '호랑이 코를 닮은 튼튼한 SUV'],
+  s17:['패밀리 밴', 2400, 'black', 1.02, 1.03, 1.03, .42, .9, '온 가족이 타는 까만 밴'], s04:['캠핑 밴', 2700, 'beige', 1.015, 1.06, 1.05, .50, .9, '길 밖에서 가장 잘 달리는 캠핑카'], s02:['실버 쿠페', 3000, 'silver', 1.03, 1.06, 1.05, .28, 1.2, '빨간 의자의 우아한 쿠페'],
+  s11:['시티 전기차', 3600, 'white', 1.03, 1.12, 1.05, .28, 1.9, '조용하고 빠른 미래 도시의 차'], s03:['그린 GT', 4500, 'lime', 1.045, 1.08, 1.06, .25, 1.35, '세로 살 그릴의 힘센 경주차'], s13:['아이스 쿠페', 5200, 'sky', 1.045, 1.12, 1.07, .25, 1.9, '꼬리에 빛띠를 두른 미래 쿠페'],
+  s14:['에메랄드 버블', 5500, 'green', 1.04, 1.12, 1.12, .32, 1.9, '핸들이 가장 잘 꺾이는 물방울 차'], s09:['블루링', 6200, 'white', 1.045, 1.16, 1.08, .28, 1.9, '바퀴에서 파란 빛이 나는 미래차'], s10:['오로라 리무진', 6500, 'black', 1.05, 1.13, 1.07, .27, 1.8, '주황 빛줄기가 흐르는 리무진'],
+  s06:['실버 애로우', 7200, 'titan', 1.055, 1.12, 1.08, .22, 1.45, '화살처럼 매끈한 슈퍼카'], s05:['골드 불꽃', 7800, 'gold', 1.058, 1.14, 1.08, .22, 1.5, '황금빛 쐐기 모양 슈퍼카'], s12:['네온 나이트', 8500, 'black', 1.06, 1.16, 1.08, .22, 1.8, '네온 빛을 뿜는 밤의 스포츠카'],
+  s07:['오렌지 하이퍼카', 9200, 'orange', 1.065, 1.15, 1.08, .22, 1.5, '말굽 그릴의 하이퍼카'], s08:['레드 드래곤', 10000, 'red', 1.07, 1.16, 1.10, .22, 1.6, '스토어에서 가장 빠른 뾰족한 용']
+};
+for (const [k, [name, price, kart, speed, accel, turn, off, rev, about]] of Object.entries(SHOP)) CARS[k] = { name:() => name, price, kart, speed, accel, turn, off, rev, about };
+const hasCar = (who, k) => !CARS[k].price || store.get(`have-${who}-${k}`, '') === '1';
+function swapCar(who, k) { // 차를 바꿔 타요. 색은 차마다 따로 기억해요
+  store.set(`kart-${who}-${ride[who]}`, color[who]); setRide(who, k); setKart(who, store.get(`kart-${who}-${k}`, '') || CARS[k].kart || store.get(`kart-${who}-own`, '') || color[who]);
+}
 const UPS = {
   speed: ['엔진', '최고 속도'], accel: ['가속', '빨리 출발'], turn: ['핸들', '잘 꺾여요'], boost: ['부스터', '더 오래']
 };
@@ -2618,7 +2819,7 @@ function setRide(who, k) {
 }
 function showBay(who) {
   const bay = document.querySelector(`.bay[data-who=${who}]`), have = pointsOf(who);
-  bay.querySelector('.pt').textContent = have + '점';
+  bay.querySelector('.pt').textContent = have + '점'; for (const r of bay.querySelectorAll(`[name=car-${who}]`)) r.parentNode.hidden = !hasCar(who, r.value);
   for (const b of bay.querySelectorAll('.ups button')) {
     const n = levelOf(who, b.dataset.k), cost = COST[n];
     b.querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i < n));
@@ -2639,7 +2840,7 @@ document.querySelectorAll('.bay').forEach(bay => {
   const who = bay.dataset.who;
   for (const k in CARS) {
     const l = document.createElement('label'), r = document.createElement('input');
-    r.type = 'radio'; r.name = 'car-' + who; r.value = k; r.onchange = () => { setRide(who, k); setKart(who, color[who]); showBay(who); note(494); };
+    r.type = 'radio'; r.name = 'car-' + who; r.value = k; r.onchange = () => { swapCar(who, k); showBay(who); note(494); };
     l.append(r, CARS[k].name(who)); bay.querySelector('.types').append(l);
   }
   for (const k in UPS) {
@@ -2672,7 +2873,7 @@ document.querySelectorAll('.sw').forEach(box => {
     const l = document.createElement('label'), r = document.createElement('input');
     l.style.background = karts[k][0]; r.type = 'radio'; r.name = 'kart-' + who; r.value = k;
     r.setAttribute('aria-label', karts[k][2]);
-    r.onchange = () => { setKart(who, k); note(440); };
+    r.onchange = () => { setKart(who, k); store.set(`kart-${who}-${ride[who]}`, k); note(440); };
     l.append(r); box.append(l);
   }
   setKart(who, store.get('kart-' + who, ''));
@@ -2707,6 +2908,44 @@ if (G3) document.querySelectorAll('.bay').forEach(bay => {
   }
   ups.before(tabs, box); open(true); setDeco(who);
 });
+
+// ───────── 카 스토어 ─────────
+// 경주에서 모은 점수가 돈이에요. 산 차는 산 사람의 차고에 들어가요
+const Store = (() => {
+  if (!G3) { $('store').hidden = $('toStore').hidden = true; return null; }
+  let who = 'jh', key = 's01', sure = false, yaw = .62, raf = 0, last = 0; const box = $('storeBox'), cards = {}, todo = Object.keys(SHOP), view = $('stView').getContext('2d'), won = n => n.toLocaleString('ko-KR') + '점';
+  for (const w of WHO) { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = 'buyer'; r.value = w; r.onchange = () => { who = w; note(440); sure = false; $('stMsg').textContent = ''; show(); }; l.append(r, NAME[w]); $('stWho').append(l); }
+  for (const k in SHOP) {
+    const b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('b'), p = document.createElement('span'); b.type = 'button'; cv.width = 300; cv.height = 190; cv.setAttribute('aria-hidden', 'true'); n.textContent = SHOP[k][0];
+    b.append(cv, n, p); b.onclick = () => { key = k; sure = false; yaw = .62; note(494); $('stMsg').textContent = ''; show(); if (innerWidth <= 700) $('stCar').scrollIntoView({ block:'nearest' }); }; $('stList').append(b); cards[k] = { b, p, x:cv.getContext('2d') };
+  }
+  const bars = { speed:['최고 속도', 1, 1.07], accel:['가속', 1, 1.16], turn:['핸들', 1, 1.12], off:['길 밖', .2, .5] };
+  function show() {
+    const c = CARS[key], have = pointsOf(who), mine = hasCar(who, key), now = ride[who] === key, go = $('stGo');
+    document.querySelector(`[name=buyer][value=${who}]`).checked = true; $('stPt').textContent = `${NAME[who]}의 돈 ${won(have)}`; $('stName').textContent = c.name(who); $('stAbout').textContent = c.about;
+    $('stBars').replaceChildren(...Object.entries(bars).map(([k, [name, a, z]]) => { const d = document.createElement('div'), i = document.createElement('i'), u = document.createElement('u'); u.style.width = 12 + 88 * Math.max(0, Math.min(1, (c[k] - a) / (z - a))) + '%'; i.append(u); d.append(name, i); return d; }));
+    go.textContent = now ? '지금 타는 차예요' : mine ? '이 차 타기' : sure ? `정말 살까요? ${won(c.price)}` : `${won(c.price)} 내고 사기`; go.classList.toggle('no', now || (!mine && have < c.price));
+    for (const k in cards) { const own = hasCar(who, k), q = cards[k]; q.b.setAttribute('aria-pressed', k === key); q.p.textContent = ride[who] === k ? '타는 중' : own ? '내 차' : won(SHOP[k][1]); q.p.className = own ? 'own' : have < SHOP[k][1] ? 'far' : ''; }
+  }
+  function go() {
+    const c = CARS[key], have = pointsOf(who), say = s => $('stMsg').textContent = s;
+    if (hasCar(who, key)) { if (ride[who] === key) return; swapCar(who, key); showBay(who); note(659); say(`${NAME[who]}, ${c.name(who)}에 탔어요!`); return show(); }
+    if (have < c.price) { note(196, .3); return say(`${won(c.price - have)}이 더 필요해요. 경주를 하면 모을 수 있어요.`); }
+    if (!sure) { sure = true; note(440); return show(); }
+    sure = false; store.set('pt-' + who, have - c.price); store.set(`have-${who}-${key}`, '1'); swapCar(who, key); showBay(who);
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => note(f, .5), i * 90)); say(`${NAME[who]}의 새 차 ${c.name(who)}! 바로 탔어요.`); show();
+  }
+  function tick(t) {
+    if (!box.open) return; raf = requestAnimationFrame(tick); if (t - last < 32) return; const d = Math.min(.1, (t - last) / 1000); last = t;
+    if (todo.length) { const k = todo.shift(); G3.stand(k, karts[SHOP[k][2]][0], cards[k].x); return; } // 카드 그림은 한 장씩 그려요
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) yaw += d * .6; G3.stand(key, karts[SHOP[key][2]][0], view, yaw);
+  }
+  $('stGo').onclick = go; $('store').onclick = () => { note(330); open(); };
+  $('toStore').onclick = () => { const w = document.querySelector('[name=bay]:checked')?.value; $('kartBox').close(); open(w); };
+  $('toGarage').onclick = () => { box.close(); openGarage(who); };
+  function open(w) { if (w) who = w; sure = false; $('stMsg').textContent = ''; box.showModal(); show(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  return { open };
+})();
 
 // 무대와 건반 트랙
 const cv = $('road');
@@ -6773,7 +7012,7 @@ function engine(on) {
       const o = audio.createOscillator(), g = audio.createGain();
       o.type = 'triangle'; g.gain.value = .045 / players.length; o.connect(g).connect(audio.destination); o.start(); motors[i] = o;
     }
-    motors[i].frequency.setTargetAtTime((55 + i * 14 + p.speed / MAX * 95) * (ride[p.who] === 'f1' ? 1.7 : 1), audio.currentTime, .05);
+    motors[i].frequency.setTargetAtTime((55 + i * 14 + p.speed / MAX * 95) * (CARS[ride[p.who]].rev || 1), audio.currentTime, .05);
   });
 }
 function raceLoop(t) {
