@@ -1,0 +1,11 @@
+# 아래에 적은 게임 파일만 올려요. 백업, 다운로드용(앱 서명 열쇠), 그 밖의 파일은 절대 올라가지 않아요
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/sounds.js
+!/icon-v2.ico
+!/글꼴/
+/글꼴/*
+!/글꼴/OFL license.txt
