@@ -459,7 +459,7 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 #acctBox label.fld { display:block; margin-bottom:14px; font-weight:700; } #acctBox label.fld input { display:block; width:100%; height:50px; margin-top:6px; padding:0 14px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:18px; }
 #acctBox label.fld small { display:block; margin-top:5px; font-size:14px; font-weight:500; } #acctKeep { display:flex; align-items:center; gap:10px; margin-bottom:14px; line-height:1.4; } #acctKeep input { flex:none; }
 #acctBox .err { min-height:1.6em; margin-bottom:10px; font-weight:700; color:#b3202c; }
-@media (max-height:480px) and (min-aspect-ratio:1/1) { #acct { max-width:150px; } #acctBox { width:min(620px,94vw); padding:14px 20px; } #acForm { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } #acctBox label.fld { margin-bottom:8px; } #acctBox label.fld input { height:44px; } #acctBox label.fld small { font-size:13px; } #acctKeep, #acctBox .err { grid-column:1/-1; margin-bottom:6px; } #acctBox button { margin-bottom:6px; } #acGo { order:1; } }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { #acct { max-width:150px; } #acctBox { width:min(620px,94vw); padding:14px 20px; } #acForm, #acPw { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } #acctBox label.fld { margin-bottom:8px; } #acctBox label.fld input { height:44px; } #acctBox label.fld small { font-size:13px; } #acctKeep, #acctBox .err { grid-column:1/-1; margin-bottom:6px; } #acctBox button { margin-bottom:6px; } #acGo, #acPwGo { order:1; } #acPw p { grid-column:1/-1; margin-bottom:8px; } }
 </style>
 <!-- 게임 글꼴 페이퍼로지(Paperlogy). 라이선스 글과 함께 넣어요. 원본은 '글꼴' 폴더에 있어요
 Copyright 2024 The PAPERLOGY Authors (https://freesentation.blog/paperlogy)
@@ -1148,15 +1148,25 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
   </div>
   <form id="acForm" hidden>
     <label class="fld">별명<input id="acName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small id="acNameTip">한글, 영어, 숫자로 두 글자에서 스무 글자. 진짜 이름은 쓰지 마세요.</small></label>
-    <label class="fld">비밀번호<input id="acPass" type="password" maxlength="64" required><small id="acPassTip">여섯 글자 이상. 잊어버리면 스스로 되찾을 수 없으니 꼭 적어 두세요.</small></label>
+    <label class="fld">비밀번호<input id="acPass" type="password" maxlength="64" required><small id="acPassTip">여덟 글자 이상. 잊어버리면 스스로 되찾을 수 없으니 꼭 적어 두세요.</small></label>
     <label id="acctKeep"><input type="checkbox" id="acKeep" checked>이 기기에서 게스트로 모은 점수와 기록 가져오기</label>
     <p class="err" id="acErr" role="alert"></p>
     <button id="acGo"></button>
     <button type="button" id="acBack" class="plain">뒤로</button>
   </form>
+  <form id="acPw" hidden>
+    <p id="acPwWhy"></p>
+    <input id="acPwName" autocomplete="username" hidden>
+    <label class="fld">지금 비밀번호<input id="acOld" type="password" autocomplete="current-password" maxlength="64" required></label>
+    <label class="fld">새 비밀번호<input id="acNext" type="password" autocomplete="new-password" maxlength="64" required><small>여덟 글자 이상. 꼭 적어 두세요.</small></label>
+    <p class="err" id="acPwErr" role="alert"></p>
+    <button id="acPwGo">비밀번호 바꾸기</button>
+    <button type="button" id="acPwNo" class="plain">나중에</button>
+  </form>
   <div id="acMe" hidden>
     <p id="acState" role="status"></p>
     <button type="button" id="acShut">닫기</button>
+    <button type="button" id="acPwOpen" class="plain">비밀번호 바꾸기</button>
     <button type="button" id="acOut" class="plain">로그아웃</button>
   </div></dialog>
 
@@ -11980,7 +11990,7 @@ const Acct = (() => {
     return out;
   }
 
-  let busy = null, timer = 0, state = '';
+  let busy = null, timer = 0, state = '', weak = false; // weak: 비밀번호를 여덟 글자 이상으로 바꿔야 하는 사람
   const tell = s => { state = s; $('acState').textContent = s; };
   const later = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
   function sync() { return busy ??= run().finally(() => { busy = null; }); }
@@ -11994,6 +12004,7 @@ const Acct = (() => {
         if (store.me !== me) return got;
         if (r.error === 'auth') { leave(); tell(''); show('door', '다시 로그인해 주세요'); return got; }
         if (r.error) throw new Error(r.error);
+        weak = !!r.weak;
         if (r.save) {
           // 올린 것이 저장됐는데 답만 못 받았다면 그때 올린 기록부터 비교해요. 안 그러면 점수가 두 번 더해져요
           const from = base.sent && flat(base.sent) === flat(r.save) ? base.sent : base.save, now = collect(home(me.id)), all = merge(from, now, r.save);
@@ -12013,20 +12024,21 @@ const Acct = (() => {
   // ── 창 ──
   let isNew = false;
   function show(what, title) {
-    $('acDoor').hidden = what !== 'door'; $('acForm').hidden = what !== 'form'; $('acMe').hidden = what !== 'me';
-    $('acT').textContent = title || (what === 'door' ? '어떻게 시작할까요?' : what === 'me' ? store.me.name : isNew ? '새로 가입하기' : '로그인');
+    $('acDoor').hidden = what !== 'door'; $('acForm').hidden = what !== 'form'; $('acMe').hidden = what !== 'me'; $('acPw').hidden = what !== 'pw';
+    $('acT').textContent = title || (what === 'door' ? '어떻게 시작할까요?' : what === 'me' ? store.me.name : what === 'pw' ? (weak ? '비밀번호를 바꿔 주세요' : '비밀번호 바꾸기') : isNew ? '새로 가입하기' : '로그인');
     if (what === 'form') { $('acNameTip').hidden = $('acPassTip').hidden = $('acctKeep').hidden = !isNew; $('acPass').autocomplete = isNew ? 'new-password' : 'current-password'; $('acGo').textContent = isNew ? '가입하고 시작' : '로그인'; $('acErr').textContent = ''; $('acPass').value = ''; }
+    if (what === 'pw') { $('acPwWhy').textContent = weak ? '비밀번호가 이제 여덟 글자 이상이어야 해요. 지금 것이 이미 여덟 글자 이상이면 새 비밀번호에 똑같이 써도 돼요.' : '다른 기기에서 로그인할 때도 새 비밀번호를 써요.'; $('acPwName').value = store.me.name; $('acOld').value = $('acNext').value = $('acPwErr').textContent = ''; }
     if (!box.open) box.showModal();
-    (what === 'door' ? $('acGuest') : what === 'form' ? $('acName') : $('acShut')).focus();
+    (what === 'door' ? $('acGuest') : what === 'form' ? $('acName') : what === 'pw' ? $('acOld') : $('acShut')).focus();
   }
   const label = () => { $('acct').lastElementChild.textContent = store.me ? store.me.name : '로그인'; };
   function leave() { store.me = null; localStorage.removeItem('jh-me'); localStorage.removeItem('jh-guest'); label(); }
-  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 스무 글자까지 쓸 수 있어요.', pass:'비밀번호는 여섯 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
+  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 스무 글자까지 쓸 수 있어요.', pass:'비밀번호는 여덟 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
   $('acForm').onsubmit = async e => {
     e.preventDefault(); if ($('acGo').disabled) return;
     const p_name = $('acName').value.trim(), p_pass = $('acPass').value, err = s => { $('acErr').textContent = s; };
     if (isNew && !/^[가-힣A-Za-z0-9]{2,20}$/.test(p_name.normalize('NFC'))) return err(WHY.name);
-    if (isNew && p_pass.length < 6) return err(WHY.pass);
+    if (isNew && p_pass.length < 8) return err(WHY.pass);
     $('acGo').disabled = $('acBack').disabled = true; err('잠깐만 기다려 주세요.');
     try {
       const r = await call(isNew ? 'racing_signup' : 'racing_login', isNew ? { p_name, p_pass, p_save:$('acKeep').checked ? collect('jh-') : {} } : { p_name, p_pass });
@@ -12038,6 +12050,20 @@ const Acct = (() => {
     } catch { err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'); }
     finally { $('acGo').disabled = $('acBack').disabled = false; }
   };
+  $('acPw').onsubmit = async e => {
+    e.preventDefault(); if ($('acPwGo').disabled) return;
+    const p_old = $('acOld').value, p_new = $('acNext').value, err = s => { $('acPwErr').textContent = s; };
+    if (p_new.length < 8) return err(WHY.pass);
+    $('acPwGo').disabled = $('acPwNo').disabled = true; err('잠깐만 기다려 주세요.');
+    try {
+      const r = await call('racing_password', { p_token:store.me.token, p_old, p_new });
+      if (r.error === 'auth') { leave(); show('door', '다시 로그인해 주세요'); return; }
+      if (r.error) return err(r.error === 'old' ? '지금 비밀번호가 달라요.' : WHY[r.error] || '잘 안 됐어요. 다시 해 주세요.');
+      weak = false; note(523); show('me'); tell('비밀번호를 바꿨어요.');
+    } catch { err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'); }
+    finally { $('acPwGo').disabled = $('acPwNo').disabled = false; }
+  };
+  $('acPwOpen').onclick = () => { note(349); show('pw'); }; $('acPwNo').onclick = () => box.close();
   $('acGuest').onclick = () => { note(262); box.close(); };
   $('acIn').onclick = () => { note(330); isNew = false; show('form'); };
   $('acNew').onclick = () => { note(349); isNew = true; show('form'); };
@@ -12053,7 +12079,7 @@ const Acct = (() => {
   for (const ev of ['keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation()); // 글자를 쓸 때 게임 키가 눌리지 않게
   $('acct').onclick = () => { note(392); if (store.me) { show('me'); tell(state || '저장된 기록을 확인하고 있어요.'); } else show('door'); };
   label();
-  if (store.me) sync().then(got => { if (got && mode === 'menu' && !document.querySelector('dialog[open]')) location.reload(); });
+  if (store.me) sync().then(got => { if (mode !== 'menu' || document.querySelector('dialog[open]')) return; if (got) location.reload(); else if (store.me && weak) show('pw'); }); // 바꿀 때까지 게임을 열 때마다 알려요
   else { let seen = '1'; try { seen = localStorage.getItem('jh-guest'); } catch {} if (!seen) show('door'); }
   return { merge, sync };
 })();
