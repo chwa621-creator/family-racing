@@ -105,7 +105,7 @@ dialog table { width:100%; border-collapse:collapse; font-size:15px; } dialog td
 <tr><td>15점</td><td>바퀴가 중앙선, 차선, 길 가장자리 선에 닿을 때마다</td></tr>
 <tr><td>3점</td><td>가속구간이 아닌 곳에서 시속 20km를 넘을 때마다. 전체 시간을 넘기면 5초마다</td></tr></table>
 <h3>실격</h3><p>안전띠를 안 매고 출발, 출발 지시 뒤 30초 안에 출발하지 못함, 연석에 바퀴가 닿음, 경사로에서 안 서거나 1m 넘게 밀리거나 30초 안에 못 지나감, 주차 확인선을 안 밟음, 신호 위반이나 정지선 넘기, 코스 이탈.</p>
-<p style="margin-top:12px;font-size:14px">도로교통법 시행규칙 별표 24(2026. 2. 24. 개정) 제2종 보통연습면허 기준. 코스 크기는 별표 23 규격을 바탕으로 했지만, 차로는 3m보다 넓은 4.2m로, 주차 통로는 3.5m보다 넓은 4.7m로, 주차 칸은 3m보다 넓은 4m로 만들었어요. 코스 모양은 게임에서 새로 만든 것이에요. 실제 시험 전에는 꼭 시험장 안내를 확인하세요.</p>
+<p style="margin-top:12px;font-size:14px">도로교통법 시행규칙 별표 24(2026. 2. 24. 개정) 제2종 보통연습면허 기준. 코스 크기는 별표 23 규격을 바탕으로 했지만, 차로는 3m보다 넓은 5m로, 주차 통로는 3.5m보다 넓은 5.5m로, 주차 칸은 3m보다 넓은 5m로 만들었어요. 코스 모양은 게임에서 새로 만든 것이에요. 실제 시험 전에는 꼭 시험장 안내를 확인하세요.</p>
 <div class="acts"><button class="main" id="hClose">닫기</button></div></dialog>
 <script>
 'use strict';
@@ -117,9 +117,9 @@ let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // ───────── 시험장 설계(단위 m). x는 동쪽, z는 남쪽, 방향 0은 북쪽 ─────────
 const X0 = -80, Z0 = -52, GW = 160, GH = 104;             // 노면 그림의 범위
-const LW = 4.2, MID = LW / 2; // 차로 너비(법 규격은 3m인데 게임에서는 넉넉하게)와 차로 가운데
+const LW = 5, MID = LW / 2; // 차로 너비(법 규격은 3m인데 게임에서는 넉넉하게)와 차로 가운데
 const RX = 65, RZ = 40;                                    // 바깥 도로 중심선
-const PK = { x:28, half:2, in:40, out:16, top:-LW, mouth:.5, back:6, line:5 }; // 직각주차: 통로 4.7, 차고 폭 4.0, 확인선은 뒤에서 1.0
+const PK = { x:28, half:2.5, in:40, out:16, top:-LW, mouth:.5, back:6, line:5 }; // 직각주차: 통로 5.5, 차고 폭 5.0, 확인선은 뒤에서 1.0
 const ONE = (PK.top + PK.mouth) / 2; // 주차 통로가 있는 한 방향 길의 가운데
 const START = 46, FINISH = 38, STOP = 13.5, ACC = [10, 50]; // 출발선, 종료선, 교차로 정지선, 가속구간 40m
 // 경사로: 오르막 11.5%, 정상 4m, 내리막 8%
@@ -161,7 +161,7 @@ function laneLines(g, white, yellow, w = .13) {
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const coarse = matchMedia('(pointer:coarse)').matches;
 const mask = (() => { const s = 20, W = GW * s, H = GH * s, c = canvas(W, H), g = c.getContext('2d', { willReadFrequently:true }); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.setTransform(s, 0, 0, s, -X0 * s, -Z0 * s);
-  g.fillStyle = '#00f'; rr(g, OUTER, -.3); g.fill(); g.fillStyle = '#000'; for (const b of BLOCK) { rr(g, b, .3); g.fill(); } g.fillStyle = '#00f'; g.fillRect(PK.x - 4, .4, 8, 6.7);
+  g.fillStyle = '#00f'; rr(g, OUTER, -.3); g.fill(); g.fillStyle = '#000'; for (const b of BLOCK) { rr(g, b, .3); g.fill(); } g.fillStyle = '#00f'; g.fillRect(PK.x - 4.6, .4, 9.2, 6.7);
   g.globalCompositeOperation = 'lighter'; laneLines(g, '#f00', '#f00'); g.strokeStyle = '#0f0'; g.lineWidth = .12; parkPath(g); g.stroke();
   const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = (d[i * 4] > 110 ? 1 : 0) | (d[i * 4 + 1] > 110 ? 2 : 0) | (d[i * 4 + 2] > 110 ? 4 : 0);
   return (x, z) => { const i = Math.round((x - X0) * s), j = Math.round((z - Z0) * s); return i < 0 || j < 0 || i >= W || j >= H ? 0 : m[j * W + i]; }; })();
@@ -172,12 +172,12 @@ const paper = (() => { const s = coarse ? 25 : 40, c = canvas(GW * s, GH * s), g
   g.strokeStyle = '#4a4d5155'; g.lineWidth = .5; for (const o of [-.8, .8]) { g.save(); g.lineJoin = 'round'; g.beginPath(); for (const p of route) { const x = p.x + Math.cos(p.h) * o, z = p.z + Math.sin(p.h) * o; p.s ? g.lineTo(x, z) : g.moveTo(x, z); } g.stroke(); g.restore(); }
   g.strokeStyle = '#3e414566'; g.lineWidth = .05; for (let i = 0; i < 46; i++) { let x = X0 + 14 + rnd() * 132, z = Z0 + 10 + rnd() * 84; g.beginPath(); g.moveTo(x, z); for (let k = 0; k < 6; k++) g.lineTo(x += rnd() - .5, z += rnd() - .3); g.stroke(); } g.restore();
   BLOCK.forEach((b, i) => { g.fillStyle = '#b4b3ab'; rr(g, b, .3); g.fill(); g.fillStyle = '#6f8f48'; rr(g, b, 1.6); g.fill(); g.save(); g.clip(); for (let k = 0; k < 900; k++) { g.fillStyle = k % 2 ? '#86a35540' : '#54753640'; g.beginPath(); g.ellipse(lerp(b[0], b[2], rnd()), lerp(b[1], b[3], rnd()), .3 + rnd(), .2 + rnd() * .5, rnd() * 3, 0, 7); g.fill(); } g.restore(); });
-  tar(); g.fillRect(PK.x - 4, .4, 8, 6.7);
+  tar(); g.fillRect(PK.x - 4.6, .4, 9.2, 6.7);
   laneLines(g, '#eceae2', '#f0bb2c'); g.strokeStyle = '#f5c21e'; g.lineWidth = .12; parkPath(g); g.stroke();
   const W = '#eceae2'; g.fillStyle = W; g.fillRect(PK.x - PK.half + .06, PK.line - .08, PK.half * 2 - .12, .16); // 확인선
   const N0 = RZ - LW + .05, NW = LW - .1; g.fillRect(START - .25, N0, .5, NW); g.fillRect(FINISH - .25, RZ + .05, .5, NW);      // 출발선, 종료선
   g.fillRect(-STOP - .15, .08, .3, NW); g.fillRect(STOP - .15, .1 - LW, .3, LW + .3); g.fillRect(.1 - LW, -STOP - .15, NW, .3); g.fillRect(.05, STOP - .15, NW, .3); // 정지선
-  for (let i = 0; i < 8; i++) { const o = .35 - LW + i; g.fillRect(-11.5, o, 2, .5); g.fillRect(o, -11.5, .5, 2); g.fillRect(o, 9.5, .5, 2); if (o < .2) g.fillRect(9.5, o, 2, .45); } // 횡단보도
+  for (let i = 0; i < 10; i++) { const o = .25 - LW + i; g.fillRect(-11.5, o, 2, .5); g.fillRect(o, -11.5, .5, 2); g.fillRect(o, 9.5, .5, 2); if (o < .2) g.fillRect(9.5, o, 2, .45); } // 횡단보도
   g.fillRect(SL.x - 1.15, N0, .3, NW); g.fillRect(SL.x - SL.a + SL.c - 1.15 + 2, N0, .3, NW); // 경사로 정지구간
   g.fillStyle = '#f0bb2c55'; g.fillRect(SL.x - SL.a + SL.c + 1, N0, SL.a - SL.c - 2.2, NW);
   const word = (t, x, z, h, k = 1.5, col = W) => { g.save(); g.translate(x, z); g.rotate(h); g.scale(1, 1.9); g.font = `900 ${k}px "Malgun Gothic",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, 0, 0); g.restore(); };
@@ -289,9 +289,9 @@ const world = (() => { const b = new Mesh(), uv = p => [(p[0] - X0) / GW, (p[2] 
   b.grid(zs.map(z => xs.map(x => [x, ground(x, z), z])), '#ffffff', 1, null, uv);
   for (const [x0, z0, x1, z1] of [[-420, -420, 420, Z0], [-420, Z0 + GH, 420, 420], [-420, Z0, X0, Z0 + GH], [X0 + GW, Z0, 420, Z0 + GH]]) b.quad([x0, -.01, z0], [x1, -.01, z0], [x1, -.01, z1], [x0, -.01, z1], '#71894f', 0);
   // 연석
-  const curb = pts => { for (let i = 0; i < pts.length - 1; i++) { const [p, q] = [pts[i], pts[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 1)); for (let j = 0; j < n; j++) { const A = [lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n)], B = [lerp(p[0], q[0], (j + 1) / n), lerp(p[1], q[1], (j + 1) / n)], mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2; if (mx < SL.x && mx > SL.x - SL.len && Math.abs(mz - RZ) < LW + 1.5) continue; if (Math.abs(mx - PK.x) < 4 && mz > 0 && mz < 1.5 && l > 20) continue;
+  const curb = pts => { for (let i = 0; i < pts.length - 1; i++) { const [p, q] = [pts[i], pts[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 1)); for (let j = 0; j < n; j++) { const A = [lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n)], B = [lerp(p[0], q[0], (j + 1) / n), lerp(p[1], q[1], (j + 1) / n)], mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2; if (mx < SL.x && mx > SL.x - SL.len && Math.abs(mz - RZ) < LW + 1.5) continue; if (Math.abs(mx - PK.x) < 4.6 && mz > 0 && mz < 1.5 && l > 20) continue;
     const dx = (B[0] - A[0]), dz = (B[1] - A[1]), L = Math.hypot(dx, dz) || 1, ox = -dz / L * .09, oz = dx / L * .09, c = (Math.floor(mx * .5) + Math.floor(mz * .5)) % 2 ? '#c9c8c0' : '#bdbcb4', h = .13; b.quad([A[0] - ox, 0, A[1] - oz], [B[0] - ox, 0, B[1] - oz], [B[0] - ox, h, B[1] - oz], [A[0] - ox, h, A[1] - oz], c); b.quad([A[0] + ox, 0, A[1] + oz], [B[0] + ox, 0, B[1] + oz], [B[0] + ox, h, B[1] + oz], [A[0] + ox, h, A[1] + oz], c); b.quad([A[0] - ox, h, A[1] - oz], [B[0] - ox, h, B[1] - oz], [B[0] + ox, h, B[1] + oz], [A[0] + ox, h, A[1] + oz], c, 0, undefined, [0, 1, 0]); } } };
-  for (const k of BLOCK) curb(rrPts(k, .36)); curb(rrPts(OUTER, -.36)); curb([[PK.x - 4, .8], [PK.x - 4, 7.1], [PK.x + 4, 7.1], [PK.x + 4, .8]]);
+  for (const k of BLOCK) curb(rrPts(k, .36)); curb(rrPts(OUTER, -.36)); curb([[PK.x - 4.6, .8], [PK.x - 4.6, 7.1], [PK.x + 4.6, 7.1], [PK.x + 4.6, .8]]);
   for (const z of [RZ - LW - .55, RZ + LW + .55]) for (let x = SL.x; x > SL.x - SL.len; x -= 1) { const y = ground(x, 40), y2 = ground(x - 1, 40), c = Math.round(x) % 4 < 2 ? '#d8d7cf' : '#e9b928'; for (const o of [-.12, .12]) b.quad([x, 0, z + o], [x - 1, 0, z + o], [x - 1, y2 + .6, z + o], [x, y + .6, z + o], c); b.quad([x, y + .6, z - .12], [x - 1, y2 + .6, z - .12], [x - 1, y2 + .6, z + .12], [x, y + .6, z + .12], c); }
   // 표지판: 달려오는 사람을 보게 세워요
   const pole = (x, z, h, r = .045) => b.tube([[x, 0, z], [x, h, z]], r, '#8b9196', 4, 8);
