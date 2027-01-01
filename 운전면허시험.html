@@ -25,6 +25,7 @@ button:focus-visible, input:focus-visible { outline:3px solid var(--blue); outli
 .who input { display:block; width:100%; margin-top:6px; font:inherit; font-size:19px; padding:10px 12px; border-radius:8px; border:0; background:var(--paper); color:#14202b; user-select:text; -webkit-user-select:text; }
 #faces { display:flex; gap:6px; } #faces button { width:46px; height:46px; border-radius:8px; overflow:hidden; background:#ffffff1c; padding:0; border:3px solid transparent; }
 #faces button[aria-pressed=true] { border-color:var(--yel); } #faces canvas { width:100%; height:100%; display:block; }
+.rim { display:flex; align-items:center; gap:14px; margin:-4px 0 18px; font-size:14px; font-weight:700; } #wheels { display:flex; gap:8px; } #wheels button { width:40px; height:40px; border-radius:50%; border:9px solid var(--c); background:#0c151e; box-shadow:0 0 0 1px #ffffff40; } #wheels button[aria-pressed=true] { box-shadow:0 0 0 3px #0c151e,0 0 0 6px var(--yel); }
 .big { display:block; width:100%; text-align:left; padding:14px 18px; margin-bottom:10px; border-radius:10px; background:#22384a; font-size:19px; font-weight:800; }
 .big small { display:block; font-size:14px; font-weight:400; margin-top:3px; opacity:.85; }
 .big:hover { background:#2c4a61; } .big.main { background:var(--yel); color:#1c1600; } .big.main:hover { background:#ffdc5a; }
@@ -49,10 +50,17 @@ button:focus-visible, input:focus-visible { outline:3px solid var(--blue); outli
 #bar button.call { box-shadow:0 0 0 3px var(--blue); animation:sos .45s infinite alternate; }
 #bar kbd { display:block; font:inherit; font-size:12px; font-weight:400; opacity:.75; }
 #bar .gear { display:flex; gap:2px; } #bar .gear button { min-width:34px; font-size:17px; }
-#corner { position:fixed; right:14px; bottom:88px; display:flex; flex-direction:column; gap:6px; } #corner button { padding:9px 14px; font-size:14px; font-weight:700; }
+#corner { position:fixed; right:14px; bottom:104px; display:flex; flex-direction:column; gap:6px; } #corner button { padding:9px 14px; font-size:14px; font-weight:700; }
 #pads { position:fixed; inset:auto 0 84px 0; display:none; justify-content:space-between; align-items:end; padding:0 18px; pointer-events:none; }
 #pads > * { pointer-events:auto; touch-action:none; } #wheel { width:150px; height:150px; border-radius:50%; border:16px solid #0c1218d8; background:linear-gradient(#0c1218d8,#0c1218d8) center/100% 26px no-repeat; }
 #pads div { display:flex; gap:12px; align-items:end; } #pads div button { width:84px; height:110px; border-radius:12px; background:#0c1218d0; border:2px solid #ffffff55; font-weight:800; } #pads div button:last-child { height:140px; width:70px; }
+/* 운전 교실 */
+#gauge { position:fixed; left:50%; bottom:104px; transform:translateX(-50%); width:270px; padding:8px 14px 12px; text-align:center; font-weight:800; font-size:16px; pointer-events:none; } #gauge div { position:relative; height:8px; margin-top:8px; border-radius:4px; background:linear-gradient(90deg,#ffffff38 49%,#fff 49% 51%,#ffffff38 51%); } #gauge i { position:absolute; top:-5px; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:var(--yel); border:2px solid #0c151e; } #gauge.ok i { background:#35d07f; }
+#lesson ol { padding-left:24px; font-size:17px; line-height:1.75; } #lesson .real { margin-top:16px; padding:14px 16px; border-radius:10px; background:#dfe9ee; } #lesson .real p { font-size:15px; margin-top:4px; }
+#lesson .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; } #lesson .grid button { display:flex; align-items:center; gap:12px; text-align:left; padding:11px 14px; border-radius:10px; background:#dbe2e4; } #lesson .grid button:hover { background:#cbd6da; } #lesson .grid i { font-style:normal; font-weight:900; font-size:22px; width:20px; } #lesson .grid span { flex:1; } #lesson .grid b { display:block; font-size:17px; } #lesson .grid small { font-size:13px; } #lesson .grid em { font-style:normal; font-size:14px; color:#8a5d00; white-space:nowrap; }
+.marks { list-style:none; padding:0; font-size:17px; line-height:1.5; } .marks li { padding:9px 0 9px 32px; position:relative; border-top:1px solid #14202b22; } .marks li:first-child { border:0; } .marks li::before { position:absolute; left:2px; font-weight:900; content:"✓"; color:#137a45; } .marks .no::before { content:"!"; left:6px; color:#c22a1e; }
+#rLog small { display:block; font-size:14px; line-height:1.55; margin-top:2px; opacity:.8; }
+@media (max-width:600px) { #lesson .grid { grid-template-columns:1fr; } dialog { padding:20px 18px; } }
 @media (max-width:1180px) { #bar { overflow-x:auto; } #bar button { flex:none; } }
 @media (pointer:coarse) { #pads { display:flex; } #bar { overflow-x:auto; touch-action:pan-x; left:8px; right:8px; transform:none; } #bar kbd { display:none; } #bar button { height:48px; flex:none; } #corner { bottom:240px; } }
 @media (max-aspect-ratio:1/1) { #home { background:#0c151ed8; } #hud::before { content:"화면을 가로로 넓히면 더 잘 보여요"; position:fixed; left:0; right:0; bottom:84px; text-align:center; font-size:14px; } }
@@ -63,6 +71,9 @@ dialog h2 { font-size:28px; letter-spacing:-.03em; margin-bottom:12px; } dialog 
 dialog table { width:100%; border-collapse:collapse; font-size:15px; } dialog td { padding:7px 4px; border-top:1px solid #14202b22; vertical-align:top; line-height:1.5; } dialog td:last-child { text-align:right; white-space:nowrap; font-weight:800; } #help td:last-child { text-align:left; white-space:normal; font-weight:400; } #help td:first-child { font-weight:800; white-space:nowrap; padding-right:14px; }
 .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .acts button { padding:12px 20px; border-radius:9px; background:#dbe2e4; font-weight:800; } .acts button.main { background:var(--yel); }
 #card canvas { width:100%; display:block; border-radius:14px; box-shadow:0 8px 28px #0005; }
+@media (max-width:480px) { .who { flex-wrap:wrap; } .who label { flex:1 0 100%; } }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { #home { padding:10px 6vw; } #home > div { width:min(540px,100%); display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; } #home > div > * { grid-column:1 / -1; margin:0; } #home #goBack { justify-self:start; padding-top:6px; padding-bottom:6px; } #home h1 { font-size:32px; } #home h1 br, #home .car { display:none; } #home #goBack { grid-column:1; } #home h1 { grid-column:2; grid-row:1; align-self:center; } #home .big { padding:9px 14px; font-size:17px; } #home .big small { font-size:12px; } .rowb .big { margin:0; } }
+@media (max-aspect-ratio:1/1) and (max-width:600px) { #say, #hint { width:max-content; max-width:94vw; } #say { top:92px; } #hint { top:160px; } #gauge { top:226px; bottom:auto; } }
 </style>
 </head>
 <body>
@@ -72,8 +83,9 @@ dialog table { width:100%; border-collapse:collapse; font-size:15px; } dialog td
   <h1>운전면허<br><b>기능시험</b></h1>
   <p class="car">벤츠 E클래스로 보는 2종 보통 자동 장내기능시험.<br>감점과 실격은 실제 시험 기준과 같아요. 80점이면 합격!</p>
   <div class="who"><label>응시자 이름<input id="name" maxlength="8" value="주혁" autocomplete="off"></label><div id="faces" role="group" aria-label="면허증 얼굴"></div></div>
-  <button class="big main" id="goExam">실전 시험 보기<small>합격하면 면허증이 나와요</small></button>
-  <button class="big" id="goPrac">연습하기<small>길 안내선이 보이고, 실격이어도 계속 달려요</small></button>
+  <div class="rim"><span>핸들 색</span><div id="wheels" role="group" aria-label="핸들 색"></div></div>
+  <button class="big main" id="goClass">운전 교실<small>한 가지씩 쉽게 배우고, 실제 차에서 쓰는 요령도 알려 줘요</small></button>
+  <div class="rowb"><button class="big" id="goPrac">전체 코스 연습</button><button class="big" id="goExam">실전 시험 보기</button></div>
   <div class="rowb"><button class="big" id="goDemo">시범 보기</button><button class="big" id="goHelp">조작법과 기준</button><button class="big" id="goCard" hidden>내 면허증</button></div>
 </div></main>
 <div id="hud" hidden>
@@ -82,23 +94,26 @@ dialog table { width:100%; border-collapse:collapse; font-size:15px; } dialog td
   <div id="say" class="panel" role="status" hidden></div><div id="hint" hidden></div><div id="toast" role="alert" hidden></div><div id="sos" hidden><b>돌발!</b></div>
   <div id="pads"><div id="wheel" aria-label="운전대"></div><div><button id="pBrk">브레이크</button><button id="pThr">가속</button></div></div>
   <div id="corner"><button id="reset" class="panel" hidden>코스로 돌아가기</button><button id="menu" class="panel">멈춤 (Esc)</button></div>
+  <div id="gauge" class="panel" hidden><span></span><div><i></i></div></div>
   <div id="bar" class="panel"></div>
 </div>
 <dialog id="pause"><h2>잠깐 멈췄어요</h2><div class="acts"><button class="main" data-a="go">계속하기</button><button data-a="again">처음부터 다시</button><button data-a="home">그만하기</button><button data-a="help">조작법</button></div></dialog>
 <dialog id="result"><h2 id="rTitle"></h2><p id="rText"></p><table id="rLog"></table><div class="acts"><button class="main" id="rMain"></button><button id="rAgain">다시 하기</button><button id="rHome">처음 화면</button></div></dialog>
+<dialog id="lesson"></dialog>
 <dialog id="card"><canvas width="1012" height="638" aria-label="게임용 면허증"></canvas><div class="acts"><button class="main" id="cSave">그림으로 저장</button><button id="cClose">닫기</button></div></dialog>
 <dialog id="help"><h2>조작법과 채점 기준</h2>
 <h3>운전</h3><table>
 <tr><td>↑ / W</td><td>가속 페달. 살살 밟혀요. Shift를 함께 누르면 끝까지 밟아요(4,000rpm을 넘으면 감점)</td></tr>
-<tr><td>↓ / S</td><td>브레이크. D나 R에서 발을 떼면 차가 스스로 천천히 움직여요</td></tr>
+<tr><td>↓ / S</td><td>브레이크. 오래 누를수록 세져요. 짧게 나눠 누르면 부드럽고, Shift를 함께 누르면 끝까지 밟아요. D나 R에서 발을 떼면 차가 스스로 천천히 움직여요</td></tr>
 <tr><td>← → / A D</td><td>운전대. 앞으로 달리면 저절로 풀리고, 후진이나 정차 중에는 그대로 있어요</td></tr>
 <tr><td>Enter</td><td>시동 단추(P나 N에서 브레이크를 밟고)</td></tr><tr><td>1 2 3 4</td><td>기어 P, R, N, D. 브레이크를 밟고 바꿔요</td></tr>
 <tr><td>스페이스</td><td>주차 브레이크</td></tr><tr><td>B</td><td>안전띠</td></tr><tr><td>Q / E / X</td><td>왼쪽 깜빡이 / 오른쪽 깜빡이 / 비상등</td></tr>
 <tr><td>F / G / T</td><td>전조등 / 상향등 / 와이퍼</td></tr><tr><td>H</td><td>HOLD. 멈춰서 브레이크를 밟은 채 누르면 발을 떼도 서 있어요</td></tr>
 <tr><td>L</td><td>속도 제한 장치(LIM). 시속 19km를 넘지 않게 해 줘요. 가속구간에서는 꺼야 해요</td></tr>
 <tr><td>J</td><td>조향 보조. 곧은 길에서 손을 떼면 차로 가운데로 살짝 맞춰 줘요. 실제 시험처럼 하려면 끄세요</td></tr>
+<tr><td>Z / C</td><td>누르는 동안 왼쪽 / 오른쪽 돌아보기. 폰은 화면을 끌어요</td></tr>
 <tr><td>V / M</td><td>가운데 화면 바꾸기 / 양옆 거울 크게 보기. 화면을 끌면 고개를 돌려 둘러봐요</td></tr>
-<tr><td>Y / U / K</td><td>주행 모드 / 실내 조명 색 / 경적</td></tr></table>
+<tr><td>Y / U / I / K</td><td>주행 모드 / 실내 조명 색 / 핸들 색 / 경적</td></tr></table>
 <h3>감점</h3><table>
 <tr><td>5점</td><td>출발 전 기본조작(기어, 전조등, 방향지시등, 와이퍼)을 못 했을 때. 출발, 종료, 좌회전, 우회전 때 깜빡이를 안 켰을 때. 교차로에서 20초 넘게 서 있을 때. 시동이 꺼지거나 4,000rpm을 넘을 때</td></tr>
 <tr><td>10점</td><td>경사로에서 50cm 넘게 밀렸을 때. 돌발 때 2초 안에 못 서거나 3초 안에 비상등을 못 켰을 때, 비상등을 안 끄고 출발했을 때. 가속구간에서 시속 20km를 못 넘었을 때. 주차 중 노란 선을 밟거나, 주차 브레이크를 안 걸거나, 120초를 넘겼을 때</td></tr>
@@ -218,7 +233,7 @@ const pShade = prog(VS + 'uniform mat4 uVP; void main(){ gl_Position = aC.a > 10
 const pMain = prog(VS + `uniform mat4 uVP, uSM; out vec3 vL, vW, vN, vC, vS; out vec2 vU; flat out int vK;
   void main(){ vL = aP; vec4 w = uM*vec4(aP, 1.); vW = w.xyz; vN = mat3(uM)*aN; vU = aU; vC = aC.rgb; vK = int(aC.a + .5); vS = (uSM*vec4(vW + vN*.03, 1.)).xyz*.5 + .5; gl_Position = uVP*w; }`,
   SKY + `in vec3 vL, vW, vN, vC, vS; in vec2 vU; flat in int vK; out vec4 o;
-  uniform vec3 uE, uAmb; uniform sampler2DShadow uSh; uniform sampler2D uG, uA, uS, uR; uniform float uLit[20]; uniform int uIn; uniform float uRear, uT, uTouch; uniform vec4 uCar; uniform vec3 uLamp;
+  uniform vec3 uE, uAmb, uWheel; uniform sampler2DShadow uSh; uniform sampler2D uG, uA, uS, uR; uniform float uLit[20]; uniform int uIn; uniform float uRear, uT, uTouch; uniform vec4 uCar; uniform vec3 uLamp;
   float shade(){ if (vS.z > 1. || abs(vS.x - .5) > .49 || abs(vS.y - .5) > .49) return 1.; float s = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture(uSh, vec3(vS.xy + vec2(i, j)/2048., vS.z - .0012)); return s/9.; }
   void main(){
     int k = vK > 100 ? vK - 100 : vK; vec3 V = normalize(uE - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N; vec3 c = pow(vC, vec3(2.2)), L = vec3(0.); float gloss = .0, refl = 0., a = 1., dist = length(uE - vW);
@@ -233,6 +248,7 @@ const pMain = prog(VS + `uniform mat4 uVP, uSM; out vec3 vL, vW, vN, vC, vS; out
     else if (k == 10) { o = vec4(texture(uR, vU).rgb*.97, 1.); return; }
     else if (k == 13) { vec2 g = abs(fract(vU) - .5), id = floor(vU); float w = step(g.x, .40)*step(g.y, .33); if (dist > 130.) w *= .8; c = mix(c, vec3(.10,.14,.18)*(.6 + .8*h2(id)), w); refl = w*.30; }
     else if (k == 14) { c *= .90 + .2*vn(vL.xy*420. + vL.z*310.); gloss = .10; }
+    else if (k == 17) { c *= pow(uWheel, vec3(2.2))*(.92 + .16*vn(vL.xy*420. + vL.z*310.)); gloss = .12; }
     else if (k == 15) { o = vec4(uAmb, 1.); return; }
     else if (k == 16) { gloss = .5; refl = .035; }
     else if (k == 18) { float w = fract(vU.x*.5 - uT*.6 + abs(vU.y)*.45); o = vec4(vec3(.05,.55,1.)*.75, 1.)*(.20 + .34*step(.62, w))*smoothstep(26., 12., dist)*smoothstep(3.6, 5.5, dist); return; }
@@ -357,6 +373,11 @@ const mk = f => { const b = new Mesh(); f(b); return b.done(); };
 const carAll = mk(b => bodyShell(b, true)), carHood = mk(b => { bodyShell(b, false); for (const s of [-1, 1]) mirrorShell(b, s); });
 const wheelM = mk(b => { const P = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * 2 * PI, r = []; for (const [x, R] of [[-.11, .24], [-.122, .29], [-.105, .335], [-.05, .345], [.05, .345], [.105, .335], [.122, .29], [.11, .24]]) r.push([x, Math.sin(a) * R, Math.cos(a) * R]); P.push(r); } b.grid(P, '#17181a', 14); for (const s of [-1, 1]) { b.m = many(M4.move(s * .098, 0, 0), M4.ry(s * PI / 2)); b.m = M4.mul(b.m, M4.ry(PI)); b.disc(0, 0, -.05, .245, '#1a1c1e', 0, 24); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI, c = Math.cos(a), d = Math.sin(a), w = .024; b.quad([c * .04 - d * w, d * .04 + c * w, 0], [c * .04 + d * w, d * .04 - c * w, 0], [c * .236 + d * w * .8, d * .236 - c * w * .8, .01], [c * .236 - d * w * .8, d * .236 + c * w * .8, .01], '#cfd4d8', 4); } b.tube(Array.from({ length:29 }, (_, i) => [Math.cos(i / 14 * PI) * .238, Math.sin(i / 14 * PI) * .238, .004]), .011, '#dde1e4', 4, 6); b.disc(0, 0, .012, .045, '#20262b', 16); b.m = null; } });
 
+// 핸들 색: [이름, 색]. 고른 색은 이 기기에 저장해요
+const WHEEL = [['빨강', '#c8202b'], ['파랑', '#1f5fd0'], ['베이지', '#c79a6b'], ['흰색', '#e9e7e1'], ['분홍', '#ee7fae'], ['검정', '#1c1f22']].map(([n, c]) => [n, c, hex(c)]);
+let wheelNo = clamp(store.get('wheel', 0) | 0, 0, WHEEL.length - 1);
+function paintWheel(i) { wheelNo = i; store.set('wheel', i); $('wheel').style.borderColor = WHEEL[i][1] + 'd8'; [...$('wheels').children].forEach((e, j) => e.setAttribute('aria-pressed', i === j)); }
+
 // 실내
 const EYE = [-.37, 1.17, -1.13], UVS = { drv:[0, .4686, .625, .0], mb:[0, 1, .4375, .4688], pas:[.4395, 1, .877, .4688], hud:[.627, .3125, 1, 0] };
 const cabin = mk(b => { const D = '#23272b', T = '#8a6a4c', K = '#0a0c0e', S14 = 14;
@@ -384,7 +405,7 @@ const cabin = mk(b => { const D = '#23272b', T = '#8a6a4c', K = '#0a0c0e', S14 =
   b.tube([[-.33, .80, -1.80], [-.13, .835, -1.77]], .009, '#1a1d1f', 16, 7); b.tube([[-.41, .80, -1.80], [-.61, .83, -1.77]], .009, '#1a1d1f', 16, 7); b.tube([[-.37, .74, -2], [-.37, .845, -1.74]], .055, D, S14, 10); });
 const pedals = [0, 1].map(i => mk(b => i ? b.box(-.035, -.09, -.008, .035, .09, .008, '#a9afb3', 4) : b.box(-.065, -.045, -.008, .065, .045, .008, '#a9afb3', 4)));
 const HUDQ = mk(b => b.quad([-.60, .985, -2.95], [-.14, .985, -2.95], [-.14, 1.10, -2.97], [-.60, 1.10, -2.97], '#fff', 12, UVS.hud));
-const wheelS = mk(b => { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * PI, y = Math.sin(a) * .186; pts.push([Math.cos(a) * .186, Math.max(y, -.158 - .006 * Math.cos(a) ** 2), 0]); } b.tube(pts, .0155, '#1c1f22', 14, 12); b.ball(0, -.005, .012, .074, .058, .03, '#23272b', 14, 14); b.star(0, 0, .044, .027);
+const wheelS = mk(b => { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * PI, y = Math.sin(a) * .186; pts.push([Math.cos(a) * .186, Math.max(y, -.158 - .006 * Math.cos(a) ** 2), 0]); } b.tube(pts, .0155, '#ffffff', 17, 12); b.ball(0, -.005, .012, .074, .058, .03, '#dcdcdc', 17, 14); b.star(0, 0, .044, .027);
   for (const s of [-1, 1]) { for (const y of [.022, -.03]) { b.quad([s * .06, y - .012, .02], [s * .176, y - .01, .008], [s * .176, y + .012, .008], [s * .06, y + .014, .02], '#0b0d0f', 16); b.quad([s * .06, y - .0135, .0205], [s * .176, y - .0115, .0085], [s * .176, y - .009, .0085], [s * .06, y - .011, .0205], '#cfd5d8', 4); } b.box(Math.min(s * .135, s * .16), .035, -.04, Math.max(s * .135, s * .16), .085, -.036, '#3a4045', 16); } for (const s of [-1, 1]) b.quad([s * .016, -.05, .02], [s * .034, -.05, .02], [s * .03, -.155, .006], [s * .014, -.155, .006], '#cfd5d8', 4); });
 const wiperM = mk(b => { b.box(0, -.004, -.006, .60, .004, .006, '#0c0e0f'); b.box(.12, -.010, -.004, .60, -.004, .004, '#050505'); });
 const buckle = [0, 1].map(on => mk(b => { if (on) b.tube([[-.60, 1.05, -.95], [-.50, .98, -1.12], [-.36, .80, -1.23], [-.20, .60, -1.12]], .02, '#2e3236', 14, 6); else b.tube([[-.72, 1.1, -.92], [-.73, .5, -.9]], .02, '#2e3236', 14, 6); }));
@@ -405,7 +426,7 @@ const seen = (P, p, r) => P.every(q => q[0] * p[0] + q[1] * p[1] + q[2] * p[2] +
 function drawWorld(P) { gl.uniformMatrix4fv(cur.u('uM'), false, I4); gl.bindVertexArray(world.vao); let o = -1, n = 0; for (const c of world.part) { if (seen(P, c.p, c.r)) { if (o < 0) o = c.o; n = c.o + c.n - o; } else if (o >= 0) { gl.drawArrays(gl.TRIANGLES, o, n); o = -1; } } if (o >= 0) gl.drawArrays(gl.TRIANGLES, o, n); }
 function wheels(M, turn, roll) { for (const s of [-1, 1]) for (const z of [0, -WB]) draw(wheelM, many(M, M4.move(s * .81, TR, z), M4.ry(z ? turn : 0), M4.rx(-roll))); }
 function inside(v) { const u = pMain.u; draw(carHood, v.M); for (const [x, a] of [[-.66, 0], [.02, 0]]) draw(wiperM, many(v.M, M4.move(x, .975, -2.36), M4.rx(1.13), M4.rz(v.wipe * 1.75 + .03)));
-    gl.uniform1i(u('uIn'), 1); draw(cabin, v.M); draw(buckle[v.belt ? 1 : 0], v.M); draw(wheelS, many(v.M, M4.move(-.37, .842, -1.725), M4.rx(-.38), M4.rz(-v.wheel))); draw(pedals[0], many(v.M, M4.move(-.40, .36, -2.0 - v.brk * .05), M4.rx(-.5))); draw(pedals[1], many(v.M, M4.move(-.24, .34, -2.0 - v.thr * .05), M4.rx(-.5)));
+    gl.uniform1i(u('uIn'), 1); gl.uniform3f(u('uWheel'), ...WHEEL[wheelNo][2]); draw(cabin, v.M); draw(buckle[v.belt ? 1 : 0], v.M); draw(wheelS, many(v.M, M4.move(-.37, .842, -1.725), M4.rx(-.38), M4.rz(-v.wheel))); draw(pedals[0], many(v.M, M4.move(-.40, .36, -2.0 - v.brk * .05), M4.rx(-.5))); draw(pedals[1], many(v.M, M4.move(-.24, .34, -2.0 - v.thr * .05), M4.rx(-.5)));
   gl.uniform1i(u('uIn'), 0); }
 function scene(C, P, tan, view, v) { // C: 카메라 자리, view: 'in' 운전석, 'mir' 거울, 'cam' 후방 카메라
   gl.enable(gl.DEPTH_TEST);
@@ -445,12 +466,12 @@ let toastLeft = 0; function toast(t, good) { const e = $('toast'); e.textContent
 const GEARS = [5.35, 3.24, 2.25, 1.64, 1.21, 1, .86, .72, .6], MODE = ['컴포트', '스포츠', '에코'], AMB = [[.1, .55, 1], [.62, .25, 1], [1, .35, .1], [.1, .9, .7], [1, .12, .3], [.9, .9, 1]];
 const key = {}, pad = { thr:0, brk:0, steer:null };
 let car, ex = null, auto = null, mode = 'home', paused = false;
-function newCar() { const p = at(S.start - NOSE - .7); return { x:p.x, z:p.z, h:p.h, v:0, st:0, thr:0, brk:0, gear:'P', on:false, belt:false, epb:true, hold:false, hill:0, lamp:0, high:false, wiper:0, wipe:0, wt:0, bl:'', hz:false, bt:0, blOn:false, turned:0, rpm:0, g:1, roll:0, lim:false, las:true, drv:0, amb:0, screen:0, yaw:0, pitch:-.13, insets:!coarse, odo:0, lastBl:{ '-1':-99, '1':-99 }, slip:0 }; }
+function newCar() { const p = at(S.start - NOSE - .7); return { x:p.x, z:p.z, h:p.h, v:0, st:0, thr:0, brk:0, press:0, slope:0, gear:'P', on:false, belt:false, epb:true, hold:false, hill:0, lamp:0, high:false, wiper:0, wipe:0, wt:0, bl:'', hz:false, bt:0, blOn:false, turned:0, rpm:0, g:1, roll:0, lim:false, las:true, drv:0, amb:0, screen:0, yaw:0, pitch:-.13, insets:!coarse, odo:0, lastBl:{ '-1':-99, '1':-99 }, slip:0 }; }
 car = newCar();
 // 폰에서는 브레이크를 누른 채로도, 눌렀다 뗀 뒤 3초 안에도 시동과 기어가 돼요
 let touch = coarse, brakeAt = -1e9; addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true);
 const braked = () => car.brk > .15 || touch && Math.abs(car.v) < .3 && performance.now() - brakeAt < 3000;
-const forTouch = t => touch ? [['↓ 브레이크를 누른 채 Enter로 시동을 거세요', '브레이크를 한 번 누르고 시동 단추를 누르세요'], ['B를 눌러 안전띠를', '안전띠 단추를 눌러 안전띠를'], ['브레이크를 밟고 4를 눌러 D로 바꾸세요', '브레이크를 한 번 누르고 D를 누르세요'], ['브레이크를 밟고 스페이스로 푼 뒤 4(D)', '브레이크를 누르고 주차 브레이크 단추로 푼 뒤 D'], ['스페이스로', '단추로'], ['R(2)', 'R'], ['Q로', '◀ 왼쪽 단추로'], ['E로', '오른쪽 ▶ 단추로'], ['X로', '비상등 단추로'], ['(X)', ''], ['L을 눌러', '속도제한 단추를 눌러'], ['↑를', '가속을']].reduce((s, [a, b]) => s.replace(a, b), t) : t;
+const forTouch = t => touch ? [['↓ 브레이크를 누른 채 Enter로 시동을 거세요', '브레이크를 한 번 누르고 시동 단추를 누르세요'], ['B를 눌러 안전띠를', '안전띠 단추를 눌러 안전띠를'], ['브레이크를 밟고 4를 눌러 D로 바꾸세요', '브레이크를 한 번 누르고 D를 누르세요'], ['브레이크를 밟고 스페이스로 푼 뒤 4(D)', '브레이크를 누르고 주차 브레이크 단추로 푼 뒤 D'], ['스페이스로', '단추로'], ['R(2)', 'R'], ['Q로', '◀ 왼쪽 단추로'], ['E로', '오른쪽 ▶ 단추로'], ['X로', '비상등 단추로'], ['(X)', ''], ['L을 눌러', '속도제한 단추를 눌러'], ['↑를', '가속을'], ['↑에서', '가속에서'], ['↓를', '브레이크를'], ['↓로', '브레이크로'], ['→로', '운전대를 오른쪽으로'], ['→를 짧게', '운전대를 오른쪽으로 조금만'], ['←를 짧게', '운전대를 왼쪽으로 조금만']].reduce((s, [a, b]) => s.replace(a, b), t) : t;
 const note = t => { if (mode !== 'home') toast(t); };
 const act = {
   start() { if (car.on) { if (Math.abs(car.v) > .3) return note('달리는 중에는 시동을 끌 수 없어요'); car.on = false; beep(440, .15); ex?.engineOff(); } else if (!braked()) note(touch ? '브레이크를 먼저 누르고 시동을 누르세요' : '브레이크를 밟고 시동 단추를 누르세요'); else if (!'PN'.includes(car.gear)) note('기어를 P나 N에 놓으세요'); else { car.on = true; beep(660, .1); beep(990, .2, .1, 'sine', .12); } },
@@ -460,7 +481,7 @@ const act = {
   blink(d) { car.bl = car.bl === d ? '' : d; car.bt = 0; car.turned = 0; }, left() { act.blink('L'); }, right() { act.blink('R'); }, hazard() { car.hz = !car.hz; car.bt = 0; },
   lamp() { car.lamp = car.lamp ? 0 : 1; if (!car.lamp) car.high = false; tick(1); }, high() { if (!car.lamp && !car.high) return note('전조등을 먼저 켜세요'); car.high = !car.high; tick(1); }, wiper() { car.wiper = (car.wiper + 1) % 3; tick(1); },
   hold() { if (car.hold) car.hold = false; else if (car.gear === 'D' && Math.abs(car.v) < .1 && braked()) { car.hold = true; beep(990, .08); } else note('D에서 멈춘 채 브레이크를 밟고 누르세요'); },
-  las() { car.las = !car.las; beep(car.las ? 990 : 660, .08); }, lim() { car.lim = !car.lim; beep(car.lim ? 990 : 660, .08); }, drv() { car.drv = (car.drv + 1) % 3; }, amb() { car.amb = (car.amb + 1) % AMB.length; }, screen() { car.screen = (car.screen + 1) % 3; }, mir() { car.insets = !car.insets; }, horn() { beep(415, .45, .14, 'sawtooth'); beep(520, .45, .12, 'sawtooth'); }
+  las() { car.las = !car.las; beep(car.las ? 990 : 660, .08); }, lim() { car.lim = !car.lim; beep(car.lim ? 990 : 660, .08); }, drv() { car.drv = (car.drv + 1) % 3; }, amb() { car.amb = (car.amb + 1) % AMB.length; }, rim() { paintWheel((wheelNo + 1) % WHEEL.length); tick(1); }, screen() { car.screen = (car.screen + 1) % 3; }, mir() { car.insets = !car.insets; }, horn() { beep(415, .45, .14, 'sawtooth'); beep(520, .45, .12, 'sawtooth'); }
 };
 const local = (x, z, c = car) => { const s = Math.sin(c.h), k = Math.cos(c.h); return [c.x + k * x - s * z, c.z + s * x + k * z]; };
 const WHEELS = [[-.80, -WB], [.80, -WB], [-.80, 0], [.80, 0]], TIRE = [[-.09, 0], [.09, 0], [0, -.12], [0, .12]];
@@ -469,7 +490,7 @@ function touching() { let m = 0, off = false; for (const [x, z] of WHEELS) for (
 function laneKeep() { const c = car; if (!c.las || !ex || ex.phase !== 'drive' || !ex.go || ex.park > 0 && ex.park < 4) return 0; const n = near(c.x, c.z, ex.s - NOSE, 10), a = at(n.s), b = at(n.s + 4.5), e = wrap(a.h - c.h); if (Math.abs(wrap(b.h - a.h)) > .02 || Math.abs(e) > .3 || n.d > 1) return 0; const t = at(n.s + 5.5); return clamp(wrap(Math.atan2(t.x - c.x, c.z - t.z) - c.h) * 1.3, -.16, .16); }
 function stepCar(dt) {
   const c = car, m = auto ? auto.out : null, ku = key.ArrowUp || key.KeyW || pad.thr, kd = key.ArrowDown || key.KeyS || pad.brk;
-  const tt = m ? m.thr : ku ? (typeof ku === 'number' ? ku : key.ShiftLeft || key.ShiftRight ? 1 : .42) : 0, tb = m ? m.brk : kd ? (typeof kd === 'number' ? kd : .85) : 0;
+  const tt = m ? m.thr : ku ? (typeof ku === 'number' ? ku : key.ShiftLeft || key.ShiftRight ? 1 : .42) : 0, hit = key.ShiftLeft || key.ShiftRight || ex && ex.sos === 1; c.press = kd && !m ? (c.press || 0) + dt : 0; const tb = m ? m.brk : !kd ? 0 : pad.gp ? pad.brk : hit ? .9 : clamp(.24 + (c.press - .6) * .5, .24, .85);
   c.thr += clamp(tt - c.thr, -4 * dt, (tt > .5 ? 3 : .9) * dt); c.brk += clamp(tb - c.brk, -5 * dt, 3 * dt);
   if (c.brk > .2) brakeAt = performance.now();
   // 운전대: -1 왼쪽 끝, 1 오른쪽 끝
@@ -544,7 +565,7 @@ class Exam {
     // 3 가속
     if (s > S.acc0 - 8) this.once('accSay', () => say('가속구간입니다. 시속 20킬로미터 이상으로 달리세요.')); if (inAcc) { if (kmh >= 20) this.once('accOk', () => { ding(); say('속도를 줄이세요.', '좋아요! 구간이 끝나기 전에 시속 20km 아래로 줄이세요'); }); } else if (s >= S.acc1) this.once('accEnd', () => { if (!this.told.accOk) this.cut(10, '가속구간에서 시속 20km를 못 넘음'); });
     // 4 직각주차
-    if (s > S.pin && this.park === 0) { this.park = 1; this.pkTime = 0; this.pkOver = 0; say('직각주차 구간입니다. 120초 안에 주차하세요.'); }
+    if (s > S.pin && this.park === 0) { this.park = 1; this.pkTime = 0; this.pkOver = 0; say(this.L ? '주차 칸을 지나서 파란 네모에 맞춰 멈추세요.' : '직각주차 구간입니다. 120초 안에 주차하세요.'); }
     if (this.park > 0 && this.park < 4) { this.pkTime += dt; if (this.pkTime > 120 * (this.pkOver + 1)) { this.pkOver++; this.cut(10, '주차 시간 120초 초과'); } const inBay = Math.abs(c.x - PK.x) < PK.half + .1 && c.z > 1;
       if (this.park === 1 && inBay && (local(-.8, .12)[1] > PK.line - .08 || local(.8, .12)[1] > PK.line - .08)) { this.park = 2; say('확인되었습니다. 주차 브레이크를 거세요.'); ding(); } if (this.park === 2) { this.call = c.epb ? '' : 'epb'; if (c.epb && stop) { this.park = 3; say('주차 브레이크를 풀고 출발하세요.'); ding(); } else if (!inBay && c.z < .2) { this.cut(10, '주차 브레이크를 걸지 않음'); this.park = 3; } }
       if (fx < PK.out && c.x < PK.x - 6) { if (this.park < 2) this.fail('주차 확인선을 밟지 않음'); this.park = 4; this.s = near(fx, fz, S.pout, 10).s; } }
@@ -572,12 +593,12 @@ class Auto {
     if (ex.phase === 'seat') { o.brk = 1; if (!c.belt) return press(act.belt, 1.2); if (!c.on && c.brk > .5) return press(act.start, 1); return; }
     if (ex.phase === 'ops') { o.brk = 1; const st = ex.ops[ex.op]?.[1][ex.sub]; if (st && ex.say && ex.pt > .9 && !st[1](c)) { const k = st[2]; press(() => k === 'gD' ? act.gear('D') : k === 'gN' ? act.gear('N') : act[k](), .5); } return; }
     if (ex.phase !== 'drive') { o.brk = 1; o.thr = 0; return; } const s = ex.s;
-    if (c.gear !== 'D' && !ex.go) { o.brk = 1; o.thr = 0; return press(() => act.gear('D')); } if (!ex.go && c.bl !== 'L') return press(act.left, 1.2);
+    if (c.gear !== 'D' && !ex.go) { o.brk = 1; o.thr = 0; return press(() => act.gear('D')); } if (!ex.go && c.bl !== 'L') return press(act.left, ex.L ? 2.4 : 1.2);
     if (ex.sos && ex.sos < 4) { o.thr = 0; o.brk = 1; if (ex.sos === 2 && !c.hz) press(act.hazard, .3); return; } if (ex.sos === 4 && c.hz) return press(act.hazard, .6);
     if (ex.park > 0 && ex.park < 4 && this.k < 9) return this.parking(press);
-    o.st = this.chase(this.rs = near(c.x, c.z, s - NOSE, 12).s); let v = s < S.slopeEnd && s > S.slope0 ? 2.6 : 4.6; const curve = Math.max(...[0, 3, 6].map(d => { const a = at(this.rs + d), b = at(this.rs + d + 1); return Math.abs(wrap(b.h - a.h)); })); if (curve > .05) v = 2.9; if (s > S.acc0 + 1 && s < S.acc1 - 16) v = 6.4; if (s > S.pin - 8) v = Math.min(v, 2.6);
+    o.st = this.chase(this.rs = near(c.x, c.z, s - NOSE, 12).s); let v = s < S.slopeEnd && s > S.slope0 ? 2.6 : 4.6; const curve = Math.max(...[0, 3, 6].map(d => { const a = at(this.rs + d), b = at(this.rs + d + 1); return Math.abs(wrap(b.h - a.h)); })); if (curve > .05) v = 2.9; if (s > S.acc0 + 1 && s < S.acc1 - 16) v = ex.no === 3 ? 4 : 6.4; if (s > S.pin - 8) v = Math.min(v, 2.6);
     if (ex.slope < 2 && s > S.slope0 + 2.2 && s < S.slope1) v = 0; for (const [a, w] of [['W', S.sigW], ['E', S.sigE]]) { const d = w - s, t = ex.sig % 36, k = a === 'W' ? 0 : 12, left = k + 9 - t; if (d > -.1 && d < 14 && !(ex.light(a) === 'g' && left > d / 3 + 1)) v = d < .9 ? 0 : Math.min(v, Math.sqrt(2 * 1.2 * (d - .7)) + .2); }
-    const n = ex.next; if (n && s > n.s - 14 && s < n.s + 1 && !c.hz) { this.blink(n.dir > 0 ? 'R' : 'L'); } if (s > S.start + 5 && s < S.start + 9 && c.bl === 'L') this.blink(''); if (s > S.end - 15) this.blink('R'); this.speed(v); if (ex.slope === 2 && c.v < 1) o.thr = .4; }
+    if (ex.L?.guideStop) { const d = ex.L.guideStop(ex); if (ex.m.wait) v = 0; else if (d < 14) v = d < .9 ? 0 : Math.min(v, Math.sqrt(2 * 1.2 * (d - .7)) + .2); } const n = ex.next; if (n && s > n.s - 14 && s < n.s + 1 && !c.hz) { this.blink(n.dir > 0 ? 'R' : 'L'); } if (s > S.start + 5 && s < S.start + 9 && c.bl === 'L') this.blink(''); if (s > S.end - 15) this.blink('R'); this.speed(v); if (ex.L?.guideStop && o.brk) o.brk = Math.min(o.brk, v === 0 && c.v < .9 && !ex.m.wait ? .16 : .3); if (ex.slope === 2 && c.v < 1) o.thr = .4; }
   parking(press) { const c = car, o = this.out, K = this.k, tx = PK.x - RMIN + .2, halt = Math.abs(c.v) < .04; // 0 통로로 나란히, 1 왼쪽 끝까지, 2 후진하며 돌기, 3 곧게 후진, 4 주차 브레이크, 5 나가기, 6 왼쪽으로 돌기
     if (K === 0) { const e = c.x - tx, zt = -1.5, a = wrap(Math.atan2(-3.2, c.z - zt) - c.h); o.st = e > 2.5 ? clamp(Math.atan(2 * WB * Math.sin(a) / 3.3) / Math.atan(WB / RMIN), -1, 1) : clamp(wrap(-PI / 2 - c.h) * 4, -1, 1); this.speed(e < .06 ? 0 : clamp(e * .6, .5, 2.4)); if (e < .5 && e >= .06) o.brk = c.v > .7 ? .2 : 0; if (halt && e < .3) this.k = 1; }
     else if (K === 1) { o.thr = 0; o.brk = 1; o.st = -1; if (c.gear !== 'R') return press(() => act.gear('R')); if (c.st < -.99) this.k = 2; }
@@ -599,11 +620,11 @@ function paintScreens() {
     const dial = (x, f, a, txt, lab, red) => { g.lineCap = 'butt'; g.lineWidth = 12; g.strokeStyle = '#1b2733'; g.beginPath(); g.arc(x, 128, 88, .75 * PI, 2.25 * PI); g.stroke(); g.strokeStyle = red ? '#ff5148' : A; g.beginPath(); g.arc(x, 128, 88, .75 * PI, (.75 + 1.5 * clamp(f, 0, 1)) * PI); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#8d9aa6'; for (let i = 0; i <= 8; i++) { const q = (.75 + 1.5 * i / 8) * PI; g.beginPath(); g.moveTo(x + Math.cos(q) * 74, 128 + Math.sin(q) * 74); g.lineTo(x + Math.cos(q) * 80, 128 + Math.sin(q) * 80); g.stroke(); } T(txt, x, 122, a, '#fff', 'center', 800); T(lab, x, 170, 18, '#9fb0bf'); };
     dial(110, k / 80, 62, Math.round(k), 'km/h', k > 20.05 && !(ex && ex.s > S.acc0 && ex.s < S.acc1)); dial(530, c.rpm / 8000, 40, (Math.round(c.rpm / 50) * 50).toLocaleString(), 'rpm', c.rpm > 4000);
     ['P', 'R', 'N', 'D'].forEach((q, i) => T(q, 260 + i * 40, 212, c.gear === q ? 34 : 22, c.gear === q ? '#fff' : '#5d6b78', 'center', 900)); if (c.gear === 'D') T(c.g, 408, 218, 16, A);
-    T(ex ? ex.task || '' : 'E-Class', 320, 74, 22); if (ex) T(`${Math.max(0, ex.pts)}점`, 320, 112, 38, '#ffd43a', 'center', 900); T(MODE[c.drv], 320, 150, 18, A);
+    T(ex ? ex.task || '' : 'E-Class', 320, 74, 22); if (ex) T(ex.L ? `${ex.no + 1}교시` : `${Math.max(0, ex.pts)}점`, 320, 112, 38, '#ffd43a', 'center', 900); T(MODE[c.drv], 320, 150, 18, A);
     const tell = []; if (!c.belt) tell.push(['안전띠', '#ff5148']); if (c.epb) tell.push(['(P)', '#ff5148']); if (c.hold) tell.push(['HOLD', '#2ff07c']); if (c.lim) tell.push(['LIM 19', '#2ff07c']); if (c.las) tell.push(['조향', '#2ff07c']); if (c.lamp) tell.push(['전조등', '#2ff07c']); if (c.high) tell.push(['상향', '#4da3ff']); if (c.wiper) tell.push(['와이퍼', '#cfd8df']); tell.forEach(([t, q], i) => T(t, 320 + (i - (tell.length - 1) / 2) * 62, 182, 15, q));
   } else T('브레이크를 밟고 START', 320, 120, 24, '#6d7b88');
   // 가운데 화면(0,240)-(448,512)
-  const rear = on && (c.gear === 'R' || c.screen === 1); g.save(); g.translate(0, 240); g.beginPath(); g.rect(0, 0, 448, 272); g.clip(); if (on) {
+  const rear = on && (c.gear === 'R' && c.screen !== 2 || c.screen === 1); g.save(); g.translate(0, 240); g.beginPath(); g.rect(0, 0, 448, 272); g.clip(); if (on) {
     g.fillStyle = rear ? '#000' : '#0a1118'; g.fillRect(0, 0, 448, 272); T(['시험장 지도', '후방 카메라', '360도 카메라'][rear ? 1 : c.screen], 14, 16, 18, '#fff', 'left'); const d = new Date(); T(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}  21°`, 434, 16, 18, '#b9c6d1', 'right');
     if (rear) { // 운전대를 따라 휘는 예상 진로
       const pj = (x, z) => { const y = -REAR.eye[1], dz = z - REAR.eye[2], cs = Math.cos(-REAR.pitch), sn = Math.sin(-REAR.pitch), d = dz * cs - y * sn, v = y * cs + dz * sn, f = 1 / Math.tan(REAR.fov / 2); return d < .1 ? null : [224 + x * f / REAR.asp / d * 224, 31 + 109 - v * f / d * 109]; };
@@ -622,12 +643,12 @@ const mp = (x, z) => [(x - X0 - 6) * 10 * 472 / 1480, (z - Z0 - 4) * 10 * 308 / 
 function paintMap() { const g = $('map').getContext('2d'); g.drawImage(mapBg, 0, 0); g.lineWidth = 6; g.lineJoin = 'round'; for (const [a, b, col] of [[0, ex.s, '#ffffff66'], [ex.s, S.end, '#2c9dff']]) { g.strokeStyle = col; g.beginPath(); for (const p of route) if (p.s >= a && p.s <= b) g.lineTo(...mp(p.x, p.z)); g.stroke(); } [[S.slope1, '1'], [S.sigW, '2'], [S.acc0 + 20, '3'], [S.pin + 12, '4']].forEach(([s, t]) => { const p = at(s), [x, y] = mp(p.x, p.z); g.fillStyle = '#ffcf24'; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); g.fillStyle = '#1c1600'; g.font = F(900, 20); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 1); }); const [x, y] = mp(car.x, car.z); g.save(); g.translate(x, y); g.rotate(car.h); g.fillStyle = '#ff4a3a'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -15); g.lineTo(9, 9); g.lineTo(-9, 9); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 
 // ───────── 아래 단추 ─────────
-const BTN = [['belt', '안전띠', 'B', c => c.belt], ['start', '시동', 'Enter', c => c.on], ['gP', 'P', '1', c => c.gear === 'P'], ['gR', 'R', '2', c => c.gear === 'R'], ['gN', 'N', '3', c => c.gear === 'N'], ['gD', 'D', '4', c => c.gear === 'D'], ['epb', '주차<br>브레이크', '', c => c.epb], ['left', '◀ 왼쪽', 'Q', c => c.bl === 'L'], ['hazard', '비상등', 'X', c => c.hz], ['right', '오른쪽 ▶', 'E', c => c.bl === 'R'], ['lamp', '전조등', 'F', c => c.lamp], ['high', '상향등', 'G', c => c.high], ['wiper', '와이퍼', 'T', c => c.wiper], ['hold', 'HOLD', 'H', c => c.hold], ['lim', '속도제한', 'L', c => c.lim], ['las', '조향보조', 'J', c => c.las], ['screen', '화면', 'V'], ['mir', '거울', 'M', c => c.insets], ['horn', '경적', 'K']], bEl = {};
+const BTN = [['belt', '안전띠', 'B', c => c.belt], ['start', '시동', 'Enter', c => c.on], ['gP', 'P', '1', c => c.gear === 'P'], ['gR', 'R', '2', c => c.gear === 'R'], ['gN', 'N', '3', c => c.gear === 'N'], ['gD', 'D', '4', c => c.gear === 'D'], ['epb', '주차<br>브레이크', '', c => c.epb], ['left', '◀ 왼쪽', 'Q', c => c.bl === 'L'], ['hazard', '비상등', 'X', c => c.hz], ['right', '오른쪽 ▶', 'E', c => c.bl === 'R'], ['lamp', '전조등', 'F', c => c.lamp], ['high', '상향등', 'G', c => c.high], ['wiper', '와이퍼', 'T', c => c.wiper], ['hold', 'HOLD', 'H', c => c.hold], ['lim', '속도제한', 'L', c => c.lim], ['las', '조향보조', 'J', c => c.las], ['screen', '화면', 'V'], ['mir', '거울', 'M', c => c.insets], ['horn', '경적', 'K'], ['rim', '핸들 색', 'I']], bEl = {};
 // 손가락 두 개를 함께 쓰면 두 번째 손가락에는 click이 오지 않아서, 손가락을 뗄 때 직접 눌린 것으로 봐요
 function press(b, f) { let p = null, at = -1e9; b.onpointerdown = e => { p = e.pointerType === 'touch' ? [e.pointerId, e.clientX, e.clientY] : null; }; b.onpointercancel = () => { p = null; }; b.onpointerup = e => { if (!p || p[0] !== e.pointerId) return; const ok = Math.hypot(e.clientX - p[1], e.clientY - p[2]) < 24; p = null; if (ok) { at = performance.now(); f(); } }; b.onclick = () => { if (performance.now() - at > 700) f(); }; }
 const run = id => { wake(); if (auto || paused || mode === 'home') return; id[0] === 'g' && id.length === 2 ? act.gear(id[1]) : act[id](); };
 for (const [id, t, k] of BTN) { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.innerHTML = t + (id === 'epb' ? '' : `<kbd>${k}</kbd>`); b.title = id === 'epb' ? '스페이스' : k; press(b, () => run(id)); bEl[id] = b; let box = $('bar'); if (/^g.$/.test(id)) box = $('bar').querySelector('.gear') || $('bar').appendChild(Object.assign(document.createElement('div'), { className:'gear' })); box.append(b); }
-const KEYS = { KeyB:'belt', Enter:'start', Digit1:'gP', Digit2:'gR', Digit3:'gN', Digit4:'gD', Space:'epb', KeyQ:'left', KeyE:'right', KeyX:'hazard', KeyF:'lamp', KeyG:'high', KeyT:'wiper', KeyH:'hold', KeyL:'lim', KeyJ:'las', KeyV:'screen', KeyM:'mir', KeyK:'horn', KeyY:'drv', KeyU:'amb' };
+const KEYS = { KeyB:'belt', Enter:'start', Digit1:'gP', Digit2:'gR', Digit3:'gN', Digit4:'gD', Space:'epb', KeyQ:'left', KeyE:'right', KeyX:'hazard', KeyF:'lamp', KeyG:'high', KeyT:'wiper', KeyH:'hold', KeyL:'lim', KeyJ:'las', KeyV:'screen', KeyM:'mir', KeyK:'horn', KeyY:'drv', KeyU:'amb', KeyI:'rim' };
 addEventListener('keydown', e => { if (mode === 'home' || document.querySelector('dialog[open]')) return; if (e.code === 'Escape') { e.preventDefault(); return openPause(); } if (/^(Arrow|Space|Enter|Digit)/.test(e.code)) e.preventDefault(); if (e.repeat) return; key[e.code] = true; if (KEYS[e.code]) run(KEYS[e.code]); });
 addEventListener('keyup', e => { key[e.code] = false; }); addEventListener('blur', () => { for (const k in key) key[k] = false; });
 let look = null; cv.onpointerdown = e => { look = [e.clientX, e.clientY, car.yaw, car.pitch]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (!look) return; car.yaw = clamp(look[2] - (e.clientX - look[0]) * .004, -2.5, 2.5); car.pitch = clamp(look[3] + (e.clientY - look[1]) * .003, -.9, .5); }; cv.onpointerup = cv.onpointercancel = () => { look = null; };
@@ -639,6 +660,7 @@ function readPad() { const p = navigator.getGamepads?.().find(p => p && p.mappin
 const FACE = [['#241a18', 0, 0], ['#3a2620', 1, 0], ['#8f9297', 0, 1], ['#a9abb0', 2, 0], ['#1d1a1c', 0, 1], ['#4a2f22', 2, 1]], FNAME = ['얼굴 1', '얼굴 2', '얼굴 3', '얼굴 4', '얼굴 5', '얼굴 6'];
 function face(g, i, w, h) { const [hair, st, gl] = FACE[i]; g.save(); g.scale(w / 100, h / 100); g.fillStyle = '#cfe3f2'; g.fillRect(0, 0, 100, 100); if (st === 1) { g.fillStyle = hair; g.beginPath(); g.roundRect(22, 18, 56, 66, 26); g.fill(); } g.fillStyle = '#e9b795'; g.fillRect(42, 60, 16, 20); g.fillStyle = ['#2f62b5', '#c94f6d', '#3f5a4c', '#8a5aa8', '#28323d', '#c4702c'][i]; g.beginPath(); g.ellipse(50, 104, 36, 28, 0, 0, 7); g.fill(); g.fillStyle = '#f4c6a5'; g.beginPath(); g.ellipse(50, 48, 21, 25, 0, 0, 7); g.fill(); g.fillStyle = hair; g.beginPath(); if (st === 2) for (let k = 0; k < 7; k++) { const a = PI + k / 6 * PI; g.moveTo(50, 34); g.arc(50 + Math.cos(a) * 21, 37 + Math.sin(a) * 16, 10, 0, 7); } else { g.arc(50, 42, 23, PI, 0); g.quadraticCurveTo(64, 30, 48, 31); g.quadraticCurveTo(34, 31, 27, 44); } g.fill(); g.fillStyle = '#251c1a'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(50 + s * 8.5, 49, 2.3, 2.9, 0, 0, 7); g.fill(); if (gl) { g.strokeStyle = '#2a2a2e'; g.lineWidth = 1.7; g.beginPath(); g.arc(50 + s * 8.5, 49, 6.8, 0, 7); g.stroke(); } } g.strokeStyle = '#a5523f'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(50, 56, 7.5, .35, PI - .35); g.stroke(); g.restore(); }
 let faceNo = store.get('face', 0); FACE.forEach((_, i) => { const b = document.createElement('button'), c = canvas(92, 92); b.type = 'button'; b.setAttribute('aria-label', FNAME[i]); b.setAttribute('aria-pressed', i === faceNo); face(c.getContext('2d'), i, 92, 92); b.append(c); b.onclick = () => { faceNo = i; store.set('face', i); [...$('faces').children].forEach((e, j) => e.setAttribute('aria-pressed', i === j)); }; $('faces').append(b); });
+WHEEL.forEach(([n, c], i) => { const b = document.createElement('button'); b.type = 'button'; b.title = n; b.setAttribute('aria-label', '핸들 ' + n); b.style.setProperty('--c', c); b.onclick = () => paintWheel(i); $('wheels').append(b); }); paintWheel(wheelNo);
 function paintCard(d) { const c = $('card').querySelector('canvas'), g = c.getContext('2d'), W = 1012, H = 638; g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 36); g.clip(); const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#fff3c4'); q.addColorStop(.55, '#ffe08a'); q.addColorStop(1, '#ffc94d'); g.fillStyle = q; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#ffffff70'; g.lineWidth = 26; g.setLineDash([60, 44]); g.beginPath(); g.moveTo(-20, 560); g.bezierCurveTo(320, 380, 560, 640, 1040, 300); g.stroke(); g.setLineDash([]); g.fillStyle = '#17324f'; g.fillRect(0, 0, W, 104); const T = (t, x, y, s, col = '#1b2430', w = 800, al = 'left') => { g.font = F(w, s); g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x, y); };
   T('게임 운전면허증', 44, 54, 50, '#fff', 900); T('2종 보통 (자동)', W - 44, 54, 32, '#ffcf24', 900, 'right'); g.save(); g.beginPath(); g.roundRect(44, 140, 260, 320, 16); g.clip(); g.translate(44, 140); g.fillStyle = '#cfe3f2'; g.fillRect(0, 0, 260, 320); g.translate(-30, 0); face(g, d.face, 320, 320); g.restore();
@@ -647,31 +669,145 @@ function paintCard(d) { const c = $('card').querySelector('canvas'), g = c.getCo
 function showCard() { const d = store.get('card'); if (!d) return; paintCard(d); $('card').showModal(); }
 
 // ───────── 진행 ─────────
-function begin(m) { wake(); mode = m; paused = false; auto = null; for (const k in key) key[k] = false; const ins = car.insets, las = car.las; car = newCar(); car.insets = ins; car.las = las; car.first = 1; ex = new Exam(m === 'exam'); if (m === 'demo') auto = new Auto(); $('home').hidden = true; $('hud').hidden = false; $('mode').textContent = { exam:'실전 시험', prac:'연습', demo:'시범 운전' }[m]; $('reset').hidden = m !== 'prac'; $('toast').hidden = $('sos').hidden = true; document.activeElement?.blur(); shown = ''; }
+function begin(m) { wake(); mode = m; paused = false; auto = null; for (const k in key) key[k] = false; const ins = car.insets, las = car.las; car = newCar(); car.insets = ins; car.las = las; car.first = 1; ex = m === 'class' ? new Lesson(lessonNo) : new Exam(m === 'exam'); if (m === 'demo' || m === 'class' && teach) auto = new Auto(); $('home').hidden = true; $('hud').hidden = false; $('mode').textContent = { exam:'실전 시험', prac:'연습', demo:'시범 운전', class:teach ? '선생님 시범' : '운전 교실' }[m]; $('pts').parentElement.hidden = m === 'class'; $('reset').hidden = !(m === 'prac' || m === 'class' && !teach); $('reset').textContent = m === 'class' ? '처음부터 다시' : '코스로 돌아가기'; $('toast').hidden = $('sos').hidden = true; document.activeElement?.blur(); shown = ''; }
 function goHome() { mode = 'home'; ex = auto = null; car = newCar(); car.on = true; paused = false; $('home').hidden = false; $('hud').hidden = true; $('goCard').hidden = !store.get('card'); window.speechSynthesis?.cancel(); }
 function openPause() { if (mode === 'home' || paused || ex.phase === 'end') return; paused = true; window.speechSynthesis?.cancel(); $('pause').showModal(); }
-function showResult() { const e = ex, m = mode; paused = true; $('rTitle').textContent = e.ok ? `합격! ${e.pts}점` : m === 'demo' ? `시범 운전 끝, ${e.pts}점` : e.real && e.why && !e.why.startsWith('점수') ? '실격' : '불합격';
-  $('rText').textContent = (e.why ? e.why + '. ' : '') + (e.ok && m === 'exam' ? '축하해요! 면허증이 나왔어요.' : e.ok && m === 'prac' ? '이 실력이면 충분해요. 실전 시험에서 합격하면 면허증이 나와요.' : m === 'demo' ? '이제 직접 해 보세요.' : '감점된 곳을 보고 다시 해 보세요.'); $('rLog').innerHTML = ''; for (const [w, n] of e.logs.length ? e.logs : [['감점 없음', '100점']]) { const r = $('rLog').insertRow(); r.insertCell().textContent = w; r.insertCell().textContent = typeof n === 'number' ? n + '점' : n; }
+function showResult() { if (ex.L) return lessonEnd(); const e = ex, m = mode; paused = true; $('rTitle').textContent = e.ok ? `합격! ${e.pts}점` : m === 'demo' ? `시범 운전 끝, ${e.pts}점` : e.real && e.why && !e.why.startsWith('점수') ? '실격' : '불합격';
+  $('rText').textContent = (e.why ? e.why + '. ' : '') + (e.ok && m === 'exam' ? '축하해요! 면허증이 나왔어요.' : e.ok && m === 'prac' ? '이 실력이면 충분해요. 실전 시험에서 합격하면 면허증이 나와요.' : m === 'demo' ? '이제 직접 해 보세요.' : '감점된 곳을 보고 다시 해 보세요.'); $('rLog').innerHTML = ''; for (const [w, n] of e.logs.length ? e.logs : [['감점 없음', '100점']]) { const r = $('rLog').insertRow(); const q = r.insertCell(), p = tipOf(w); q.textContent = w; if (p) q.append(el('small', '', p[2])); r.insertCell().textContent = typeof n === 'number' ? n + '점' : n; }
   if (e.ok && m === 'exam') { const d = new Date(); store.set('card', { name:$('name').value.trim() || '주혁', face:faceNo, pts:e.pts, date:`${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`, no:'GAME-' + String(Math.floor(rnd0() * 9000) + 1000) }); }
-  $('rMain').textContent = e.ok && m === 'exam' ? '면허증 받기' : e.ok || m === 'demo' ? '실전 시험 보기' : '연습하기'; $('rMain').onclick = () => { $('result').close(); if (e.ok && m === 'exam') { goHome(); showCard(); } else begin(e.ok ? 'exam' : m === 'demo' ? 'exam' : 'prac'); }; $('rAgain').onclick = () => { $('result').close(); begin(m); }; $('result').showModal(); }
+  $('rMain').textContent = e.ok && m === 'exam' ? '면허증 받기' : e.ok || m === 'demo' ? '실전 시험 보기' : '연습하기'; $('rMain').onclick = () => { $('result').close(); if (e.ok && m === 'exam') { goHome(); showCard(); } else begin(e.ok ? 'exam' : m === 'demo' ? 'exam' : 'prac'); }; $('rAgain').onclick = () => { $('result').close(); begin(m); }; const miss = e.logs.map(l => tipOf(l[0])).find(Boolean); if (miss && m !== 'demo' && !e.ok) { $('rMain').textContent = '수업 듣기: ' + CLASS[miss[0]].t; $('rMain').onclick = () => { $('result').close(); goHome(); lessonIntro(miss[0]); }; } $('result').showModal(); }
 $('goBack').onclick = () => { location.href = 'index.html'; };
 $('goExam').onclick = () => begin('exam'); $('goPrac').onclick = () => begin('prac'); $('goDemo').onclick = () => begin('demo'); $('goHelp').onclick = () => $('help').showModal(); $('hClose').onclick = () => $('help').close(); $('goCard').onclick = showCard; $('cClose').onclick = () => $('card').close(); $('menu').onclick = openPause; $('rHome').onclick = () => { $('result').close(); goHome(); }; $('result').oncancel = e => e.preventDefault();
 $('cSave').onclick = () => { const a = document.createElement('a'); a.download = '게임 운전면허증.png'; a.href = $('card').querySelector('canvas').toDataURL('image/png'); a.click(); };
 $('name').value = store.get('name', '주혁'); $('name').onchange = () => store.set('name', $('name').value);
-$('reset').onclick = () => { let s = ex.s - NOSE; if (ex.park > 0 && ex.park < 4) { ex.park = 1; s = S.pin - NOSE; } const p = at(Math.max(s, S.start - NOSE - .7)); Object.assign(car, { x:p.x, z:p.z, h:p.h, v:0, st:0 }); ex.wasLine = 3; ex.s = p.s + NOSE; document.activeElement.blur(); };
+$('reset').onclick = () => { if (ex.L) { ex.setup(); return document.activeElement.blur(); } let s = ex.s - NOSE; if (ex.park > 0 && ex.park < 4) { ex.park = 1; s = S.pin - NOSE; } const p = at(Math.max(s, S.start - NOSE - .7)); Object.assign(car, { x:p.x, z:p.z, h:p.h, v:0, st:0 }); ex.wasLine = 3; ex.s = p.s + NOSE; document.activeElement.blur(); };
 $('pause').onclose = () => { paused = false; }; for (const b of $('pause').querySelectorAll('[data-a]')) b.onclick = () => { const a = b.dataset.a, m = mode; if (a === 'help') return $('help').showModal(); $('pause').close(); if (a === 'again') setTimeout(() => begin(m)); if (a === 'home') setTimeout(goHome); };
 let shown = '';
-function hud(dt) { if (sayLeft > 0 && (sayLeft -= dt) <= 0) $('say').hidden = true; if (toastLeft > 0 && (toastLeft -= dt) <= 0) { toastLeft = 0; $('toast').hidden = true; } $('pts').textContent = Math.max(0, ex.pts); $('task').textContent = ex.task || ''; const k = ex.logs.length + mode; if (shown !== k) { shown = k; $('log').innerHTML = ''; for (const [w, n] of ex.logs.slice(-3)) { const l = document.createElement('li'), b = document.createElement('b'); l.append(w, b); b.textContent = n; $('log').append(l); } } for (const [id, , , f] of BTN) { if (f) { const v = String(!!f(car)); if (bEl[id].ariaPressed !== v) bEl[id].ariaPressed = v; } bEl[id].classList.toggle('call', mode !== 'exam' && ex.call === id); } const h = mode === 'prac' ? forTouch(ex.hint()) : ''; $('hint').hidden = !h; if ($('hint').textContent !== h) $('hint').textContent = h; if (pad.steer !== undefined) $('wheel').style.transform = `rotate(${car.st * 183}deg)`; paintMap(); }
+function hud(dt) { if (sayLeft > 0 && (sayLeft -= dt) <= 0) $('say').hidden = true; if (toastLeft > 0 && (toastLeft -= dt) <= 0) { toastLeft = 0; $('toast').hidden = true; } $('pts').textContent = Math.max(0, ex.pts); $('task').textContent = ex.task || ''; const k = ex.logs.length + mode; if (shown !== k) { shown = k; $('log').innerHTML = ''; for (const [w, n] of ex.logs.slice(-3)) { const l = document.createElement('li'), b = document.createElement('b'); l.append(w, b); b.textContent = n; $('log').append(l); } } for (const [id, , , f] of BTN) { if (f) { const v = String(!!f(car)); if (bEl[id].ariaPressed !== v) bEl[id].ariaPressed = v; } bEl[id].classList.toggle('call', mode !== 'exam' && ex.call === id); } gauge(); const h = mode === 'prac' || mode === 'class' && !auto ? forTouch(ex.hint()) : ''; $('hint').hidden = !h; if ($('hint').textContent !== h) $('hint').textContent = h; if (pad.steer !== undefined) $('wheel').style.transform = `rotate(${car.st * 183}deg)`; paintMap(); }
 let pdcT = 0, pdcD = 9; function sensors(dt) { if (car.gear !== 'R' || !car.on) { pdcD = 9; return; } let d = 9; for (const x of [-.6, 0, .6]) for (let q = 0; q < 1.6; q += .1) { const [X, Z] = local(x, TAIL + q); if (!mask(X, Z)) { d = Math.min(d, q); break; } } pdcD = d; pdcT -= dt; if (d < 1.6 && pdcT <= 0) { beep(1900, d < .3 ? .2 : .06, .06, 'square'); pdcT = d < .3 ? .2 : .12 + d * .35; } }
 function advance(dt) { if (auto) auto.step(dt); const undo = stepCar(dt); if (ex) { ex.step(dt); if (ex.off) { undo(); car.v = 0; ex.off = false; if (ex.phase !== 'end' && !ex.real) { const s = Math.sign(car.gear === 'R' ? 1 : -1) * .12; car.x += Math.sin(car.h) * s; car.z -= Math.cos(car.h) * s; } } if (ex.phase === 'end') { car.brk = 1; if (auto) auto.out.brk = 1; } } }
+// ───────── 운전 교실: 한 번에 한 가지씩 배워요 ─────────
+// 실수 → [관련 수업 번호, 짧은 말, 왜 그런지와 고치는 법]
+const TIP = {
+  '차선이나 중앙선':[2, '선을 밟았어요', '바로 앞 바닥을 보면 차가 비틀거려요. 시선을 길 멀리 두고, 운전대는 조금만 돌렸다가 바로 풀어 주세요.'],
+  '바퀴가 연석':[3, '연석에 닿았어요', '모퉁이를 너무 일찍, 너무 많이 돌면 안쪽 뒷바퀴가 연석에 닿아요. 먼저 속도를 줄이고, 조금 더 나아간 뒤에 돌리세요.'],
+  '코스를 벗어남':[2, '길을 벗어났어요', '속도를 줄이면 운전대를 돌릴 시간이 생겨요. 길이 휘기 전에 먼저 브레이크를 밟으세요.'],
+  '시속 20km 초과':[1, '조금 빨라요', '가속 페달을 계속 밟지 말고, 발을 뗐다가 살짝 밟기를 되풀이하세요. 계기판은 짧게 자주 보세요.'],
+  '엔진 4,000':[0, '가속 페달을 너무 깊게 밟았어요', '가속 페달은 발끝으로 지그시 누르세요. 갑자기 깊게 밟으면 차가 튀어 나가요.'],
+  '출발할 때':[0, '왼쪽 깜빡이를 먼저 켜세요', '뒤에서 오는 차에게 "이제 나가요" 하고 알리는 신호예요. 움직이기 전에 먼저 켜야 해요.'],
+  '종료할 때':[3, '오른쪽 깜빡이를 먼저 켜세요', '길가에 세우기 전에 뒤차에게 미리 알려야 해요.'],
+  '우회전 깜빡이':[3, '오른쪽 깜빡이를 먼저 켜세요', '모퉁이 30m 앞에서 미리 켜야 뒤차와 걷는 사람이 준비할 수 있어요.'],
+  '좌회전 깜빡이':[5, '왼쪽 깜빡이를 먼저 켜세요', '교차로 30m 앞에서 미리 켜야 다른 차가 준비할 수 있어요.'],
+  '신호 위반':[5, '신호를 어겼어요', '노란불은 "빨리 가라"가 아니라 "멈출 준비"예요. 정지선 앞에서 설 수 있으면 서야 해요.'],
+  '교차로 안에서':[5, '교차로 안에 오래 있었어요', '다른 차의 길을 막게 돼요. 들어갔으면 천천히라도 끝까지 빠져나가세요.'],
+  '경사로 정지구간':[4, '정지구간을 지나쳤어요', '오르막에서는 가속을 떼기만 해도 금방 느려져요. 노란 칸에 들어가면 브레이크를 밟고 3초 세세요.'],
+  '경사로에서':[4, '뒤로 밀렸어요', '브레이크에서 발을 떼고 머뭇거리면 밀려요. 발을 떼자마자 바로 가속 페달을 밟으세요.'],
+  '경사로를':[4, '너무 오래 걸렸어요', '오르막에서는 평지보다 가속 페달을 조금 더 깊게 밟아야 올라가요.'],
+  '돌발 때 2초':[6, '늦게 멈췄어요', '망설이지 말고 브레이크부터 세게 밟으세요. 비상등은 멈춘 다음이에요.'],
+  '돌발 때 3초':[6, '비상등이 늦었어요', '멈춘 뒤 비상등을 켜야 뒤차가 알아채고 멈출 수 있어요.'],
+  '비상등을 끄지':[6, '비상등을 끄고 출발하세요', '비상등이 켜져 있으면 다른 차가 내 깜빡이를 알아볼 수 없어요.'],
+  '돌발 상황에서':[6, '아직 출발하면 안 돼요', '안전해진 것을 눈으로 확인한 뒤에 움직이세요.'],
+  '주차구역 검지선':[7, '노란 선을 밟았어요', '주차는 빠르게 하는 것이 아니에요. 아주 천천히 움직이고, 양쪽 거울에서 노란 선과 차 사이를 번갈아 보세요. 좁으면 멈췄다가 앞으로 나와 다시 해도 돼요.'],
+  '주차 확인선':[7, '끝까지 들어가지 않았어요', '뒷바퀴가 흰 확인선에 닿을 때까지 곧게 더 후진하세요.'],
+  '주차 브레이크를 걸지':[7, '주차 브레이크를 안 걸었어요', '세운 뒤에는 꼭 걸어야 차가 저절로 굴러가지 않아요.'],
+  '주차 시간':[7, '시간이 조금 모자랐어요', '멈출 자리와 돌릴 때를 먼저 외우면 빨라져요. 차를 빨리 움직일 필요는 없어요.'],
+  '안전띠를':[0, '안전띠부터 매세요', '차가 움직이기 전에 모두 매야 해요.'],
+  '시동이 꺼짐':[0, '시동이 꺼졌어요', '달리는 중에는 시동 단추를 누르지 마세요.'],
+  '가속구간에서':[1, '속도가 모자랐어요', '곧은 길에 들어서면 바로 가속 페달을 지그시 밟으세요.'] };
+const tipOf = why => TIP[Object.keys(TIP).find(k => why.startsWith(k))];
+const cm = m => m < .95 ? Math.round(m * 20) * 5 + 'cm' : m.toFixed(1) + 'm';
+const lineGap = () => ACC[1] - .1 - local(0, -NOSE)[0];     // 2교시: 앞 범퍼에서 흰 선까지
+const CLASS = [
+  { t:'출발 준비', sub:'안전띠, 시동, 깜빡이, 살피기', from:() => S.start - .7, seat:true,
+    how:['안전띠를 매요', '브레이크를 밟은 채 시동을 걸고, 기어를 D에 놓아요', '왼쪽 깜빡이를 켜요', '왼쪽을 돌아봐요. PC는 Z 키, 폰은 화면을 오른쪽으로 끌기', '가속 페달을 살짝 밟아 천천히 출발해요'],
+    real:'거울에는 안 보이는 곳(사각지대)이 있어요. 출발하거나 차로를 바꿀 때는 거울을 본 뒤 고개를 돌려 어깨 너머를 직접 보세요. 의자와 거울은 시동을 걸기 전에 맞춰요.',
+    run(e) { if (car.yaw < -.45) e.m.look = e.t; if (e.go && !e.m.out) { e.m.out = 1; e.m.seen = e.t - (e.m.look ?? -99) < 8; } },
+    hint(e) { return e.phase !== 'seat' && !e.go && car.gear === 'D' && car.bl === 'L' && e.m.look === undefined ? (touch ? '화면을 오른쪽으로 끌어 왼쪽을 돌아보세요' : 'Z를 눌러 왼쪽을 돌아보세요') : null; },
+    done:e => e.go && e.s > S.start + 14,
+    grade:e => [[!e.bad.includes('출발할 때'), '왼쪽 깜빡이를 먼저 켰어요', '깜빡이를 켜기 전에 움직였어요. 깜빡이가 먼저예요'], [e.m.seen || e.demo, '왼쪽을 돌아보고 출발했어요', '왼쪽을 안 보고 출발했어요. 뒤에서 차가 오고 있었을 수도 있어요']] },
+  { t:'부드럽게 멈추기', sub:'흰 선 앞에 맞춰 서기, 세 번', from:() => S.acc0 + 4,
+    how:['시속 20km쯤으로 달려요', '흰 선이 다가오면 가속 페달에서 먼저 발을 떼요', '브레이크를 약하게 밟기 시작해요. 오래 누를수록 세져요', '멈추기 직전에 살짝 뗐다 다시 밟으면 몸이 앞으로 안 쏠려요', '흰 선을 넘지 않고 가까이 서면 성공'],
+    real:'브레이크는 "약하게, 세게, 다시 약하게"예요. 늦게 세게 밟는 것보다 일찍 약하게 밟는 편이 안전하고 뒤차도 놀라지 않아요. 속도가 두 배면 멈추는 거리는 약 네 배가 돼요.',
+    set(e) { e.m.top = e.m.hard = 0; }, guideStop:lineGap,
+    run(e, dt) { const m = e.m, v = Math.abs(car.v); if (m.wait) { m.wait -= dt; if (m.wait <= 0) { m.wait = 0; if (m.n.length < 3) { e.place(e.L.from()); m.top = m.hard = 0; say(`${m.n.length + 1}번째예요. 다시 흰 선 앞에 서 보세요.`); } else m.all = 1; } return; }
+      m.top = Math.max(m.top, v); m.dec = lerp(m.dec || 0, (m.v0 ?? v) - v, .08); m.v0 = v; m.hard = Math.max(m.hard, m.dec / dt); const d = lineGap(); if (m.top > 1.5 && (v < .04 && d < 8 || d < -3)) { (m.n ??= []).push([d, m.hard]); m.wait = 2.6; car.v = 0; car.hold = true; car.thr = 0; const ok = d >= -.1 && d < 2; toast(d < -.1 ? `${cm(-d)} 넘었어요` : `${cm(d)} 앞에 섰어요`, ok); say(d < -.1 ? '더 일찍 밟으세요.' : m.hard > 4.5 ? '조금 더 일찍, 약하게 밟으세요.' : d >= 2 ? '조금만 더 가까이 가 보세요.' : '아주 좋아요!'); } },
+    hint(e) { const d = lineGap(), v = Math.abs(car.v); return e.m.wait ? '' : d > 20 ? '↑를 눌러 시속 20km쯤까지' : d > 11 && v > 3 ? '이제 ↑에서 발을 떼세요' : d > 1.5 && v > 1 ? '↓를 짧게 나눠 눌러 부드럽게' : d > 2 ? '흰 선까지 조금 더' : '멈추세요'; },
+    live(e) { const d = lineGap(); return [d < 0 ? `흰 선을 ${cm(-d)} 넘음` : `흰 선까지 ${d.toFixed(1)}m`, clamp(-d / 14, -1, 1), d >= 0 && d < 2]; },
+    done:e => e.m.all, grade(e) { const n = e.m.n || [], a = n.filter(q => q[0] >= -.1 && q[0] < 2).length, b = n.filter(q => q[1] <= 4.5).length; return [[a >= 2, `세 번 중 ${a}번 선 앞에 잘 섰어요`, `세 번 중 ${a}번 잘 섰어요. 넘었으면 더 일찍, 모자랐으면 브레이크를 잠깐 떼서 더 굴러가세요`], [b >= 2, '부드럽게 멈췄어요', '갑자기 세게 멈췄어요. 더 멀리서 약하게 밟기 시작하세요']]; } },
+  { t:'차로 가운데로 달리기', sub:'멀리 보고 똑바로', from:() => S.slopeEnd + 2, near:true,
+    how:['시선은 바로 앞이 아니라 길 멀리 둬요', '운전대는 짧게 톡 돌리고 바로 풀어요', '아래 눈금의 점이 가운데에 있으면 잘 가고 있는 거예요', '굽은 길에서는 먼저 속도를 줄여요'],
+    real:'운전석은 차의 왼쪽에 있어요. 그래서 내 몸이 차로 가운데보다 조금 왼쪽에 있는 느낌이면 차는 가운데에 있는 거예요. 양쪽 거울로 선과 차 사이가 비슷한지도 확인하세요.',
+    run(e, dt) { if (Math.abs(car.v) > 1) { e.m.sum = (e.m.sum || 0) + Math.abs(e.side()) * dt; e.m.tm = (e.m.tm || 0) + dt; } },
+    hint(e) { const o = e.side(); return Math.abs(o) > .6 ? `${o < 0 ? '왼쪽' : '오른쪽'}으로 치우쳤어요. ${o < 0 ? '→' : '←'}를 짧게` : '좋아요. 길 멀리 보세요'; },
+    live(e) { const o = e.side(); return [Math.abs(o) < .25 ? '가운데' : `${o < 0 ? '왼쪽' : '오른쪽'}으로 ${cm(Math.abs(o))}`, clamp(o / 1.6, -1, 1), Math.abs(o) < .6]; },
+    done:e => e.s > S.sigW - 18, grade(e) { const a = (e.m.sum || 0) / (e.m.tm || 1); return [[a < .5, `가운데에서 평균 ${cm(a)}만 벗어났어요`, `가운데에서 평균 ${cm(a)} 벗어났어요. 더 천천히, 더 멀리 보세요`], [!e.bad.includes('차선이나 중앙선') && !e.bad.includes('바퀴가 연석'), '선을 한 번도 안 밟았어요', '선을 밟았어요. 치우치기 시작할 때 바로 조금만 고치세요']]; } },
+  { t:'모퉁이 돌기', sub:'줄이고, 켜고, 돌리기', from:() => S.acc1 - 8, near:true,
+    how:['모퉁이 앞에서 먼저 속도를 시속 15km 아래로 줄여요', '오른쪽 깜빡이를 켜요', '도는 동안에는 브레이크를 세게 밟지 않아요', '모퉁이를 반쯤 지나면 운전대를 천천히 풀어요'],
+    real:'뒷바퀴는 앞바퀴보다 안쪽으로 지나가요. 그래서 너무 붙어서 돌면 뒷바퀴가 연석을 타요. 실제 길에서 우회전할 때 앞 신호가 빨간불이면 먼저 완전히 멈추고, 건너는 사람이 없는지 본 뒤에 가요.',
+    run(e) { const c = car, a = at(near(c.x, c.z, e.s - NOSE, 10).s), b = at(a.s + 1); if (Math.abs(wrap(b.h - a.h)) > .04) e.m.fast = Math.max(e.m.fast || 0, Math.abs(c.v) * 3.6); },
+    hint(e) { const a = at(e.s), b = at(e.s + 9), k = Math.abs(car.v) * 3.6, turn = Math.abs(wrap(b.h - a.h)) > .15; if (e.call === 'right') return 'E로 오른쪽 깜빡이를 켜세요'; return turn ? k > 15 ? '모퉁이예요. ↓로 먼저 줄이세요' : '→로 천천히 돌리고, 반쯤 지나면 푸세요' : '길 멀리 보며 천천히'; },
+    live() { const k = Math.abs(car.v) * 3.6; return [`시속 ${Math.round(k)}km, 15km 아래로`, clamp((k - 15) / 12, -1, 1), k <= 15]; },
+    done:e => e.s > e.turn.s + e.turn.len + 4, grade:e => [[e.m.fast <= 16, `가장 빠를 때 시속 ${Math.round(e.m.fast)}km로 돌았어요`, `시속 ${Math.round(e.m.fast)}km로 돌았어요. 모퉁이에 들어가기 전에 먼저 줄이세요`], [!e.bad.includes('우회전 깜빡이'), '깜빡이를 미리 켰어요', '깜빡이가 늦었어요. 모퉁이 30m 앞에서 켜세요'], [!e.bad.includes('바퀴가 연석') && !e.bad.includes('차선이나 중앙선'), '선과 연석에 안 닿았어요', '선이나 연석에 닿았어요. 조금 더 늦게, 더 천천히 돌리세요']] },
+  { t:'오르막에서 출발', sub:'밀리지 않고 다시 가기', from:() => S.slope0 - 12, set(e) { e.slope = 0; },
+    how:['오르막의 노란 칸에 앞 범퍼가 들어가면 멈춰요', '브레이크를 밟고 3초 기다려요', '브레이크에서 발을 떼자마자 가속 페달을 밟아요', '꼭대기를 넘으면 내리막이니 브레이크로 속도를 잡아요'],
+    real:'요즘 차는 브레이크를 떼도 잠깐 안 밀리게 잡아 주지만 2초쯤뿐이에요. 가파른 곳에서는 HOLD나 주차 브레이크를 쓰면 편해요. 앞차도 밀릴 수 있으니 오르막에서는 간격을 더 두세요.',
+    run(e) { if (e.slope === 2) e.m.back = Math.max(e.m.back || 0, e.stopS - e.exact()); },
+    live(e) { const d = S.slope0 + .8 - e.s; return e.slope < 2 ? [d > 0 ? `멈출 칸까지 ${d.toFixed(1)}m` : e.st ? `${Math.min(3, e.st).toFixed(0)}초` : '여기서 멈추세요', clamp(-d / 12, -1, 0), d <= 0] : [`뒤로 밀린 거리 ${Math.round(Math.max(0, e.m.back || 0) * 100)}cm`, -clamp((e.m.back || 0) / 1, 0, 1), (e.m.back || 0) < .2]; },
+    done:e => e.s > S.slopeEnd, grade:e => { const b = Math.round((e.m.back || 0) * 100); return [[!e.bad.includes('경사로 정지구간'), '노란 칸에 멈춰서 3초 기다렸어요', '노란 칸에 못 멈췄어요'], [b <= 20, b < 3 ? '조금도 안 밀렸어요' : `${b}cm만 밀렸어요`, `${b}cm 밀렸어요. 발을 더 빨리 옮기세요`]]; } },
+  { t:'신호 보고 좌회전', sub:'정지선, 깜빡이, 살피기', from:() => S.sigW - 30, set(e) { e.sig = 21; delete e.told.turn1; },
+    how:['교차로 앞에서 왼쪽 깜빡이를 켜요', '빨간불이면 정지선 앞에 멈춰요. 정지선은 넘지 않아요', '초록 화살표가 켜지면 왼쪽, 오른쪽을 보고 출발해요', '교차로 안쪽 길을 따라 천천히 돌아요'],
+    real:'초록불이 켜져도 바로 튀어 나가지 말고 좌우를 한 번 보세요. 신호를 어기고 오는 차가 있을 수 있어요. 노란불에는 정지선 앞에 설 수 있으면 서고, 이미 교차로에 들어갔으면 빨리 빠져나가요.',
+    run(e) { if (e.s < S.sigW - 15) e.sig = 21; if (Math.abs(car.v) < .04 && e.s < S.sigW + .1 && e.s > S.sigW - 15 && e.light('W') !== 'g') { e.m.gap = S.sigW - e.s; } if (e.s < S.sigW + 2 && Math.abs(car.yaw) > .45) e.m.look = 1; },
+    live(e) { const d = S.sigW - e.s; return d > 0 ? [`정지선까지 ${d.toFixed(1)}m`, clamp(-d / 14, -1, 0), d < 2.5] : null; },
+    hint(e) { return e.m.gap !== undefined && e.light('W') === 'g' && e.s < S.sigW + .5 ? (touch ? '초록불! 좌우를 보고 출발하세요' : '초록불! Z와 C로 좌우를 보고 출발하세요') : null; },
+    done:e => e.s > S.sigWout + 4, grade:e => [[!e.bad.includes('신호 위반') && e.m.gap !== undefined, '빨간불에 잘 멈췄어요', '빨간불에 정지선 앞에서 멈춰야 해요'], [e.m.gap < 2.5, `정지선 ${cm(e.m.gap || 0)} 앞에 섰어요`, e.m.gap === undefined ? '정지선에 맞춰 멈추는 연습을 더 해요' : `정지선에서 ${cm(e.m.gap)}나 떨어졌어요. 조금 더 다가가도 돼요`], [!e.bad.includes('좌회전 깜빡이'), '왼쪽 깜빡이를 켰어요', '왼쪽 깜빡이를 안 켰어요'], [e.m.look || e.demo, '출발 전에 옆을 살폈어요', '초록불이 켜지면 Z와 C로(폰은 화면을 끌어) 좌우를 꼭 보세요']] },
+  { t:'갑자기 멈추기', sub:'돌발 상황과 멈추는 거리', from:() => S.acc0 + 4, set(e) { e.sos = 0; e.sosAt = S.acc0 + 16 + rnd0() * 11; },
+    how:['시속 20km쯤으로 달려요', '"돌발"이 나오면 망설이지 말고 브레이크를 세게 밟아요', '멈춘 다음에 비상등을 켜요', '안전해지면 비상등을 끄고 출발해요'],
+    real:'위험을 보고 발을 옮기는 데 보통 1초쯤 걸려요. 시속 50km면 그 1초 동안 차가 14m나 가요. 그래서 앞차와 거리를 두는 것이 가장 좋은 브레이크예요. 급할 때는 나눠 밟지 말고 한 번에 끝까지 밟으세요.',
+    run(e, dt) { const m = e.m; if (e.sos === 1) { m.v ??= Math.abs(car.v); m.x ??= car.odo; if (!m.hit) { m.react = (m.react || 0) + dt; if (car.brk > .05) m.hit = 1; } } else if (e.sos === 2 && m.far === undefined) m.far = car.odo - m.x; },
+    hint(e) { return !e.sos ? '↑를 눌러 시속 20km쯤으로 달리세요' : e.sos === 4 && !car.hz ? '↑를 눌러 출발하세요' : null; }, live:() => null,
+    done:e => e.sos === 5, grade(e) { const r = e.m.react || 0, f50 = 13.9 * r, all = f50 + 13.9 ** 2 / 14; return [[r < 1, `${r.toFixed(1)}초 만에 브레이크를 밟았어요`, `브레이크까지 ${r.toFixed(1)}초 걸렸어요. 1초 안이 목표예요`], [!e.bad.includes('돌발 때 3초') && !e.bad.includes('비상등을 끄지'), '비상등을 잘 켜고 껐어요', '멈춘 뒤 비상등을 켜고, 출발 전에 꺼야 해요'], [true, `시속 ${Math.round((e.m.v || 0) * 3.6)}km에서 ${cm(e.m.far || 0)} 만에 섰어요. 시속 50km였다면 약 ${Math.round(all)}m가 필요해요`, '']]; } },
+  { t:'직각주차', sub:'세 단계로 나눠 들어가기', from:() => S.pin - 6, set(e) { e.park = 0; car.screen = 2; },
+    how:['주차 칸을 지나서, 뒷바퀴가 칸 끝을 1m쯤 지나면 멈춰요. 파란 네모가 그 자리예요', 'R에 놓고, 멈춘 채 운전대를 왼쪽 끝까지 돌린 뒤 천천히 후진해요', '차가 칸과 나란해지면 운전대를 풀고 곧게 들어가요', '주차 브레이크를 걸었다가 풀고, D로 천천히 나와요'],
+    real:'외운 공식은 차마다, 자리마다 조금씩 달라요. 그래서 양쪽 거울에서 노란 선과 차 옆면이 나란한지 보는 습관이 더 중요해요. 한 번에 안 들어가면 앞으로 나와 다시 맞추면 돼요. 실제 길에서도 부끄러운 일이 아니에요. 카메라만 믿지 말고 뒤를 직접 보세요.',
+    run(e) { if (e.park === 3 && e.m.off === undefined) { e.m.off = Math.abs(car.x - PK.x); e.m.tilt = Math.abs(car.h) * 180 / PI; } },
+    done:e => e.park === 4, grade:e => [[!e.bad.includes('주차구역 검지선') && !e.bad.includes('바퀴가 연석'), '노란 선을 안 밟았어요', '노란 선을 밟았어요. 더 천천히, 거울을 번갈아 보세요'], [e.m.tilt < 5, '칸과 나란하게 세웠어요', `${Math.round(e.m.tilt || 0)}도 비뚤어졌어요. 앞으로 조금 나갔다가 곧게 들어오면 펴져요`], [!e.bad.includes('주차 브레이크를 걸지'), '주차 브레이크를 걸었어요', '주차 브레이크를 잊었어요']] } ];
+class Lesson extends Exam {
+  constructor(no) { super(false); this.no = no; this.L = CLASS[no]; this.turn = TURNS.find(t => t.s > S.acc1); this.setup(); }
+  place(s) { const p = at(Math.max(0, s - NOSE)); Object.assign(car, { x:p.x, z:p.z, h:p.h, v:0, st:0, thr:0, brk:0, hold:car.gear === 'D' }); this.s = s; this.wasLine = 3; }
+  setup() { const L = this.L; this.bad = []; this.m = {}; this.told = {}; this.ops = []; this.pts = 100; this.sos = 9; this.slope = 9; this.park = 9; this.cross = 0; this.sosBad = false; this.st = 0; $('sos').hidden = true; lit[19] = 0;
+    for (const k of ['slopeSay', 'accSay', 'accOk', 'accEnd', 'endSay']) this.told[k] = .01; if (!L.near || L.from() < S.acc0) TURNS.forEach((_, i) => { this.told['turn' + i] = .01; });
+    if (!L.seat) { Object.assign(car, { on:true, belt:true, epb:false, gear:'D', lim:this.no !== 1 && this.no !== 6, bl:'', hz:false, turned:0 }); this.phase = 'drive'; this.go = 1; } L.set?.(this); this.place(L.from()); if (!L.seat) say(`${this.no + 1}교시, ${L.t}.`, L.how[0]); else Object.assign(car, { on:false, belt:false, epb:true, gear:'P', bl:'', hold:false }), this.phase = 'seat', this.go = 0; }
+  side() { const c = car, n = near(c.x, c.z, this.s - NOSE, 12), a = at(n.s); return (c.x - a.x) * Math.cos(a.h) + (c.z - a.z) * Math.sin(a.h); }
+  cut(n, why) { this.slip(why); } fail(why) { this.slip(why, true); }
+  slip(why, big) { const k = Object.keys(TIP).find(k => why.startsWith(k)); if (this.phase === 'end' || !k || (this.no === 1 || this.no === 6) && k === '시속 20km 초과') return; if ((this.told['z' + k] ?? -99) > this.t - 5) return; this.told['z' + k] = this.t; this.bad.push(k); if (big && !auto) return lessonStop(this, k); toast(TIP[k][1]); say(TIP[k][2].split('. ')[0] + '.', TIP[k][2]); }
+  step(dt) { super.step(dt); if (this.phase === 'end') return; if (this.phase === 'ops') { this.phase = 'ready'; this.pt = 0; } this.task = this.L.t; this.L.run?.(this, dt); if (this.L.done(this)) { this.phase = 'end'; this.pt = 1.4; this.ok = true; this.demo = !!auto; $('sos').hidden = true; ding(); } }
+  hint() { return this.L.hint?.(this) ?? super.hint(); }
+}
+let lessonNo = 0, teach = false, lessonGo = null;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function lessonBox(title, body, acts) { const d = $('lesson'); d.replaceChildren(el('h2', '', title), ...body); const a = el('div', 'acts'); acts.forEach(([t, f], i) => { const b = el('button', i ? '' : 'main', t); b.type = 'button'; b.onclick = () => { d.close(); f(); }; a.append(b); }); d.append(a); d.scrollTop = 0; lessonGo = acts[acts.length - 1][1]; if (!d.open) d.showModal(); }
+const realBox = t => { const b = el('div', 'real'); b.append(el('b', '', '실제 차에서는'), el('p', '', t)); return b; };
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function classList() { const d = $('lesson'), got = store.get('class', []), g = el('div', 'grid'); CLASS.forEach((L, i) => { const b = el('button'), s = el('span'); b.type = 'button'; s.append(el('b', '', L.t), el('small', '', L.sub)); b.append(el('i', '', i + 1), s, el('em', '', got[i] ? stars(got[i]) : '')); b.onclick = () => { d.close(); lessonIntro(i); }; g.append(b); }); lessonBox('운전 교실', [el('p', '', '한 번에 한 가지씩 배워요. 점수나 실격은 없고, 틀리면 이유를 알려 드려요. 1교시부터 차례로 하면 좋아요.'), g], [['처음 화면', goHome]]); d.querySelector('.acts button').className = ''; }
+function lessonIntro(i) { const L = CLASS[i], o = el('ol'); L.how.forEach(t => o.append(el('li', '', t))); const go = t => () => { lessonNo = i; teach = t; begin('class'); }; lessonBox(`${i + 1}교시. ${L.t}`, [o, realBox(L.real)], [['직접 해 보기', go(false)], ['시범 먼저 보기', go(true)], ['수업 목록', () => { goHome(); classList(); }]]); }
+function lessonStop(e, k) { paused = true; for (const q in key) key[q] = false; pad.thr = pad.brk = 0; buzz(); window.speechSynthesis?.cancel(); const s = e.s, back = () => { if (e.L.near && s - 12 > e.L.from()) e.place(s - 12); else e.setup(); e.bad.includes(k) || e.bad.push(k); paused = false; }; lessonBox(TIP[k][1], [el('p', '', TIP[k][2])], [['조금 앞에서 다시', back], ['시범 보기', () => { teach = true; begin('class'); }], ['수업 목록', () => { goHome(); classList(); }]]); }
+function lessonEnd() { const e = ex, i = e.no, L = e.L; paused = true; if (e.demo) return lessonBox('시범이 끝났어요', [el('p', '', '이제 직접 해 보세요. 천천히 해도 괜찮아요.'), realBox(L.real)], [['직접 해 보기', () => { teach = false; begin('class'); }], ['시범 다시 보기', () => begin('class')], ['수업 목록', () => { goHome(); classList(); }]]);
+  const r = L.grade(e), miss = r.filter(q => !q[0]).length, n = Math.max(1, 3 - miss), got = store.get('class', []); got[i] = Math.max(got[i] || 0, n); store.set('class', got); const u = el('ul', 'marks'); for (const [ok, a, b] of r) u.append(el('li', ok ? 'ok' : 'no', ok ? a : b)); const again = ['한 번 더', () => begin('class')], next = i + 1 < CLASS.length ? [`다음: ${CLASS[i + 1].t}`, () => lessonIntro(i + 1)] : ['전체 코스 연습하기', () => begin('prac')];
+  lessonBox(`${stars(n)} ${miss ? n > 1 ? '거의 다 됐어요' : '한 번 더 해 봐요' : '아주 잘했어요'}`, [u, realBox(L.real)], [...(n > 1 ? [next, again] : [again, next]), ['수업 목록', () => { goHome(); classList(); }]]); }
+$('lesson').oncancel = e => { e.preventDefault(); $('lesson').close(); lessonGo?.(); };
+$('goClass').onclick = classList;
+const demoLook = () => ex.no === 0 && !ex.go && car.bl === 'L' ? -1.25 : ex.no === 5 && ex.m.gap !== undefined && ex.s < S.sigW && ex.sig % 36 > 32 ? ex.sig % 36 < 34 ? -1.1 : 1.1 : car.v > .8 ? car.st * .28 : 0;
+function gauge() { const q = ex.L && ex.phase === 'drive' && ex.L.live?.(ex) || null, g = $('gauge'); g.hidden = !q; if (!q) return; g.firstElementChild.textContent = q[0]; g.lastElementChild.firstElementChild.style.left = 50 + q[1] * 47 + '%'; g.classList.toggle('ok', !!q[2]); }
+
 let last = 0, acc = 0, scT = 0, rear = false;
 let fine = 1, slow = 0, quick = 0; // 화면이 끊기면 해상도를 조금씩 낮춰요
 function pace(dt) { if (document.hidden || dt > .09) return; slow = lerp(slow || dt, dt, .03); if ((quick += dt) > 2.5) { quick = 0; if (slow > .023 && fine > .55) fine -= .15; } }
 function size() { const d = Math.min(devicePixelRatio || 1, coarse ? 1.25 : 1.5) * fine, w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 function view3D(t) { const c = car, y1 = ground(...local(0, 0)), y2 = ground(...local(0, -WB)), M = many(M4.move(c.x, y1, c.z), M4.ry(c.h), M4.rx(Math.atan((y2 - y1) / WB))); const B = c.blOn; lit[12] = c.on && c.lamp ? 1 : 0; lit[13] = c.high ? 1 : 0; lit[14] = B && (c.hz || c.bl === 'L') ? 1 : 0; lit[15] = B && (c.hz || c.bl === 'R') ? 1 : 0; lit[16] = c.brk > .05 || c.hold ? 1 : 0; lit[17] = c.gear === 'R' ? 1 : 0; lit[18] = c.on ? .8 : 0;
-  paint3D({ x:c.x, z:c.z, h:c.h, M, turn:c.st * .6, roll:c.roll, wheel:c.st * 7.0, yaw:c.yaw, pitch:c.pitch, belt:c.belt, wipe:c.wipe, brk:c.brk, thr:c.thr, on:c.on, amb:c.on ? AMB[c.amb] : [.02, .02, .03], low:c.on && c.lamp ? 1 : 0, high:c.on && c.high ? 1 : 0, rear, t, guide:mode === 'prac', insets:mode !== 'home' && c.insets, first:c.first }); c.first = 0; }
+  paint3D({ x:c.x, z:c.z, h:c.h, M, turn:c.st * .6, roll:c.roll, wheel:c.st * 7.0, yaw:c.yaw, pitch:c.pitch, belt:c.belt, wipe:c.wipe, brk:c.brk, thr:c.thr, on:c.on, amb:c.on ? AMB[c.amb] : [.02, .02, .03], low:c.on && c.lamp ? 1 : 0, high:c.on && c.high ? 1 : 0, rear, t, guide:mode === 'prac' || mode === 'class', insets:mode !== 'home' && c.insets, first:c.first }); c.first = 0; }
 function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); last = t; pace(dt); size(); if (mode === 'home') { car.on = true; car.yaw = Math.sin(t / 9000) * .28; if (!ex) { lit[0] = lit[4] = 1; lit[10] = lit[11] = 1; } }
-  if (!paused && mode !== 'home') { readPad(); if (!look) { const r = 1 - Math.exp(-dt * 5), q = car.gear === 'D' && Math.abs(car.v) > .8 ? car.st * .28 : 0; car.yaw = lerp(car.yaw, q, r); car.pitch = lerp(car.pitch, -.13, r); } acc += dt; while (acc > 1 / 120) { advance(1 / 120); acc -= 1 / 120; } sensors(dt); hud(dt); if (ex.phase === 'end' && ex.pt > 2.2) showResult(); }
+  if (!paused && mode !== 'home') { readPad(); if (!look) { const r = 1 - Math.exp(-dt * 5), q = auto && ex.L ? demoLook() : key.KeyZ ? -1.25 : key.KeyC ? 1.25 : car.gear === 'D' && Math.abs(car.v) > .8 ? car.st * .28 : 0; car.yaw = lerp(car.yaw, q, r); car.pitch = lerp(car.pitch, -.13, r); } acc += dt; while (acc > 1 / 120) { advance(1 / 120); acc -= 1 / 120; } sensors(dt); hud(dt); if (ex.phase === 'end' && ex.pt > 2.2) showResult(); }
   if (eng) { const c = car, on = c.on && !paused && mode !== 'home' ? 1 : 0, f = c.rpm / 60 * 3, n = ac.currentTime; eng.a.frequency.setTargetAtTime(Math.max(20, f / 2), n, .05); eng.b.frequency.setTargetAtTime(Math.max(20, f), n, .05); eng.f.frequency.setTargetAtTime(170 + c.rpm * .09, n, .05); eng.g.gain.setTargetAtTime(on * (.022 + c.thr * .035), n, .08); }
   scT -= dt; if (scT <= 0) { scT = .07; rear = paintScreens(); } view3D(t / 1000); }
 goHome(); requestAnimationFrame(frame);
