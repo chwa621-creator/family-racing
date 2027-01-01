@@ -2075,8 +2075,9 @@ const G3 = (() => { try {
     for (const x of xs) both(s => b.shape(soft([[-.045, -h], [.045, -h], [.045, h], [-.045, h]]).map(([u, v]) => [s * x + u, y + v]), at, off + .03, INK, { gloss:.7, deep:.05 }));
   }
   const box = (x0, y0, x1, y1, r = Math.min(x1 - x0, y1 - y0) * .28) => [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]].flatMap(([x, y, q]) => [0, 1, 2, 3].map(i => { const a = (q + i / 3) * Math.PI / 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }));
-  function plates(b, y0, front, back, row, y1 = y0) {
-    for (const [z, f, y] of [[front, 1, y0], [back, -1, y1]]) { b.blob([0, y, z], [.4, .15, .03], '#ffffff', { e:.3, gloss:.3 }); b.plate([0, y, z + f * .034], .36, .125, f, row); }
+  const plateBig = [1, 1, 1, 1, 1, 1]; // 별명이 길면 번호판을 크게 달아요(사람 차례대로)
+  function plates(b, y0, front, back, row, y1 = y0) { const q = plateBig[row] || 1;
+    for (const [z, f, y] of [[front, 1, y0], [back, -1, y1]]) { b.blob([0, y, z], [.4 * q, .15 * q, .03], '#ffffff', { e:.3, gloss:.3 }); b.plate([0, y, z + f * .034], .36 * q, .125 * q, f, row); }
   }
   function flames(b, x, y, z) {
     both(s => { b.blob([s * x, y, z - .3], [.17, .17, .5], '#ff7a22', { kind:GLOW, g:3 }); b.blob([s * x, y, z - .27], [.12, .12, .42], '#ffe27a', { kind:GLOW, g:3, rot:[0, 0, 0] }); b.blob([s * x, y + .02, z - .62], [.1, .1, .24], '#ffd04a', { kind:GLOW, g:3 }); });
@@ -2310,7 +2311,7 @@ const G3 = (() => { try {
       dome:col => !shut && b.sheet([[y0 + .50, .78, C.w * .80], [y0 + .53, .55, C.w * .78]].map(([y, z, w]) => Array.from({ length:7 }, (_, j) => [(j / 3 - 1) * w, y + .02, z])), col, { kind:PLAIN, gloss:1 })
     };
     C.make(T); mirrors(b, C.w + .40, y0 + .20, .95);
-    for (const [z, f, y] of [[F(0) + .10, 1, C.plate[0]], [B(0) - .10, -1, C.plate[1]]]) { b.blob([0, y, z], [.36, .125, .03], WHT, { e:.3, gloss:.3 }); if (row >= 0) b.plate([0, y, z + f * .034], .33, .11, f, row); }
+    for (const [z, f, y] of [[F(0) + .10, 1, C.plate[0]], [B(0) - .10, -1, C.plate[1]]]) { const q = plateBig[row] || 1; b.blob([0, y, z], [.36 * q, .125 * q, .03], WHT, { e:.3, gloss:.3 }); if (row >= 0) b.plate([0, y, z + f * .034], .33 * q, .11 * q, f, row); }
     flames(b, .62, .46, zA < -2.6 ? zA + .05 : -2.35);
   }
 
@@ -2834,10 +2835,25 @@ const G3 = (() => { try {
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade, 0); gl.drawBuffers([gl.NONE]);
-  const tc = document.createElement('canvas'), tx = tc.getContext('2d'); tc.width = 256; tc.height = 576;
-  const paintNames = () => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, 256, 576); tx.fillStyle = '#2a2228'; tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillText('주혁', 128, 50); tx.fillText('엄마', 128, 146); tx.font = '900 56px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할아버지', 128, 242); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('주서방', 128, 338); tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('삼촌', 128, 434); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할머니', 128, 530); }; paintNames();
+  const tc = document.createElement('canvas'), tx = tc.getContext('2d'); tc.width = 512; tc.height = 1152; tx.scale(2, 2);
+  const TAGROW = ['jh', 'yj', 'gp', 'ju', 'un', 'gm'];
+  let tags = {}; // 별명이 들어갈 이름표 { 사람: 별명 }
+  const paintNames = () => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, 256, 576); tx.fillStyle = '#2a2228'; tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillText('주혁', 128, 50); tx.fillText('엄마', 128, 146); tx.font = '900 56px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할아버지', 128, 242); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('주서방', 128, 338); tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('삼촌', 128, 434); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할머니', 128, 530);
+    TAGROW.forEach((w, row) => { // 한 줄과 두 줄 가운데 글자가 더 크게 써지는 쪽으로 써요
+      const s = tags[w]; if (!s) return; const face = px => `900 ${px}px Paperlogy,"Malgun Gothic",sans-serif`, c = [...s]; tx.font = face(100);
+      const [px, lines] = [76, 42].map((most, i) => { const n = Math.ceil(c.length / (i + 1)), l = Array.from({ length:Math.ceil(c.length / n) }, (_, k) => c.slice(k * n, k * n + n).join('')); return [Math.min(most, 246 / Math.max(...l.map(t => tx.measureText(t).width / 100))), l]; }).reduce((a, b) => b[0] > a[0] ? b : a);
+      tx.fillStyle = '#fff'; tx.fillRect(0, row * 96, 256, 96); tx.fillStyle = '#2a2228'; tx.font = face(px); lines.forEach((t, i) => tx.fillText(t, 128, row * 96 + 49 + (i - (lines.length - 1) / 2) * Math.min(px * 1.25, 45)));
+    }); }; paintNames();
   const text = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
-  FONTS.then(() => { paintNames(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); film.clear(); hero(); }); // 글꼴이 준비되면 이름표를 다시 그려요
+  function fitPlates() { // 별명 길이에 맞는 번호판으로 차를 다시 만들어요
+    TAGROW.forEach((w, row) => {
+      const wide = [...tags[w] || ''].reduce((n, c) => n + (c > '~' ? 1 : .65), 0), q = Math.max(1, Math.min(1.6, wide / 3)); if (q === plateBig[row]) return; plateBig[row] = q;
+      for (const k of Object.keys(made)) if (k.startsWith(w) && k !== w + 'walk') { gl.deleteVertexArray(made[k].vao); delete made[k]; }
+      models[w] = made[w + kind[w]] = kind[w] === 'own' ? MAKE[w]() : build(w, kind[w]);
+    });
+  }
+  const rename = () => { paintNames(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); film.clear(); hero(); };
+  FONTS.then(rename); // 글꼴이 준비되면 이름표를 다시 그려요
 
   // 행렬(세로 우선)
   const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; };
@@ -2943,7 +2959,7 @@ const G3 = (() => { try {
       return { v:a.v, i:a.i, e:b.v, ei:b.i, H, r:r || .95, skin:'#' + skin.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('') };
     } finally { keepRaw = false; }
   }
-  return { hero, frame, warm, attach, show, paint, car, stand, film, shoot, glc, big, dress, headOf };
+  return { names(t) { if (JSON.stringify(t) !== JSON.stringify(tags)) { tags = t; fitPlates(); rename(); } }, hero, frame, warm, attach, show, paint, car, stand, film, shoot, glc, big, dress, headOf };
 } catch (e) { console.warn('3D를 쓸 수 없어 2D로 보여 줘요:', e); document.querySelectorAll('#hero svg').forEach(s => s.style.display = ''); document.querySelectorAll('#hero canvas').forEach(k => k.remove()); return null; } })();
 
 // 선수와 차 색
@@ -9071,8 +9087,8 @@ const Net = (() => {
   // st: '' 밖 → join 들어가는 중 → lobby 대기실 → load 준비 → race 경주 → end 결과
   let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', level0 = 'normal', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0;
   const now = () => performance.now(), nap = ms => new Promise(r => setTimeout(r, ms)), num = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : 0)), own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
-  const lookOf = w => ({ car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
-  const clean = (w, l) => ({ car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
+  const lookOf = w => ({ nick:store.me?.name || '', car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
+  const clean = (w, l) => ({ nick:typeof l?.nick === 'string' && /^[가-힣A-Za-z0-9]{2,20}$/.test(l.nick) ? l.nick : '', car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
   const all = () => [me, ...[...mates.values()].filter(m => m.st !== 'join')].sort((a, b) => a.n - b.n || (a.id < b.id ? -1 : 1)), boss = () => all()[0] === me, racing = () => st === 'load' || st === 'race';
 
   // ── 연결 ──
@@ -9227,7 +9243,7 @@ const Net = (() => {
     store.mask = mask; try { setRide(w, l.car); setKart(w, l.kart); setDeco(w); } finally { store.mask = null; }
   }
   let worn = [];
-  function undress() { for (const w of worn) { setRide(w, store.get('car-' + w, 'own')); setKart(w, store.get('kart-' + w, '')); setDeco(w); } worn = []; }
+  function undress() { for (const w of worn) { setRide(w, store.get('car-' + w, 'own')); setKart(w, store.get('kart-' + w, '')); setDeco(w); } worn = []; showTags(); }
   function call() {
     if (st !== 'lobby' || !boss()) return; const list = all().slice(0, MOST); if (list.length < 2 || list.some(m => m !== me && m.st !== 'lobby')) return;
     const mix = WHO.filter(w => !list.some(m => m.who === w)).map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(v => v[1]), rest = mix.map((w, n) => ({ who:w, n, think:+(2 + Math.random() * 6).toFixed(1), boost:Math.random() < .5 ? .8 : 0 }));
@@ -9238,6 +9254,7 @@ const Net = (() => {
     if (!q || !own(COURSES, q.course) || !Array.isArray(q.seats) || q.seats.length !== 6 || new Set(q.seats.map(o => o?.who)).size !== 6 || !q.seats.every(o => own(NAME, o?.who)) || !q.seats.some(o => o.id === me.id && o.who === me.who)) return;
     st = 'load'; plan = { seats:q.seats.map(o => ({ who:o.who, id:typeof o.id === 'string' ? o.id : null, x:num(o.x, -1, 1), d:num(o.d, 0, 3000), n:num(Math.floor(o.n), 0, 4), think:num(o.think, 0, 20), boost:num(o.boost, 0, 1), look:o.id ? clean(o.who, o.look) : null })) };
     ready = new Set(); result = null; firstAt = startAt = 0; count = 0; undress(); for (const o of plan.seats) if (o.id && o.id !== me.id) { dress(o.who, o.look); worn.push(o.who); }
+    store.set('mine', me.who); showTags(Object.fromEntries(plan.seats.filter(o => o.id && o.id !== me.id && o.look.nick).map(o => [o.who, o.look.nick])));
     stage(); $('netBox').close(); setCourse(q.course); foe = LEVELS[own(LEVELS, q.level) ? q.level : 'normal']; hello(); startRace([me.who]);
   }
   // 내 자리에 앉고, 나머지 다섯 자리를 채워요
@@ -12111,7 +12128,10 @@ function askWho(n, game = '') {
   $('sl').textContent = `누가 ${{ tug:'당길', fly:'던질', burger:'만들', mart:'계산할', air:'비행할' }[game] || '달릴'}까요?`; $('du').textContent = `누구랑 누가 ${game && game !== 'run' ? '겨룰' : '달릴'}까요?`; $('duoGo').textContent = game ? '시작!' : '코스 고르기';
   box.returnValue = ''; box.showModal();
 }
-const goWith = who => miniPick ? Mini.start(miniPick, who) : askCourse(who);
+// 로그인한 사람이 모는 카트(둘이면 1번 선수)의 이름표에 별명을 써요. 인터넷 대전에서는 다른 사람 별명도 받아서 써요
+function showTags(others = {}) { const w = store.get('mine', 'jh'); G3?.names(store.me ? { ...others, [NAME[w] ? w : 'jh']:store.me.name } : others); }
+showTags();
+const goWith = who => { store.set('mine', who[0]); showTags(); return miniPick ? Mini.start(miniPick, who) : askCourse(who); };
 $('duo').onclick = () => { note(262); askWho(2); };
 $('duoBox').onclose = e => { if (e.target.returnValue === 'go') goWith([...pair]); };
 $('solo').onclick = () => { note(294); askWho(1); };
