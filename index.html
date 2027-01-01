@@ -205,7 +205,7 @@ dialog button:hover { background:#ffcf66; }
 .bays { grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); }
 .pickers { border:0; padding:0; margin:0 0 18px; display:flex; flex-wrap:wrap; gap:8px; }
 .pickers legend { margin-bottom:8px; font-weight:800; } .pickers small { font-weight:500; opacity:.75; }
-.pickers label { flex:1; background:#eadcc0; padding:12px 4px; font-size:17px; }
+.pickers label { flex:1; background:#eadcc0; padding:12px 4px; font-size:17px; } #levels small { display:block; font-size:13px; }
 @media (max-aspect-ratio:1/1) { #hero { left:50%; width:min(98vw,60vh); top:23vh; } }
 /* 네 사람 */
 #hero svg, #hero canvas { width:34%; margin:0 -4.5%; }
@@ -1282,6 +1282,7 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
     <ol id="netList"></ol>
     <div id="netChat"><div id="netLog" role="log" aria-label="채팅" tabindex="0"></div><div class="quick"></div>
       <div class="talk"><input id="netSay" autocomplete="off" maxlength="60" enterkeyhint="send" placeholder="하고 싶은 말을 써요" aria-label="채팅 쓰기"><button type="button">보내기</button></div></div>
+    <fieldset class="types" id="netLevel"><legend>컴퓨터 난이도</legend></fieldset>
     <fieldset class="types" id="netCourse"><legend>코스</legend></fieldset>
     <p id="netInfo" role="status"></p>
     <div class="row"><button type="button" id="netGo">출발!</button><button type="button" id="netLeave">방에서 나가기</button></div>
@@ -1289,8 +1290,9 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
 
 <dialog id="courseBox" aria-labelledby="ct"><form method="dialog">
   <h2 id="ct">어느 코스를 달릴까요?</h2>
+  <fieldset class="types pickers" id="levels"><legend>난이도</legend></fieldset>
   <div class="course">
-    <button value="volcano">화산 용암 탐험<small>용암 강과 수정 동굴을 지나, 떨어지는 돌을 피해 용암 축제로</small></button>
+    <button value="volcano" autofocus>화산 용암 탐험<small>용암 강과 수정 동굴을 지나, 떨어지는 돌을 피해 용암 축제로</small></button>
     <button value="ant">개미만 해진 우리 집<small>식탁 위와 소파 밑, 싱크대를 지나 커다란 고양이의 방으로</small></button>
     <button value="pirate">해적선 보물섬<small>해적선 갑판에서 출발해, 대포알을 피하고 보물산까지</small></button>
     <button value="cloud">하늘 구름 왕국<small>열기구 들판과 무지개 다리, 별똥별 언덕을 지나 하늘 궁전으로</small></button>
@@ -4218,10 +4220,19 @@ const setPlaces = () => ranking().forEach((p, i) => p.place = i + 1);
 // 바로 앞에서 달리는 차, 바로 뒤에서 달리는 차
 const aheadOf = (p, by = 200) => racers().reduce((a, o) => o !== p && !o.done && o.dist > p.dist + by && (!a || o.dist < a.dist) ? o : a, null);
 const behindOf = p => racers().reduce((a, o) => o !== p && !o.done && o.dist <= p.dist + 200 && (!a || o.dist > a.dist) ? o : a, null);
+// 난이도. skill: 컴퓨터 다섯 대의 실력, chase: 뒤처졌을 때 따라붙는 한계, wait: 앞서갈 때 기다려 주는 정도(작을수록 더 기다려요)
+// think: 아이템을 쓰는 사이 [적어도, 더하기] 초, speed와 tune: 사람의 좋은 차(속도 / 가속과 부스터)를 얼마나 따라 하는지
+const LEVELS = {
+  easy:   { name:'쉬움', info:'느긋해요', skill:[.97, .94, .91, .88, .85], chase:1.12, wait:100000, think:[5, 6], speed:.6, tune:0 },
+  normal: { name:'보통', info:'겨룰 만해요', skill:[1.06, 1.02, .98, .94, .9], chase:1.26, wait:50000, think:[4, 4], speed:1, tune:.9 },
+  hard:   { name:'매움', info:'아주 빨라요!', skill:[1.1, 1.06, 1.02, .97, .93], chase:1.32, wait:80000, think:[3, 3], speed:1, tune:1 }
+};
+const levelNow = () => { const k = store.get('level', ''); return Object.hasOwn(LEVELS, k) ? k : 'normal'; };
+let foe = LEVELS.normal; // 지금 경주의 난이도
 function drive(p, dt) {
   // 컴퓨터마다 실력(skill)이 달라요. 둘이 달릴 때는 두 사람 곁에 나뉘어 달려요
   const all = racers(), folks = players.filter(o => !o.done).sort((a, b) => b.dist - a.dist), r = folks[p.n % folks.length], ahead = r ? p.dist - r.dist : 0, at = Math.floor((p.dist + PZ) / SEG);
-  p.limit = Math.max(.7, Math.min(1.12, p.skill - ahead / 100000)); // 너무 멀어지지 않게 속도를 맞춰요
+  p.limit = Math.max(.7, Math.min(foe.chase, p.skill - ahead / (ahead > 0 ? foe.wait : 100000))); // 너무 멀어지지 않게 속도를 맞춰요
   // 앞에 물음표 상자가 있으면 가까운 상자로, 없으면 길을 따라 천천히 왔다 갔다 해요
   let want = Math.sin(p.dist / 14000 + p.n * 1.3) * .6;
   for (let i = 1; i < 50; i++) {
@@ -4240,7 +4251,7 @@ function drive(p, dt) {
   if (p.ink > 0) { p.limit *= .86; want += Math.sin(clock * 3 + p.n * 2) * .5; } // 먹물이 묻으면 앞이 안 보여 비틀거려요
   p.keys = { up:true, left:p.px > want + .06, right:p.px < want - .06 };
   if (p.items.length && (p.think -= dt) <= 0) {
-    p.think = 5 + Math.random() * 6; // 다섯 대가 한꺼번에 쓰면 정신없으니 천천히 써요
+    p.think = foe.think[0] + Math.random() * foe.think[1]; // 다섯 대가 한꺼번에 쓰면 정신없으니 천천히 써요
     if (p.items.some(k => canUse(p, k)) && !things.some(o => o.target && o.target === aheadOf(p))) useItem(p); // 이미 미사일에 쫓기는 차는 봐줘요
   }
 }
@@ -9029,7 +9040,7 @@ const Net = (() => {
   const SPOTS = [[-.3, 0], [.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]], HOW = ['', 'spin', 'fly', 'trap'];
   const me = { id:Array.from(crypto.getRandomValues(new Uint32Array(3)), v => v.toString(36)).join(''), who:'jh', n:0 };
   // st: '' 밖 → join 들어가는 중 → lobby 대기실 → load 준비 → race 경주 → end 결과
-  let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0;
+  let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', level0 = 'normal', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0;
   const now = () => performance.now(), nap = ms => new Promise(r => setTimeout(r, ms)), num = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : 0)), own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
   const lookOf = w => ({ car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
   const clean = (w, l) => ({ car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
@@ -9050,7 +9061,7 @@ const Net = (() => {
     k.onclose = () => { if (k !== ws) return; live = false; if (code) setTimeout(() => { if (k === ws && code === mine) connect(); }, 1500); };
   }
   function cut() { const k = ws; ws = null; live = false; code = ''; try { k?.close(); } catch {} }
-  const hello = () => { hiAt = now(); send('hi', { v:VER, n:me.n, who:me.who, look:lookOf(me.who), st, course:course0, w:1 }); };
+  const hello = () => { hiAt = now(); send('hi', { v:VER, n:me.n, who:me.who, look:lookOf(me.who), st, course:course0, level:level0, w:1 }); };
 
   // ── 소식 듣기 ──
   function hear(ev, d) {
@@ -9065,7 +9076,7 @@ const Net = (() => {
         const list = all();
         if (list.indexOf(me) >= MOST) return leave('방이 꽉 찼어요. 다섯 명까지 함께할 수 있어요.');
         if (list.some(q => q !== me && q.who === me.who && list.indexOf(q) < list.indexOf(me))) { me.who = free() || me.who; hello(); }
-        if (list[0].id === id && own(COURSES, d.course)) course0 = d.course;
+        if (list[0].id === id && own(COURSES, d.course)) { course0 = d.course; level0 = own(LEVELS, d.level) ? d.level : 'normal'; }
         show();
       }
     } else if (ev === 'bye') lose(id);
@@ -9152,7 +9163,7 @@ const Net = (() => {
       cut(); mates.clear(); st = 'join'; was = now(); code = make ? String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000) : typed; tell(make ? '방을 만들고 있어요.' : '방을 찾고 있어요.'); connect();
       for (let i = 0; i < 100 && !live; i++) { await nap(100); if (over()) return; }
       if (!live) return leave('대전 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
-      if (make) { await nap(1000); if (over()) return; if (mates.size) continue; me.n = 0; break; } // 이미 쓰는 번호면 다른 번호로 바꿔요
+      if (make) { await nap(1000); if (over()) return; if (mates.size) continue; me.n = 0; level0 = levelNow(); break; } // 이미 쓰는 번호면 다른 번호로 바꿔요
       for (let i = 0; i < 125 && !mates.size; i++) { if (i === 30) tell('아직 아무도 없어요. 방을 연 사람이 게임 화면을 보고 있어야 이어져요.'); await nap(160); if (over()) return; }
       if (!mates.size) return leave('그 번호의 방을 찾지 못했어요. 번호를 다시 확인해 주세요.');
       await nap(700); if (over()) return; const list = [...mates.values()];
@@ -9176,6 +9187,7 @@ const Net = (() => {
       if (m === me) li.className = 'me'; s.textContent = [m === me ? '나' : '', m === list[0] ? '방장' : '', m.st === 'end' ? '결과 보는 중' : ''].filter(Boolean).join(', ') || '준비됐어요'; li.append(k, NAME[m.who], s); return li;
     }), ...Array.from({ length:MOST - Math.min(MOST, list.length) }, () => { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '빈자리'; return li; }));
     for (const r of document.querySelectorAll('[name=netcourse]')) { r.checked = r.value === course0; r.disabled = !first; }
+    for (const r of document.querySelectorAll('[name=netlevel]')) { r.checked = r.value === level0; r.disabled = !first; }
     const wait = list.some(m => m !== me && m.st !== 'lobby'); $('netGo').hidden = !first; $('netGo').disabled = list.length < 2 || wait;
     $('netInfo').textContent = !first ? '방장이 출발을 누르면 바로 시작해요.' : list.length < 2 ? '한 명이 더 들어오면 출발할 수 있어요.' : wait ? '결과를 보고 있는 사람을 기다리고 있어요.' : '모두 모였어요! 코스를 고르고 출발해요.';
   }
@@ -9190,19 +9202,19 @@ const Net = (() => {
   function call() {
     if (st !== 'lobby' || !boss()) return; const list = all().slice(0, MOST); if (list.length < 2 || list.some(m => m !== me && m.st !== 'lobby')) return;
     const mix = WHO.filter(w => !list.some(m => m.who === w)).map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(v => v[1]), rest = mix.map((w, n) => ({ who:w, n, think:+(2 + Math.random() * 6).toFixed(1), boost:Math.random() < .5 ? .8 : 0 }));
-    const seats = [...list.map(m => ({ who:m.who, id:m.id, look:m === me ? lookOf(me.who) : m.look })), ...rest].map((o, i) => ({ n:4, think:5, boost:0, ...o, x:SPOTS[i][0], d:SPOTS[i][1] })), q = { course:course0, seats };
+    const seats = [...list.map(m => ({ who:m.who, id:m.id, look:m === me ? lookOf(me.who) : m.look })), ...rest].map((o, i) => ({ n:4, think:5, boost:0, ...o, x:SPOTS[i][0], d:SPOTS[i][1] })), q = { course:course0, level:level0, seats };
     send('start', { plan:q }); begin(q);
   }
   function begin(q) {
     if (!q || !own(COURSES, q.course) || !Array.isArray(q.seats) || q.seats.length !== 6 || new Set(q.seats.map(o => o?.who)).size !== 6 || !q.seats.every(o => own(NAME, o?.who)) || !q.seats.some(o => o.id === me.id && o.who === me.who)) return;
     st = 'load'; plan = { seats:q.seats.map(o => ({ who:o.who, id:typeof o.id === 'string' ? o.id : null, x:num(o.x, -1, 1), d:num(o.d, 0, 3000), n:num(Math.floor(o.n), 0, 4), think:num(o.think, 0, 20), boost:num(o.boost, 0, 1), look:o.id ? clean(o.who, o.look) : null })) };
     ready = new Set(); result = null; firstAt = startAt = 0; count = 0; undress(); for (const o of plan.seats) if (o.id && o.id !== me.id) { dress(o.who, o.look); worn.push(o.who); }
-    stage(); $('netBox').close(); setCourse(q.course); hello(); startRace([me.who]);
+    stage(); $('netBox').close(); setCourse(q.course); foe = LEVELS[own(LEVELS, q.level) ? q.level : 'normal']; hello(); startRace([me.who]);
   }
   // 내 자리에 앉고, 나머지 다섯 자리를 채워요
   function grid() {
     const seat = plan.seats.find(o => o.id === me.id); players[0].px = seat.x; players[0].dist = seat.d;
-    return plan.seats.filter(o => o !== seat).map(o => { const p = makePlayer(o.who, o.x); p.ui.racer.closest('.view').remove(); return Object.assign(p, { bot:true, net:o.id && mates.has(o.id) ? o.id : null, seat:o.id, n:o.n, skill:[.97, .94, .91, .88, .85][o.n], dist:o.d, think:o.think, boost:o.id ? 0 : o.boost, spec:{ ...CARS.own, boost:2.2 } }); });
+    return plan.seats.filter(o => o !== seat).map(o => { const p = makePlayer(o.who, o.x); p.ui.racer.closest('.view').remove(); return Object.assign(p, { bot:true, net:o.id && mates.has(o.id) ? o.id : null, seat:o.id, n:o.n, skill:foe.skill[o.n], dist:o.d, think:o.think, boost:o.id ? 0 : o.boost, spec:{ ...CARS.own, boost:2.2 } }); });
   }
   // 모두 준비될 때까지 기다렸다가 한꺼번에 세요
   async function gather() {
@@ -9273,6 +9285,7 @@ const Net = (() => {
   const radio = (to, name, value, text, on, act) => { const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = name; r.value = value; r.checked = on; r.onchange = act; l.append(r, text); to.append(l); };
   for (const w of WHO) radio($('netWho'), 'netwho', w, NAME[w], w === 'jh', () => note(440));
   for (const k of ['volcano', 'ant', 'pirate', 'cloud', 'robo', 'ghost', 'toy', 'pyramid', 'joseon', 'silla', 'ocean', 'dino', 'winter', 'candy', 'busan', 'subway', 'space', 'ever', 'jeju', 'gaeul', 'airport', 'trip', 'wang', 'cheongna', 'tour', 'first']) radio($('netCourse'), 'netcourse', k, COURSES[k].name, k === course0, () => { if (boss()) { course0 = k; note(440); hello(); } });
+  for (const k in LEVELS) radio($('netLevel'), 'netlevel', k, LEVELS[k].name, k === level0, () => { if (boss()) { level0 = k; store.set('level', k); note(440); hello(); } });
   $('net').onclick = () => { note(277); tell(''); $('netDoor').hidden = false; $('netRoom').hidden = true; $('netBox').showModal(); };
   $('netMake').onclick = () => enter(true); $('netJoin').onclick = () => enter(false); $('netGo').onclick = () => { note(523); call(); };
   $('netCode').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enter(false); } }; $('netCode').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
@@ -9655,14 +9668,14 @@ async function phoneReady() {
 }
 async function startRace(who) {
   phoneReady(); $('stop').hidden = Net.on; // 인터넷 대전은 함께 달려서 멈출 수 없고, 그만하기만 돼요
-  mode = 'count'; goAt = 0; cancelAnimationFrame(raf); bgm.step.race = 0;
+  mode = 'count'; goAt = 0; cancelAnimationFrame(raf); bgm.step.race = 0; if (!Net.on) foe = LEVELS[levelNow()]; // 인터넷 대전은 방장이 고른 난이도예요
   $('race').replaceChildren(); things = []; booms = []; clock = 0; pace = 1 / 60; setTraffic();
   // 사람은 뒷줄에서, 컴퓨터가 운전하는 나머지 식구는 빈자리에서 출발해요. [좌우, 앞뒤]
   bots = []; players = who.map((w, i) => makePlayer(w, i ? .3 : -.3));
-  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), rest = mix(WHO.filter(w => !who.includes(w))), spots = mix([[.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]].slice(who.length - 1)), fast = Math.max(...players.map(p => p.spec.speed));
+  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), rest = mix(WHO.filter(w => !who.includes(w))), spots = mix([[.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]].slice(who.length - 1)), most = k => Math.max(...players.map(p => p.spec[k]));
   bots = Net.on ? Net.grid() : rest.map((w, n) => {
     const p = makePlayer(w, spots[n][0]); p.ui.racer.closest('.view').remove(); // 컴퓨터는 자기 화면이 없어요
-    return Object.assign(p, { bot:true, n, skill:[.97, .94, .91, .88, .85][n], dist:spots[n][1], think:2 + Math.random() * 6, boost:Math.random() < .5 ? .8 : 0 /* 컴퓨터도 가끔 출발 부스터를 써요 */, spec:{ ...CARS.own, boost:2.2, speed:1 + (fast - 1) * .6 } /* 컴퓨터도 조금은 빨라져서 계속 겨룰 만해요 */ });
+    return Object.assign(p, { bot:true, n, skill:foe.skill[n], dist:spots[n][1], think:2 + Math.random() * 6, boost:Math.random() < .5 ? .8 : 0 /* 컴퓨터도 가끔 출발 부스터를 써요 */, spec:{ ...CARS.own, speed:1 + (most('speed') - 1) * foe.speed, accel:1 + (most('accel') - 1) * foe.tune, boost:2.2 + (most('boost') - 2.2) * foe.tune } /* 사람이 좋은 차를 타면 컴퓨터도 함께 빨라져서 계속 겨룰 만해요 */ });
   });
   setPlaces();
   makeMap();
@@ -11887,7 +11900,12 @@ const SHOTS = {
 }, shotOf = id => { const m = new Image(448, 252); m.className = 'shot'; m.alt = ''; m.decoding = 'async'; m.src = 'data:image/' + (SHOTS[id][0] === '/' ? 'jpeg' : 'webp') + ';base64,' + SHOTS[id]; return m; };
 for (const b of document.querySelectorAll('.course button')) if (SHOTS[b.value]) { const s = document.createElement('span'); s.append(...b.childNodes); b.append(shotOf(b.value), s); }
 for (const r of document.querySelectorAll('[name=netcourse]')) if (SHOTS[r.value]) r.after(shotOf(r.value));
-function askCourse(who) { entry = who; $('courseBox').returnValue = ''; $('courseBox').showModal(); }
+for (const [k, v] of Object.entries(LEVELS)) { // 난이도 단추
+  const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('small'); r.type = 'radio'; r.name = 'level'; r.value = k; s.textContent = v.info;
+  r.onchange = () => { store.set('level', k); note(k === 'easy' ? 392 : k === 'normal' ? 440 : 523); }; r.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); }; // Enter로 첫 코스가 바로 시작되지 않게
+  l.append(r, v.name, s); $('levels').append(l);
+}
+function askCourse(who) { entry = who; document.querySelector(`[name=level][value=${levelNow()}]`).checked = true; $('courseBox').returnValue = ''; $('courseBox').showModal(); }
 $('courseBox').onclose = e => { const id = e.target.returnValue; if (COURSES[id]) { setCourse(id); startRace(entry); } };
 // 둘이 경주: 세 사람 중 두 사람을 골라요. 같은 사람을 고르면 서로 자리를 바꿔요
 const pair = [store.get('p1', 'jh'), store.get('p2', 'yj')];
