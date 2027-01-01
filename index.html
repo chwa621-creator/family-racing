@@ -205,7 +205,7 @@ dialog button:hover { background:#ffcf66; }
 .bays { grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); }
 .pickers { border:0; padding:0; margin:0 0 18px; display:flex; flex-wrap:wrap; gap:8px; }
 .pickers legend { margin-bottom:8px; font-weight:800; } .pickers small { font-weight:500; opacity:.75; }
-.pickers label { flex:1; background:#eadcc0; padding:12px 4px; font-size:17px; } #levels small { display:block; font-size:13px; }
+.pickers label { flex:1; background:#eadcc0; padding:12px 4px; font-size:17px; } #levels small { display:block; font-size:13px; } #netBox #netLevel label { flex:1 0 20%; }
 @media (max-aspect-ratio:1/1) { #hero { left:50%; width:min(98vw,60vh); top:23vh; } }
 /* 네 사람 */
 #hero svg, #hero canvas { width:34%; margin:0 -4.5%; }
@@ -4225,7 +4225,8 @@ const behindOf = p => racers().reduce((a, o) => o !== p && !o.done && o.dist <= 
 const LEVELS = {
   easy:   { name:'쉬움', info:'느긋해요', skill:[.97, .94, .91, .88, .85], chase:1.12, wait:100000, think:[5, 6], speed:.6, tune:0 },
   normal: { name:'보통', info:'겨룰 만해요', skill:[1.06, 1.02, .98, .94, .9], chase:1.26, wait:50000, think:[4, 4], speed:1, tune:.9 },
-  hard:   { name:'매움', info:'아주 빨라요!', skill:[1.1, 1.06, 1.02, .97, .93], chase:1.32, wait:80000, think:[3, 3], speed:1, tune:1 }
+  hard:   { name:'매움', info:'아주 빨라요!', skill:[1.1, 1.06, 1.02, .97, .93], chase:1.32, wait:80000, think:[3, 3], speed:1, tune:1 },
+  expert: { name:'전문가', info:'이길 수 있을까?', skill:[1.14, 1.1, 1.05, 1, .95], chase:1.37, wait:100000, think:[2, 3], speed:1, tune:1 }
 };
 const levelNow = () => { const k = store.get('level', ''); return Object.hasOwn(LEVELS, k) ? k : 'normal'; };
 let foe = LEVELS.normal; // 지금 경주의 난이도
@@ -11902,7 +11903,7 @@ for (const b of document.querySelectorAll('.course button')) if (SHOTS[b.value])
 for (const r of document.querySelectorAll('[name=netcourse]')) if (SHOTS[r.value]) r.after(shotOf(r.value));
 for (const [k, v] of Object.entries(LEVELS)) { // 난이도 단추
   const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('small'); r.type = 'radio'; r.name = 'level'; r.value = k; s.textContent = v.info;
-  r.onchange = () => { store.set('level', k); note(k === 'easy' ? 392 : k === 'normal' ? 440 : 523); }; r.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); }; // Enter로 첫 코스가 바로 시작되지 않게
+  r.onchange = () => { store.set('level', k); note({ easy:392, normal:440, hard:523, expert:659 }[k]); }; r.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); }; // Enter로 첫 코스가 바로 시작되지 않게
   l.append(r, v.name, s); $('levels').append(l);
 }
 function askCourse(who) { entry = who; document.querySelector(`[name=level][value=${levelNow()}]`).checked = true; $('courseBox').returnValue = ''; $('courseBox').showModal(); }
