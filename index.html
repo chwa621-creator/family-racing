@@ -4442,7 +4442,7 @@ function step(p, dt) {
   }
   else if (gas || p.boost > 0) p.speed += MAX * (p.speed < 0 ? 1.1 : p.super > 0 ? 1.8 : p.boost > 0 ? .9 : .38) * p.spec.accel * dt;
   else p.speed = p.speed < 0 ? Math.min(0, p.speed + MAX * .5 * dt) : Math.max(0, p.speed - MAX * .22 * dt);
-  if (p.speed > top) p.speed = Math.max(top, p.speed - MAX * (p.super > 0 ? 1.8 * p.spec.accel + .3 : 1.2) * dt);
+  if (p.speed > top) p.speed = Math.max(top, p.speed - MAX * (p.super > 0 ? 1.8 * p.spec.accel + .3 : Math.max(1.2, .9 * p.spec.accel + .3)) * dt); // 줄이는 힘이 부스터 가속보다 늘 세야 속도 제한이 풀리지 않아요
   p.lean += ((p.drift ? p.drift * 1.4 + p.steer * .3 : p.steer) - p.lean) * Math.min(1, dt * 9); // 3D 차가 부드럽게 돌아가요
   if (!p.done) p.px += dt * Math.min(1, Math.abs(pct) * 1.6) * 1.9 * p.spec.turn * turn - dt * (help ? .4 : 1) * (course.tricks ? Math.max(-1.55, Math.min(1.55, 2 * push * push * here.curve * .21)) : 2 * push * push * here.curve * .21); // push: 슈퍼카는 빨라도 굽은 길에서 바깥으로 덜 밀려나요
   if (help && Math.abs(p.px) > .6 * edge) p.px -= Math.sign(p.px) * (Math.abs(p.px) - .6 * edge) * 3 * Math.min(1, Math.abs(pct) * 2) * dt; // 핸들 도움: 길 안쪽으로 살살 밀어 줘요
