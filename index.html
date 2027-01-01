@@ -262,6 +262,8 @@ dialog button:hover { background:#ffcf66; }
 #doneBox.plain::backdrop { background:#0008 !important; } #doneBox::backdrop { background:none; } /* 폭죽이 밝게 보이게, 어둡게 하는 건 축하 그림이 맡아요 */
 /* 가족 컵 */
 .cups { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px; } .cups button { padding:11px 12px; font-size:18px; line-height:1.3; text-align:left; color:var(--ivory); background:#8e1f2b; } .cups button:hover { background:#a92a38; } .cups small { display:block; margin-top:3px; font-size:13px; font-weight:500; opacity:.9; }
+.cups [value=cup-mine] { grid-column:1/-1; } #courseBox.picking :is(.cups, h3) { display:none; } .picking .course button { position:relative; } .picking .course button[data-n] { box-shadow:0 0 0 5px #8e1f2b; } .picking .course button[data-n]::after { content:attr(data-n); position:absolute; top:14px; left:14px; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-size:26px; font-weight:900; color:#fff; background:#8e1f2b; box-shadow:0 0 0 4px #fff; }
+#pickBar { position:sticky; bottom:0; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; padding:12px; border-radius:16px; background:#fff4de; box-shadow:0 0 0 3px #8e1f2b, 0 -6px 18px #0004; } #pickBar[hidden] { display:none; } #pickSay { flex:1 1 260px; margin:0; font-size:16px; font-weight:700; line-height:1.35; } #pickBar button { margin:0; width:auto; } #pickGo:disabled { opacity:.5; }
 #courseBox h3 { margin:0 0 9px; font-size:16px; } #courseBox h3 small { font-weight:500; opacity:.75; }
 #cupBox { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border-radius:0; overflow:hidden; color:#fff; background:#120a2a; } #cupBox::backdrop { background:#120a2a; }
 #cupView { position:absolute; inset:0; width:100%; height:100%; } #cupBox form { position:relative; display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom)); text-align:center; pointer-events:none; } #cupFoot { pointer-events:auto; }
@@ -1344,7 +1346,7 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
     <button value="cheongna">청라 물빛 드라이브<small>커낼웨이와 호수공원, 하늘대교를 지나 빛의 거리까지</small></button>
     <button value="tour">별빛 완주 코스<small>정원, 눈산, 도시를 지나 결승선까지 한 번에</small></button>
     <button value="first">첫 연주회<small>연주회장을 세 바퀴</small></button>
-  </div></form></dialog>
+  </div><div id="pickBar" hidden><p id="pickSay" role="status"></p><button type="button" id="pickBack">뒤로</button><button value="cup-mine" id="pickGo" disabled>출발!</button></div></form></dialog>
 
 <!-- 설정 위에 겹쳐 열려요. 컨트롤러 메뉴가 먼저 찾도록 설정보다 앞에 둬요 -->
 <dialog id="keyBox" aria-labelledby="kb"><form method="dialog">
@@ -9706,7 +9708,8 @@ const CUPS = { // list가 없으면 달릴 때마다 코스를 새로 뽑아요
   wild:  { name:'모험 컵', info:'공룡, 해적, 화산', list:['dino', 'pirate', 'volcano'] },
   dream: { name:'꿈나라 컵', info:'과자, 장난감, 구름', list:['candy', 'toy', 'cloud'] },
   star:  { name:'별빛 탐험 컵', info:'바다, 로봇, 우주', list:['ocean', 'robo', 'space'] },
-  mix:   { name:'깜짝 컵', info:'어떤 코스가 나올까?' }
+  mix:   { name:'깜짝 컵', info:'어떤 코스가 나올까?' },
+  mine:  { name:'내가 고른 컵', info:'세 코스를 직접 골라요' }
 };
 // ───────── 가족 컵 시상식: 식구들이 차에서 내려 시상대에 올라요 ─────────
 const Podium = (() => {
@@ -9826,8 +9829,8 @@ const Cup = (() => {
   const sum = w => c.got[w].reduce((s, n) => s + (PTS[n - 1] || 0), 0), firsts = w => c.got[w].filter(n => n === 1).length;
   const order = () => [...WHO].sort((a, b) => sum(b) - sum(a) || firsts(b) - firsts(a) || (c.got[a].at(-1) || 0) - (c.got[b].at(-1) || 0)); // 점수가 같으면 1등을 많이 한 사람, 그다음은 마지막 경주에서 앞선 사람
   for (const k in CUPS) { const b = make('button', CUPS[k].name); b.value = 'cup-' + k; b.append(make('small', CUPS[k].info)); document.querySelector('.cups').append(b); }
-  function begin(id, who) { // 상대의 실력은 컵이 끝날 때까지 그대로라서 맞수가 생겨요
-    c = { id, who:[...who], list:CUPS[id].list || mix(Object.keys(COURSES).filter(k => k !== 'first' && k !== 'tour')).slice(0, 3), round:0, got:Object.fromEntries(WHO.map(w => [w, []])), rest:mix(WHO.filter(w => !who.includes(w))) }; go();
+  function begin(id, who, pick) { // 상대의 실력은 컵이 끝날 때까지 그대로라서 맞수가 생겨요
+    c = { id, who:[...who], list:pick || CUPS[id].list || mix(Object.keys(COURSES).filter(k => k !== 'first' && k !== 'tour')).slice(0, 3), round:0, got:Object.fromEntries(WHO.map(w => [w, []])), rest:mix(WHO.filter(w => !who.includes(w))) }; go();
   }
   function go() { setCourse(c.list[c.round]); startRace(c.who); }
   function score(list, record) { // 결과 창의 표를 컵 점수표로 바꿔요
@@ -9846,7 +9849,7 @@ const Cup = (() => {
     if (at === 1) { store.set('cup-n-' + star, (parseInt(store.get('cup-n-' + star, '0')) || 0) + 1); Wins.add(star, 'cup-' + c.id, sum(star) + '점', LEVELS[levelNow()].name + (c.who.length > 1 ? ', 둘이 경주' : ', 혼자 달리기')); }
     Podium.start(name, all.map(w => ({ who:w, pts:sum(w), me:c.who.includes(w) })), at === 1 ? `축하해요, ${NAME[star]}! 우승컵을 받았어요.` : `${NAME[star]} ${at}위! 다음에는 우승컵을 가져와요.`, gifts.map(([w, n]) => `${NAME[w]} 상금 +${n}점`).join(', '));
   }
-  box.onclose = () => { const v = box.returnValue, { id, who } = c; Podium.stop(); Party.stop(); if (v === 'again') return begin(id, who); toMenu(); if (v === 'other') askCourse(who); };
+  box.onclose = () => { const v = box.returnValue, { id, who, list } = c; Podium.stop(); Party.stop(); if (v === 'again') return begin(id, who, id === 'mine' && list); toMenu(); if (v === 'other') askCourse(who); };
   return { begin, score, next, drop() { c = null; }, on:() => !!c, last, rest:() => c?.rest, where:() => `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}, ${course.name}`, nextText:() => last() ? '시상식 보기!' : `다음: ${COURSES[c.list[c.round + 1]].name}` };
 })();
 function finish() {
@@ -12429,7 +12432,26 @@ for (const [k, v] of Object.entries(LEVELS)) { // 난이도 단추
   l.append(r, v.name, s); $('levels').append(l);
 }
 function askCourse(who) { entry = who; document.querySelector(`[name=level][value=${levelNow()}]`).checked = true; $('courseBox').returnValue = ''; $('courseBox').showModal(); $('courseBox').scrollTop = 0; }
-$('courseBox').onclose = e => { const id = e.target.returnValue; if (COURSES[id]) { setCourse(id); startRace(entry); } else if (id.startsWith('cup-')) Cup.begin(id.slice(4), entry); };
+$('courseBox').onclose = e => { const id = e.target.returnValue; if (COURSES[id]) { setCourse(id); startRace(entry); } else if (id.startsWith('cup-') && (id !== 'cup-mine' || Picks.list.length === 3)) Cup.begin(id.slice(4), entry, id === 'cup-mine' && [...Picks.list]); Picks.stop(); };
+// 내가 고른 컵: 코스 사진을 누른 차례대로 1, 2, 3번이 돼요. 한 번 더 누르면 빠져요
+const Picks = (() => {
+  const box = $('courseBox'), bar = $('pickBar'), all = [...document.querySelectorAll('.course button')], list = []; let on = false;
+  function show(full) {
+    box.classList.toggle('picking', on); bar.hidden = !on; $('ct').textContent = on ? '달릴 코스 세 개를 골라요' : '어느 코스를 달릴까요?';
+    for (const b of all) { const n = list.indexOf(b.value) + 1; if (on) b.setAttribute('aria-pressed', n > 0); else b.removeAttribute('aria-pressed'); if (n) b.dataset.n = n; else delete b.dataset.n; }
+    $('pickSay').textContent = full ? '세 개를 다 골랐어요! 바꾸려면 고른 코스를 한 번 더 눌러요' : list.length ? list.map((k, i) => `${i + 1}. ${COURSES[k].name}`).join('  ') : '코스 사진을 차례대로 눌러요';
+    $('pickGo').disabled = list.length < 3; $('pickGo').textContent = list.length < 3 ? `${3 - list.length}개 더 골라요` : '출발!';
+  }
+  const stop = () => { on = false; list.length = 0; show(); };
+  document.querySelector('.cups [value=cup-mine]').onclick = e => { e.preventDefault(); note(330); on = true; list.length = 0; show(); box.scrollTop = 0; all[0].focus({ preventScroll:true }); };
+  for (const b of all) b.addEventListener('click', e => {
+    if (!on) return; e.preventDefault(); const i = list.indexOf(b.value), full = i < 0 && list.length === 3;
+    if (i >= 0) list.splice(i, 1); else if (!full) list.push(b.value); note(full ? 147 : 262 + list.length * 65); show(full);
+  });
+  $('pickBack').onclick = () => { note(220); stop(); box.scrollTop = 0; document.querySelector('.cups [value=cup-mine]').focus({ preventScroll:true }); };
+  return { list, stop };
+})();
+
 // 둘이 경주: 세 사람 중 두 사람을 골라요. 같은 사람을 고르면 서로 자리를 바꿔요
 const pair = [store.get('p1', 'jh'), store.get('p2', 'yj')];
 if (!NAME[pair[0]] || !NAME[pair[1]] || pair[0] === pair[1]) pair.splice(0, 2, 'jh', 'yj');
