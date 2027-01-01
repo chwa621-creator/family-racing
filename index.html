@@ -294,8 +294,8 @@ dialog button:hover { background:#ffcf66; }
 .games .row button:hover { background:#ffcf66; }
 #miniEnd { width:min(480px,92vw); }
 #miniList, #raceList { list-style:none; padding:0; margin:0 0 20px; display:grid; gap:6px; }
-#raceList { gap:5px; margin-bottom:14px; } #raceList li { padding:5px 14px; }
-#miniList li, #raceList li { display:grid; grid-template-columns:44px 1fr auto auto; gap:10px; align-items:baseline; padding:7px 14px; border-radius:10px; background:#eadcc0; font-variant-numeric:tabular-nums; }
+#raceList { gap:5px; margin-bottom:14px; } #raceList li { padding:5px 14px; } #doneBox h2, #miniList span, #raceList span { overflow-wrap:anywhere; }
+#miniList li, #raceList li { display:grid; grid-template-columns:44px minmax(0,1fr) auto auto; gap:10px; align-items:baseline; padding:7px 14px; border-radius:10px; background:#eadcc0; font-variant-numeric:tabular-nums; }
 #miniList li.me, #raceList li.me { color:var(--ivory); background:var(--ink); }
 #miniList .pt { font-weight:800; color:#b3202c; } #miniList .me .pt { color:var(--gold); }
 @media (max-height:480px) { #doneBox { width:min(640px,94vw); max-width:none; padding:12px 18px; } #doneBox h2 { margin-bottom:0; font-size:22px; } #doneBox #result { margin-bottom:6px; font-size:14px; } #raceList { grid-template-rows:repeat(3,auto); grid-auto-flow:column; grid-auto-columns:1fr; gap:4px 8px; margin-bottom:8px; } #raceList li { padding:3px 12px; font-size:15px; } #earned { grid-auto-flow:column; grid-auto-columns:1fr; margin-bottom:10px; } #earned div { padding:5px 12px; font-size:14px; line-height:1.35; } #doneBox .row { flex-wrap:nowrap; } #doneBox .row button { min-height:44px; padding:4px 16px; font-size:16px; } }
@@ -318,7 +318,7 @@ dialog button:hover { background:#ffcf66; }
 #winBox .winhead button { min-height:40px; padding:6px 14px; font-size:15px; background:#eadcc0; } #winBox .winhead button:hover { background:#dfcda9; }
 #winList, #winBest { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 #winList li { display:grid; grid-template-columns:52px minmax(0,1fr) auto; column-gap:12px; align-items:center; padding:6px 14px 6px 8px; border-radius:12px; background:#eadcc0; }
-#winList canvas { width:52px; height:59px; } #winList b, #winBest b { font-size:17px; }
+#winList canvas { width:52px; height:59px; } #winList b, #winBest b { font-size:17px; overflow-wrap:anywhere; }
 #winList span, #winBest span { display:block; font-size:14px; line-height:1.4; color:#5b4540; }
 #winList .num { text-align:right; font-weight:800; font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums; }
 #winList em { display:block; font-style:normal; font-size:13px; font-weight:800; color:#b3202c; }
@@ -462,6 +462,16 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 @media (max-width:760px) { #gpTracks { grid-template-columns:1fr 1fr; } #gpLevels { grid-template-columns:1fr; } #gpWho { grid-template-columns:repeat(3,1fr); } #gpTower { width:168px; } #gpEnd { margin:auto; } }
 @media (max-height:760px) { #gpTower li { height:22px; } #gpList li { padding:3px 12px; } #gpBox label svg { height:58px; } #gpBox { padding:16px 22px; } #gpBox .row { bottom:-16px; } #gpBox fieldset { margin-bottom:10px; } }
 @media (max-height:480px) { #gpBox label { padding:7px 10px; } #gpBox label svg { height:34px; margin-bottom:4px; } #gpList { columns:2; } #gpList li { break-inside:avoid; grid-template-columns:20px 4px 1fr auto; font-size:14px; } #gpList li em { display:none; } #gpEnd { width:min(700px,94vw); } #gpEt { font-size:26px; } #gpInfo .b { display:none; } #gpMap { width:96px; } }
+/* 로그인: 오른쪽 위 단추와 창 */
+#acct { position:fixed; top:72px; right:18px; z-index:2; display:flex; align-items:center; gap:10px; max-width:min(240px,46vw); min-height:44px; padding:8px 16px; border:0; font-size:15px; font-weight:600; color:#fff; background:linear-gradient(100deg,#142052e0,#1d2f78c8); box-shadow:inset 0 0 0 1.5px #8fb4ff52; }
+#acct:hover { background:#2a5fdc; } #acct svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; } #acct span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-aspect-ratio:1/1) { #acct { top:18px; right:auto; left:18px; padding:8px 12px; } }
+#acctBox { max-height:94vh; overflow:auto; } #acctBox h2 { margin-bottom:8px; overflow-wrap:anywhere; } #acctBox p { margin-bottom:16px; }
+#acctBox button { width:100%; margin-bottom:10px; } #acctBox .plain { background:#eadcc0; } #acctBox .plain:hover { background:#dfcda9; } #acctBox button:disabled { opacity:.5; cursor:default; }
+#acctBox label.fld { display:block; margin-bottom:14px; font-weight:700; } #acctBox label.fld input { display:block; width:100%; height:50px; margin-top:6px; padding:0 14px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:18px; }
+#acctBox label.fld small { display:block; margin-top:5px; font-size:14px; font-weight:500; } #acctKeep { display:flex; align-items:center; gap:10px; margin-bottom:14px; line-height:1.4; } #acctKeep input { flex:none; }
+#acctBox .err { min-height:1.6em; margin-bottom:10px; font-weight:700; color:#b3202c; }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { #acct { max-width:150px; } #acctBox { width:min(620px,94vw); padding:14px 20px; } #acForm, #acPw { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } #acctBox label.fld { margin-bottom:8px; } #acctBox label.fld input { height:44px; } #acctBox label.fld small { font-size:13px; } #acctKeep, #acctBox .err { grid-column:1/-1; margin-bottom:6px; } #acctBox button { margin-bottom:6px; } #acGo, #acPwGo { order:1; } #acPw p { grid-column:1/-1; margin-bottom:8px; } }
 </style>
 <!-- 게임 글꼴 페이퍼로지(Paperlogy). 라이선스 글과 함께 넣어요. 원본은 '글꼴' 폴더에 있어요
 Copyright 2024 The PAPERLOGY Authors (https://freesentation.blog/paperlogy)
@@ -1136,8 +1146,41 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
     <button id="opt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M17 7h4M3 17h4M12 17h9"/><circle cx="14.500" cy="7" r="2.500"/><circle cx="9.500" cy="17" r="2.500"/></svg>설정</button>
     <p id="pads" role="status"></p>
   </nav>
+  <button id="acct"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.300 3-7 7.500-7s7.500 2.700 7.500 7"/></svg><span>로그인</span></button>
   <button id="full" aria-keyshortcuts="F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>전체 화면<span class="nokey"> (F)</span></span></button>
 </main>
+
+<dialog id="acctBox" aria-labelledby="acT">
+  <h2 id="acT"></h2>
+  <div id="acDoor">
+    <p>로그인하면 점수와 산 차, 기록이 저장돼서 다른 기기에서도 이어서 할 수 있어요.</p>
+    <button type="button" id="acGuest">게스트로 시작</button>
+    <button type="button" id="acIn">로그인</button>
+    <button type="button" id="acNew" class="plain">새로 가입하기</button>
+  </div>
+  <form id="acForm" hidden>
+    <label class="fld">별명<input id="acName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small id="acNameTip">한글, 영어, 숫자로 두 글자에서 스무 글자. 진짜 이름은 쓰지 마세요.</small></label>
+    <label class="fld">비밀번호<input id="acPass" type="password" maxlength="64" required><small id="acPassTip">여덟 글자 이상. 잊어버리면 스스로 되찾을 수 없으니 꼭 적어 두세요.</small></label>
+    <label id="acctKeep"><input type="checkbox" id="acKeep" checked>이 기기에서 게스트로 모은 점수와 기록 가져오기</label>
+    <p class="err" id="acErr" role="alert"></p>
+    <button id="acGo"></button>
+    <button type="button" id="acBack" class="plain">뒤로</button>
+  </form>
+  <form id="acPw" hidden>
+    <p id="acPwWhy"></p>
+    <input id="acPwName" autocomplete="username" hidden>
+    <label class="fld">지금 비밀번호<input id="acOld" type="password" autocomplete="current-password" maxlength="64" required></label>
+    <label class="fld">새 비밀번호<input id="acNext" type="password" autocomplete="new-password" maxlength="64" required><small>여덟 글자 이상. 꼭 적어 두세요.</small></label>
+    <p class="err" id="acPwErr" role="alert"></p>
+    <button id="acPwGo">비밀번호 바꾸기</button>
+    <button type="button" id="acPwNo" class="plain">나중에</button>
+  </form>
+  <div id="acMe" hidden>
+    <p id="acState" role="status"></p>
+    <button type="button" id="acShut">닫기</button>
+    <button type="button" id="acPwOpen" class="plain">비밀번호 바꾸기</button>
+    <button type="button" id="acOut" class="plain">로그아웃</button>
+  </div></dialog>
 
 <dialog id="storeBox" aria-labelledby="stT"><form method="dialog">
   <div class="stTop"><h2 id="stT">카 스토어</h2><b id="stPt"></b></div>
@@ -1470,31 +1513,13 @@ for (const [from, set] of [[$('hero-jh'), e => { e.id = 'hero-gp'; }], [document
   e.querySelectorAll('[fill="url(#cjH)"],[fill="url(#rjH)"]').forEach(h => h.setAttribute('fill', '#92949a'));
   const n = [...e.querySelectorAll('text')].pop(); n.textContent = '할아버지'; n.setAttribute('font-size', 19); from.after(e);
 }
-// 예전에 로그인해서 놀던 기기라면 그 계정의 점수와 차, 기록을 이 기기의 기록으로 한 번 옮겨요. 둘 다 있으면 더 좋은 쪽을 남겨요
-try {
-  const keys = Object.keys(localStorage), ids = new Set(keys.map(k => /^jh@(.+)@base$/.exec(k)?.[1]).filter(Boolean)), num = v => parseFloat(v) || 0;
-  try { const id = JSON.parse(localStorage.getItem('jh-me'))?.id; if (id) { ids.delete(id); ids.add(id); } } catch {} // 마지막에 로그인한 사람의 차와 꾸미기가 남아요
-  for (const id of ids) {
-    const pre = `jh@${id}-`, was = {}, now = {};
-    for (const k of keys) if (k.startsWith(pre)) { const n = k.slice(pre.length); now[n] = localStorage.getItem(k); was[n] = localStorage.getItem('jh-' + n); }
-    for (const k in now) {
-      const a = now[k], b = was[k]; let v = a;
-      if (b !== null && a !== b) {
-        if (/^(pt-|win-n-|cup-n-|gp-cup$|up-|have-|mini-fly$|mini-air$)/.test(k)) v = num(a) > num(b) ? a : b;
-        else if (/^(best|gp-lap-|gp-best-|mini-)/.test(k)) v = !num(b) || num(a) && num(a) < num(b) ? a : b;
-        else if (k === 'wins') try { const all = new Map(); for (const e of [...JSON.parse(b), ...JSON.parse(a)]) all.set(e.t + e.w + e.g, e); v = JSON.stringify([...all.values()].sort((x, y) => y.t - x.t).slice(0, 500)); } catch {}
-        else if (k.startsWith('by-')) { const r = k.slice(3), x = num(now[r]), y = num(was[r]); if (y && (!x || (/^mini-(fly|air)$/.test(r) ? y > x : y < x))) v = b; } // 최고 기록의 주인공은 기록을 따라가요
-      }
-      localStorage.setItem('jh-' + k, v);
-    }
-    localStorage.removeItem(`jh@${id}@base`);
-  }
-  localStorage.removeItem('jh-me'); localStorage.removeItem('jh-guest');
-} catch {}
 const store = {
   mask: null, // 인터넷 대전에서 다른 사람 차를 입혀 볼 때만 써요. 이때는 저장하지 않아요
-  get(k, d) { if (store.mask && k in store.mask) return store.mask[k]; try { return localStorage.getItem('jh-' + k) ?? d; } catch { return d; } },
-  set(k, v) { if (store.mask) return; try { localStorage.setItem('jh-' + k, v); } catch {} }
+  me: (() => { try { const m = JSON.parse(localStorage.getItem('jh-me')); return m?.id && m.token ? m : null; } catch { return null; } })(), // 로그인한 사람 { id, name, token }
+  device: new Set(['gfx', 'sound', 'music', 'motion', 'auto', 'voice', 'assist', 'keys', 'gp-cam']), // 사람이 아니라 기기에 맞춘 설정
+  key(k) { return (store.me && !store.device.has(k) ? `jh@${store.me.id}-` : 'jh-') + k; }, // 게스트와 로그인한 사람의 기록은 따로 둬요
+  get(k, d) { if (store.mask && k in store.mask) return store.mask[k]; try { return localStorage.getItem(store.key(k)) ?? d; } catch { return d; } },
+  set(k, v) { if (store.mask) return; try { localStorage.setItem(store.key(k), v); } catch {} store.changed?.(k); }
 };
 
 // 버튼을 누르면 피아노처럼 짧은 음이 나요
@@ -2055,8 +2080,9 @@ const G3 = (() => { try {
     for (const x of xs) both(s => b.shape(soft([[-.045, -h], [.045, -h], [.045, h], [-.045, h]]).map(([u, v]) => [s * x + u, y + v]), at, off + .03, INK, { gloss:.7, deep:.05 }));
   }
   const box = (x0, y0, x1, y1, r = Math.min(x1 - x0, y1 - y0) * .28) => [[x1 - r, y1 - r, 0], [x0 + r, y1 - r, 1], [x0 + r, y0 + r, 2], [x1 - r, y0 + r, 3]].flatMap(([x, y, q]) => [0, 1, 2, 3].map(i => { const a = (q + i / 3) * Math.PI / 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }));
-  function plates(b, y0, front, back, row, y1 = y0) {
-    for (const [z, f, y] of [[front, 1, y0], [back, -1, y1]]) { b.blob([0, y, z], [.4, .15, .03], '#ffffff', { e:.3, gloss:.3 }); b.plate([0, y, z + f * .034], .36, .125, f, row); }
+  const plateBig = [1, 1, 1, 1, 1, 1]; // 별명이 길면 번호판을 크게 달아요(사람 차례대로)
+  function plates(b, y0, front, back, row, y1 = y0) { const q = plateBig[row] || 1;
+    for (const [z, f, y] of [[front, 1, y0], [back, -1, y1]]) { b.blob([0, y, z], [.4 * q, .15 * q, .03], '#ffffff', { e:.3, gloss:.3 }); b.plate([0, y, z + f * .034], .36 * q, .125 * q, f, row); }
   }
   function flames(b, x, y, z) {
     both(s => { b.blob([s * x, y, z - .3], [.17, .17, .5], '#ff7a22', { kind:GLOW, g:3 }); b.blob([s * x, y, z - .27], [.12, .12, .42], '#ffe27a', { kind:GLOW, g:3, rot:[0, 0, 0] }); b.blob([s * x, y + .02, z - .62], [.1, .1, .24], '#ffd04a', { kind:GLOW, g:3 }); });
@@ -2290,7 +2316,7 @@ const G3 = (() => { try {
       dome:col => !shut && b.sheet([[y0 + .50, .78, C.w * .80], [y0 + .53, .55, C.w * .78]].map(([y, z, w]) => Array.from({ length:7 }, (_, j) => [(j / 3 - 1) * w, y + .02, z])), col, { kind:PLAIN, gloss:1 })
     };
     C.make(T); mirrors(b, C.w + .40, y0 + .20, .95);
-    for (const [z, f, y] of [[F(0) + .10, 1, C.plate[0]], [B(0) - .10, -1, C.plate[1]]]) { b.blob([0, y, z], [.36, .125, .03], WHT, { e:.3, gloss:.3 }); if (row >= 0) b.plate([0, y, z + f * .034], .33, .11, f, row); }
+    for (const [z, f, y] of [[F(0) + .10, 1, C.plate[0]], [B(0) - .10, -1, C.plate[1]]]) { const q = plateBig[row] || 1; b.blob([0, y, z], [.36 * q, .125 * q, .03], WHT, { e:.3, gloss:.3 }); if (row >= 0) b.plate([0, y, z + f * .034], .33 * q, .11 * q, f, row); }
     flames(b, .62, .46, zA < -2.6 ? zA + .05 : -2.35);
   }
 
@@ -2814,10 +2840,25 @@ const G3 = (() => { try {
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade, 0); gl.drawBuffers([gl.NONE]);
-  const tc = document.createElement('canvas'), tx = tc.getContext('2d'); tc.width = 256; tc.height = 576;
-  const paintNames = () => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, 256, 576); tx.fillStyle = '#2a2228'; tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillText('주혁', 128, 50); tx.fillText('엄마', 128, 146); tx.font = '900 56px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할아버지', 128, 242); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('주서방', 128, 338); tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('삼촌', 128, 434); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할머니', 128, 530); }; paintNames();
+  const tc = document.createElement('canvas'), tx = tc.getContext('2d'); tc.width = 512; tc.height = 1152; tx.scale(2, 2);
+  const TAGROW = ['jh', 'yj', 'gp', 'ju', 'un', 'gm'];
+  let tags = {}; // 별명이 들어갈 이름표 { 사람: 별명 }
+  const paintNames = () => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, 256, 576); tx.fillStyle = '#2a2228'; tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.fillText('주혁', 128, 50); tx.fillText('엄마', 128, 146); tx.font = '900 56px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할아버지', 128, 242); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('주서방', 128, 338); tx.font = '900 76px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('삼촌', 128, 434); tx.font = '900 68px Paperlogy,"Malgun Gothic",sans-serif'; tx.fillText('할머니', 128, 530);
+    TAGROW.forEach((w, row) => { // 한 줄과 두 줄 가운데 글자가 더 크게 써지는 쪽으로 써요
+      const s = tags[w]; if (!s) return; const face = px => `900 ${px}px Paperlogy,"Malgun Gothic",sans-serif`, c = [...s]; tx.font = face(100);
+      const [px, lines] = [76, 42].map((most, i) => { const n = Math.ceil(c.length / (i + 1)), l = Array.from({ length:Math.ceil(c.length / n) }, (_, k) => c.slice(k * n, k * n + n).join('')); return [Math.min(most, 246 / Math.max(...l.map(t => tx.measureText(t).width / 100))), l]; }).reduce((a, b) => b[0] > a[0] ? b : a);
+      tx.fillStyle = '#fff'; tx.fillRect(0, row * 96, 256, 96); tx.fillStyle = '#2a2228'; tx.font = face(px); lines.forEach((t, i) => tx.fillText(t, 128, row * 96 + 49 + (i - (lines.length - 1) / 2) * Math.min(px * 1.25, 45)));
+    }); }; paintNames();
   const text = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
-  FONTS.then(() => { paintNames(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); film.clear(); hero(); }); // 글꼴이 준비되면 이름표를 다시 그려요
+  function fitPlates() { // 별명 길이에 맞는 번호판으로 차를 다시 만들어요
+    TAGROW.forEach((w, row) => {
+      const wide = [...tags[w] || ''].reduce((n, c) => n + (c > '~' ? 1 : .65), 0), q = Math.max(1, Math.min(1.6, wide / 3)); if (q === plateBig[row]) return; plateBig[row] = q;
+      for (const k of Object.keys(made)) if (k.startsWith(w) && k !== w + 'walk') { gl.deleteVertexArray(made[k].vao); delete made[k]; }
+      models[w] = made[w + kind[w]] = kind[w] === 'own' ? MAKE[w]() : build(w, kind[w]);
+    });
+  }
+  const rename = () => { paintNames(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D); film.clear(); hero(); };
+  FONTS.then(rename); // 글꼴이 준비되면 이름표를 다시 그려요
 
   // 행렬(세로 우선)
   const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; };
@@ -2923,7 +2964,7 @@ const G3 = (() => { try {
       return { v:a.v, i:a.i, e:b.v, ei:b.i, H, r:r || .95, skin:'#' + skin.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('') };
     } finally { keepRaw = false; }
   }
-  return { hero, frame, warm, attach, show, paint, car, stand, film, shoot, glc, big, dress, headOf };
+  return { names(t) { if (JSON.stringify(t) !== JSON.stringify(tags)) { tags = t; fitPlates(); rename(); } }, hero, frame, warm, attach, show, paint, car, stand, film, shoot, glc, big, dress, headOf };
 } catch (e) { console.warn('3D를 쓸 수 없어 2D로 보여 줘요:', e); document.querySelectorAll('#hero svg').forEach(s => s.style.display = ''); document.querySelectorAll('#hero canvas').forEach(k => k.remove()); return null; } })();
 
 // 선수와 차 색
@@ -9363,8 +9404,8 @@ const Net = (() => {
   // st: '' 밖 → join 들어가는 중 → lobby 대기실 → load 준비 → race 경주 → end 결과
   let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', level0 = 'normal', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0;
   const now = () => performance.now(), nap = ms => new Promise(r => setTimeout(r, ms)), num = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : 0)), own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
-  const lookOf = w => ({ car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
-  const clean = (w, l) => ({ car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
+  const lookOf = w => ({ nick:store.me?.name || '', car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
+  const clean = (w, l) => ({ nick:typeof l?.nick === 'string' && /^[가-힣A-Za-z0-9]{2,20}$/.test(l.nick) ? l.nick : '', car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
   const all = () => [me, ...[...mates.values()].filter(m => m.st !== 'join')].sort((a, b) => a.n - b.n || (a.id < b.id ? -1 : 1)), boss = () => all()[0] === me, racing = () => st === 'load' || st === 'race';
 
   // ── 연결 ──
@@ -9519,7 +9560,7 @@ const Net = (() => {
     store.mask = mask; try { setRide(w, l.car); setKart(w, l.kart); setDeco(w); } finally { store.mask = null; }
   }
   let worn = [];
-  function undress() { for (const w of worn) { setRide(w, store.get('car-' + w, 'own')); setKart(w, store.get('kart-' + w, '')); setDeco(w); } worn = []; }
+  function undress() { for (const w of worn) { setRide(w, store.get('car-' + w, 'own')); setKart(w, store.get('kart-' + w, '')); setDeco(w); } worn = []; showTags(); }
   function call() {
     if (st !== 'lobby' || !boss()) return; const list = all().slice(0, MOST); if (list.length < 2 || list.some(m => m !== me && m.st !== 'lobby')) return;
     const mix = WHO.filter(w => !list.some(m => m.who === w)).map(w => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map(v => v[1]), rest = mix.map((w, n) => ({ who:w, n, think:+(2 + Math.random() * 6).toFixed(1), boost:Math.random() < .5 ? .8 : 0 }));
@@ -9530,6 +9571,7 @@ const Net = (() => {
     if (!q || !own(COURSES, q.course) || !Array.isArray(q.seats) || q.seats.length !== 6 || new Set(q.seats.map(o => o?.who)).size !== 6 || !q.seats.every(o => own(NAME, o?.who)) || !q.seats.some(o => o.id === me.id && o.who === me.who)) return;
     st = 'load'; plan = { seats:q.seats.map(o => ({ who:o.who, id:typeof o.id === 'string' ? o.id : null, x:num(o.x, -1, 1), d:num(o.d, 0, 3000), n:num(Math.floor(o.n), 0, 4), think:num(o.think, 0, 20), boost:num(o.boost, 0, 1), look:o.id ? clean(o.who, o.look) : null })) };
     ready = new Set(); result = null; firstAt = startAt = 0; count = 0; undress(); for (const o of plan.seats) if (o.id && o.id !== me.id) { dress(o.who, o.look); worn.push(o.who); }
+    store.set('mine', me.who); showTags(Object.fromEntries(plan.seats.filter(o => o.id && o.id !== me.id && o.look.nick).map(o => [o.who, o.look.nick])));
     stage(); $('netBox').close(); setCourse(q.course); foe = LEVELS[own(LEVELS, q.level) ? q.level : 'normal']; hello(); startRace([me.who]);
   }
   // 내 자리에 앉고, 나머지 다섯 자리를 채워요
@@ -9598,7 +9640,7 @@ const Net = (() => {
     result = runOut().map(o => ({ who:o.who, time:racers().find(p => p.who === o.who && (p === players[0] || p.net) && !p.done) ? null : o.time, me:o.who === me.who })); endAt = now(); send('end', { list:result }); return true;
   }
   function list() { st = 'end'; stage(); hello(); if ($('pauseBox').open) { $('pauseBox').returnValue = 'go'; $('pauseBox').close(); } return result; }
-  const pals = () => plan.seats.filter(o => o.id && o.id !== me.id).map(o => NAME[o.who]).join(', ');
+  const pals = () => plan.seats.filter(o => o.id && o.id !== me.id).map(o => o.look?.nick || NAME[o.who]).join(', ');
   // 경주는 함께 달리는 중이라 멈출 수 없어요. 나갈지만 물어봐요
   function hold() { clearKeys(); if (document.hidden || !document.hasFocus() || document.querySelector('dialog[open]')) return; $('pt').textContent = '경주에서 나갈까요?'; $('pauseBox').returnValue = ''; $('pauseBox').showModal(); }
 
@@ -9616,18 +9658,19 @@ const Net = (() => {
   return { get on() { return !!plan; }, get st() { return st; }, get code() { return code; }, get host() { return boss(); }, get mates() { return [...mates.values()]; }, far, follow, beat, use, gone, over, list, grid, gather, off, room, leave, undress, hold, pals };
 })();
 // ───────── 우승 기록 ─────────
-// 이긴 경기마다 {w: 이긴 사람, t: 때, g: 경기, s: 기록, o: 상대나 우리 편, r: 새 기록인지}를 남겨요
+// 이긴 경기마다 {w: 이긴 사람, t: 때, g: 경기, s: 기록, o: 상대나 우리 편, r: 새 기록인지, n: 로그인한 사람이 몰았으면 별명}을 남겨요
 const Wins = (() => {
   const GAMES = { run:'가족 달리기 시합', tug:'줄다리기', fly:'종이비행기 멀리 던지기', burger:'햄버거 순서대로 만들기', mart:'이마트 계산대 놀이', air:'비행기 별 따기', 'gp-harbor':'지중해 항구 그랑프리', 'gp-alps':'알프스 숲 그랑프리', 'gp-night':'나이트 시티 그랑프리', 'gp-desert':'이집트 사막 그랑프리', 'gp-cup':'월드 챔피언십' }, KEEP = 500, PAGE = 8;
   const read = (k, d) => { try { return JSON.parse(store.get(k, '')) ?? d; } catch { return d; } };
   const list = () => { const a = read('wins', []); return Array.isArray(a) ? a.filter(e => e && NAME[e.w] && titleOf(e.g) && e.t > 0) : []; };
   const titleOf = g => COURSES[g]?.name || GAMES[g] || CUPS[String(g).slice(4)]?.name, countOf = w => Math.max(0, parseInt(store.get('win-n-' + w, '0')) || 0);
   const keyOf = g => COURSES[g]?.best || 'mini-' + g;
+  const nick = w => store.me && w === store.get('mine', 'jh') ? { n:store.me.name } : {}, nameOf = e => typeof e.n === 'string' && e.n || NAME[e.w]; // 별명이 없는 기록은 가족 이름으로 보여 줘요
   function add(w, g, s, o = '', r = false) {
-    const a = list(); a.unshift({ w, t:Date.now(), g, s, o, r }); a.length = Math.min(a.length, KEEP);
+    const a = list(); a.unshift({ w, t:Date.now(), g, s, o, r, ...nick(w) }); a.length = Math.min(a.length, KEEP);
     store.set('wins', JSON.stringify(a)); store.set('win-n-' + w, countOf(w) + 1);
   }
-  const best = (w, g) => store.set('by-' + keyOf(g), JSON.stringify({ w, t:Date.now() })); // 최고 기록의 주인공
+  const best = (w, g) => store.set('by-' + keyOf(g), JSON.stringify({ w, t:Date.now(), ...nick(w) })); // 최고 기록의 주인공
   const day = t => { const d = new Date(t), n = new Date(), ago = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return ago === 0 ? '오늘' : ago === 1 ? '어제' : `${d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const when = t => day(t) + ' ' + new Date(t).toLocaleTimeString('ko-KR', { hour:'numeric', minute:'2-digit' });
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -9643,13 +9686,13 @@ const Wins = (() => {
     }));
     $('winTitle').textContent = who ? NAME[who] + '의 지난 우승' : '지난 우승'; $('winAll').hidden = !who;
     $('winList').replaceChildren(...some.slice(0, shown).map(e => {
-      const li = make('li'), mid = make('div'), end = make('div', e.s, 'num'); mid.append(make('b', NAME[e.w] + ' 우승'), make('span', titleOf(e.g) + (e.o ? ', ' + e.o : '')), make('span', when(e.t))); if (e.r) end.append(make('em', '새 기록')); li.append(photo(e.w, 52), mid, end); return li;
+      const li = make('li'), mid = make('div'), end = make('div', e.s, 'num'); mid.append(make('b', nameOf(e) + ' 우승'), make('span', (e.n ? NAME[e.w] + ', ' : '') + titleOf(e.g) + (e.o ? ', ' + e.o : '')), make('span', when(e.t))); if (e.r) end.append(make('em', '새 기록')); li.append(photo(e.w, 52), mid, end); return li;
     }));
     if (!some.length) $('winList').append(make('li', who ? `${NAME[who]}의 우승은 아직 없어요. 다음 경주에서 도전해 봐요!` : '아직 남은 우승이 없어요. 자동차 경주나 미니 게임에서 이기면 누가, 언제 이겼는지 여기에 남아요.', 'none'));
     $('winMore').hidden = some.length <= shown;
     $('winBest').replaceChildren(...[...Object.keys(COURSES), 'run', 'fly', 'burger', 'mart', 'air'].map(g => {
       const v = parseFloat(store.get(keyOf(g), '')) || 0, by = read('by-' + keyOf(g), null), li = make('li', '', v ? '' : 'blank'), l = make('div');
-      l.append(make('b', titleOf(g))); if (v) l.append(make('span', by && NAME[by.w] ? `${NAME[by.w]}, ${day(by.t)}` : '예전에 세운 기록'));
+      l.append(make('b', titleOf(g))); if (v) l.append(make('span', by && NAME[by.w] ? `${nameOf(by)}, ${day(by.t)}` : '예전에 세운 기록'));
       li.append(l, make('div', !v ? '아직 없어요' : COURSES[g] ? fmt(v) : g === 'fly' ? v.toFixed(1) + 'm' : g === 'air' ? v + '점' : v.toFixed(2) + '초', 'num')); return li;
     }));
   }
@@ -9792,8 +9835,8 @@ const Cup = (() => {
   function go() { setCourse(c.list[c.round]); startRace(c.who); }
   function score(list, record) { // 결과 창의 표를 컵 점수표로 바꿔요
     if (!c) return; list.forEach((o, i) => c.got[o.who].push(o.time === null ? 0 : i + 1)); const all = order(), lead = all[0];
-    $('result').textContent = (record ? '새로운 최고 기록! ' : '') + (last() ? '세 코스를 모두 달렸어요. 누가 우승했을까요?' : `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}. 지금 1위는 ${NAME[lead]}, ${sum(lead)}점!`);
-    $('raceList').replaceChildren(...all.map((w, i) => { const li = make('li', '', c.who.includes(w) ? 'me' : ''), n = c.got[w].at(-1); li.append(make('span', i + 1 + '위'), make('span', NAME[w]), make('small', n ? `이번 ${n}등 +${PTS[n - 1]}` : '완주 못 함'), make('b', sum(w) + '점')); return li; }));
+    $('result').textContent = (record ? '새로운 최고 기록! ' : '') + (last() ? '세 코스를 모두 달렸어요. 누가 우승했을까요?' : `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}. 지금 1위는 ${tagName(lead)}, ${sum(lead)}점!`);
+    $('raceList').replaceChildren(...all.map((w, i) => { const li = make('li', '', c.who.includes(w) ? 'me' : ''), n = c.got[w].at(-1); li.append(make('span', i + 1 + '위'), make('span', tagName(w)), make('small', n ? `이번 ${n}등 +${PTS[n - 1]}` : '완주 못 함'), make('b', sum(w) + '점')); return li; }));
   }
   function next(v) {
     if (v === 'menu') return toMenu();
@@ -9818,12 +9861,12 @@ function finish() {
   if (record) { store.set(course.best, a.time.toFixed(2)); Wins.best(a.who, id); }
   if (top) Wins.add(first.who, id, fmt(first.time), b ? pals + ' 둘이 경주' : Net.on ? '인터넷 대전, 상대 ' + Net.pals() : '혼자 달리기', record);
   for (const p of players) award(p, placeOf(p), record);
-  $('dt').textContent = `${NAME[first.who]} ${at}등!`;
+  $('dt').textContent = `${tagName(first.who)} ${at}등!`;
   if (b) { // 두 사람끼리의 승부도 따로 세요
     if (Math.round(a.time * 100) !== Math.round(b.time * 100)) wins[first.who]++;
-    $('result').textContent = `둘의 대결은 지금까지 ${NAME[a.who]} ${wins[a.who]}승, ${NAME[b.who]} ${wins[b.who]}승`;
+    $('result').textContent = `둘의 대결은 지금까지 ${tagName(a.who)} ${wins[a.who]}승, ${tagName(b.who)} ${wins[b.who]}승`;
   } else $('result').textContent = !a.done ? '시간이 다 되어 경주를 마쳤어요. 다음에는 끝까지 달려 봐요!' : record ? '새로운 최고 기록이에요!' : `최고 기록은 ${fmt(old)}예요.`;
-  $('raceList').replaceChildren(...list.map((o, i) => { const li = document.createElement('li'); if (o.me) li.className = 'me'; for (const s of [i + 1 + '등', NAME[o.who], o.time === null ? '완주 못 함' : fmt(o.time)]) { const e = document.createElement('span'); e.textContent = s; li.append(e); } return li; }));
+  $('raceList').replaceChildren(...list.map((o, i) => { const li = document.createElement('li'); if (o.me) li.className = 'me'; for (const s of [i + 1 + '등', tagName(o.who), o.time === null ? '완주 못 함' : fmt(o.time)]) { const e = document.createElement('span'); e.textContent = s; li.append(e); } return li; }));
   // [축하할 사람, 큰 글씨, 작은 글씨, 1등인지]
   const cheer = [first.who, (b ? NAME[first.who] + ' ' : '') + at + '등!', Cup.score(list, record) || record ? `새로운 최고 기록! 축하해요, ${NAME[a.who]}!` : b ? '둘 다 정말 잘 달렸어요!' : top ? `축하해요, ${NAME[a.who]}!` : `끝까지 정말 잘 달렸어요, ${NAME[a.who]}!`, top];
   document.querySelector('#doneBox [value=again]').textContent = Net.on ? '대기실로' : Cup.on() ? Cup.nextText() : '다시 달리기';
@@ -10744,7 +10787,7 @@ const Mini = (() => {
     $('me').textContent = title; $('miniNote').textContent = info; $('miniList').replaceChildren(...rows.map(o => {
       if (o.pt) store.set('pt-' + o.who, pointsOf(o.who) + o.pt);
       const li = document.createElement('li'); if (o.me) li.className = 'me';
-      for (const [s, c] of [[o.no], [o.name || NAME[o.who]], [o.info], [o.pt ? `+${o.pt}점` : '', 'pt']]) { const e = document.createElement('span'); e.textContent = s; if (c) e.className = c; li.append(e); } return li;
+      for (const [s, c] of [[o.no], [o.name || tagName(o.who)], [o.info], [o.pt ? `+${o.pt}점` : '', 'pt']]) { const e = document.createElement('span'); e.textContent = s; if (c) e.className = c; li.append(e); } return li;
     }));
     const wait = at > 3 ? 900 : Party.start(star, title, sub, won); // 4등부터는 축하 장면 없이 결과만
     setTimeout(() => { if (my !== turn) return; doneAt = performance.now(); $('miniEnd').returnValue = ''; $('miniEnd').showModal(); Party.settle(); }, wait);
@@ -12096,7 +12139,7 @@ void main(){ int m=int(vM+.5); if(uHat>.5&&m==3&&vB>1.9&&vB<2.1) discard; vec3 V
   let slow = 0; function tuneUp(dt) { // 기기가 힘들어하면 선명도와 효과를 조금씩 낮춰요
     if (dt > .09) { if (document.hidden || !document.hasFocus() || ++slow < 14) return; slow = 0; avg = .03; } else slow = 0; avg += (dt - avg) * .04; if (stT < 1 && st === 'intro') return; if (avg > .0215) { avg = 1 / 60; if (scale > .72) scale *= .86; else if (level < 3) { level++; if (level === 1) scale = Math.max(.55, scale * .9); } else scale = Math.max(.42, scale * .9); } }
   async function start(trackId, by, difficulty, champ) {
-    phoneReady(); const my = ++turn; who = by; lvl = LEVEL[difficulty] || LEVEL.pro; season = champ; mode = 'gp'; st = 'load'; keys = {}; cancelAnimationFrame(raf); cancelAnimationFrame(id); $('hero').hidden = true; document.querySelector('.ui').hidden = true; $('race').hidden = true; City.hide(); box.hidden = false; box.className = ''; document.activeElement?.blur(); $('gpLamps').className = ''; $('gpMsg').classList.remove('on'); $('gpLoad').hidden = false; const d = TRACKS[trackId]; $('gpLoad').querySelector('b').textContent = d.name; $('gpLoad').querySelector('span').textContent = '서킷을 준비하고 있어요';
+    store.set('mine', by); showTags(); phoneReady(); const my = ++turn; who = by; lvl = LEVEL[difficulty] || LEVEL.pro; season = champ; mode = 'gp'; st = 'load'; keys = {}; cancelAnimationFrame(raf); cancelAnimationFrame(id); $('hero').hidden = true; document.querySelector('.ui').hidden = true; $('race').hidden = true; City.hide(); box.hidden = false; box.className = ''; document.activeElement?.blur(); $('gpLamps').className = ''; $('gpMsg').classList.remove('on'); $('gpLoad').hidden = false; const d = TRACKS[trackId]; $('gpLoad').querySelector('b').textContent = d.name; $('gpLoad').querySelector('span').textContent = '서킷을 준비하고 있어요';
     const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(60); if (my !== turn) return; try { if (!init()) throw new Error('WebGL2 없음'); if (!T || T.id !== trackId) { T = makeTrack(trackId); await nap(20); if (my !== turn) return; const w = makeWorld(T); if (world) for (const q of world) { gl.deleteVertexArray(q.vao); gl.deleteBuffer(q.b); gl.deleteBuffer(q.e); } world = w.map(q => upload(q)); } lineUp(); if (audio && $('sound').checked) crowd(); }
     catch (e) { console.error(e); T = null; toMenu(); $('gpNo').showModal(); return; }
     await nap(30); if (my !== turn) return; order = [...cars]; buildHud(); parts = []; marks = []; tipAt = 0; sh1At = null; prevVP = null; faceN = 0; guide = !!lvl.guide; raceT = time = stT = 0; lastRank = 0; finalAt = 0; tv = null; msg = ['', 0]; hitAt = 0; shake = 0; avg = 1 / 60; fade = 0; $('gpTitle').querySelector('small').textContent = champ ? `월드 챔피언십 ${champ.round + 1} / ${ROUNDS.length} 라운드` : `월드 그랑프리, ${lvl.name}`; $('gpTitle').querySelector('b').textContent = d.name; $('gpTitle').querySelector('span').textContent = `${d.place}. ${(T.L / 1000).toFixed(2)}km, ${LAPN}바퀴`;
@@ -12426,7 +12469,12 @@ function askWho(n, game = '') {
   $('sl').textContent = `누가 ${{ tug:'당길', fly:'던질', burger:'만들', mart:'계산할', air:'비행할' }[game] || '달릴'}까요?`; $('du').textContent = `누구랑 누가 ${game && game !== 'run' ? '겨룰' : '달릴'}까요?`; $('duoGo').textContent = game ? '시작!' : '코스 고르기';
   box.returnValue = ''; box.showModal();
 }
-const goWith = who => miniPick ? Mini.start(miniPick, who) : askCourse(who);
+// 로그인한 사람이 모는 카트(둘이면 1번 선수)의 이름표에 별명을 써요. 인터넷 대전에서는 다른 사람 별명도 받아서 써요
+var tagNow; // 지금 별명을 단 사람 { 사람: 별명 }
+function showTags(others = {}) { const w = store.get('mine', 'jh'); tagNow = store.me ? { ...others, [NAME[w] ? w : 'jh']:store.me.name } : others; G3?.names(tagNow); }
+function tagName(w) { return tagNow?.[w] || NAME[w]; } // 순위표에 쓰는 이름
+showTags();
+const goWith = who => { store.set('mine', who[0]); showTags(); return miniPick ? Mini.start(miniPick, who) : askCourse(who); };
 $('duo').onclick = () => { note(262); askWho(2); };
 $('duoBox').onclose = e => { if (e.target.returnValue === 'go') goWith([...pair]); };
 $('solo').onclick = () => { note(294); askWho(1); };
@@ -12444,6 +12492,138 @@ $('wins').onclick = () => { note(370); Wins.open(); };
 $('items').onclick = () => { note(311); $('itemBox').showModal(); $('itemBox').scrollTop = 0; };
 $('pick').onclick = () => { note(330); openGarage(); };
 $('opt').onclick = () => { note(392); $('optBox').showModal(); };
+
+// ───────── 로그인 ─────────
+// 기록은 늘 기기에 먼저 저장하고, 로그인했으면 잠시 뒤 서버에도 올려요. 인터넷이 끊겨도 놀 수 있고, 이어지면 다시 맞춰요
+const Acct = (() => {
+  const API = 'https://jmuhfhncufsxtgjvmjnf.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_7U9u01kHUVw_PmtSVwXrZQ_itmWPDPZ';
+  const box = $('acctBox'), num = v => parseFloat(v) || 0, flat = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  const home = id => `jh@${id}-`, baseKey = id => `jh@${id}@base`;
+  async function call(name, body) {
+    const text = JSON.stringify(body), r = await fetch(API + name, { method:'POST', headers:{ apikey:KEY, 'Content-Type':'application/json' }, body:text, keepalive:text.length < 20000, signal:AbortSignal.timeout?.(12000) });
+    if (!r.ok) throw new Error('서버 응답 ' + r.status);
+    return r.status === 204 ? null : r.json();
+  }
+  function collect(pre) { // 이 기기에 있는 한 사람의 기록 모두
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith(pre)) continue; const n = k.slice(pre.length); if (!store.device.has(n) && !/^(lic-|me$|guest$)/.test(n)) o[n] = localStorage.getItem(k); }
+    return o;
+  }
+  const write = (id, o) => { for (const k in o) localStorage.setItem(home(id) + k, o[k]); };
+  const baseOf = id => { try { const b = JSON.parse(localStorage.getItem(baseKey(id))); if (b?.save) return b; } catch {} return { rev:0, save:{} }; };
+  const setBase = (id, b) => localStorage.setItem(baseKey(id), JSON.stringify(b));
+  // 두 기기에서 따로 놀았을 때 합치기. base는 마지막으로 서버와 같았던 기록이에요
+  function merge(base, mine, theirs) {
+    const out = { ...theirs };
+    for (const k in mine) {
+      const a = mine[k], b = theirs[k], o = base[k];
+      if (a === b || a === o) continue;
+      if (b === undefined || b === o) { out[k] = a; continue; }
+      if (/^(pt-|win-n-|cup-n-|gp-cup$)/.test(k)) out[k] = String(Math.max(0, num(b) + num(a) - num(o)));
+      else if (/^(up-|have-|mini-fly$|mini-air$)/.test(k)) out[k] = num(a) > num(b) ? a : b;
+      else if (/^(best|gp-lap-|gp-best-|mini-)/.test(k)) out[k] = num(a) < num(b) ? a : b;
+      else if (k === 'wins') { try { const all = new Map(); for (const e of [...JSON.parse(a), ...JSON.parse(b)]) all.set(e.t + e.w + e.g, e); out[k] = JSON.stringify([...all.values()].sort((x, y) => y.t - x.t).slice(0, Math.max(JSON.parse(a).length, JSON.parse(b).length, 100))); } catch {} }
+      else if (!k.startsWith('by-')) out[k] = a;
+    }
+    for (const k in mine) if (k.startsWith('by-') && mine[k] !== theirs[k]) { const r = k.slice(3); if (out[r] === mine[r] && out[r] !== theirs[r]) out[k] = mine[k]; } // 최고 기록의 주인공은 기록을 따라가요
+    return out;
+  }
+
+  let busy = null, timer = 0, state = '', weak = false; // weak: 비밀번호를 여덟 글자 이상으로 바꿔야 하는 사람
+  const tell = s => { state = s; $('acState').textContent = s; };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
+  function sync() { return busy ??= run().finally(() => { busy = null; }); }
+  async function run() { // 바뀐 것이 있으면 올리고, 다른 기기에서 바뀐 것이 있으면 받아요. 받아서 달라졌으면 true
+    const me = store.me; let got = false; if (!me) return got;
+    try {
+      for (let i = 0; i < 4; i++) {
+        const base = baseOf(me.id), cur = collect(home(me.id)), dirty = flat(cur) !== flat(base.save);
+        if (dirty) setBase(me.id, { ...base, sent:cur });
+        const r = await call('racing_sync', { p_token:me.token, p_rev:base.rev, ...(dirty ? { p_save:cur } : {}) });
+        if (store.me !== me) return got;
+        if (r.error === 'auth') { leave(); tell(''); show('door', '다시 로그인해 주세요'); return got; }
+        if (r.error) throw new Error(r.error);
+        weak = !!r.weak;
+        if (r.save) {
+          // 올린 것이 저장됐는데 답만 못 받았다면 그때 올린 기록부터 비교해요. 안 그러면 점수가 두 번 더해져요
+          const from = base.sent && flat(base.sent) === flat(r.save) ? base.sent : base.save, now = collect(home(me.id)), all = merge(from, now, r.save);
+          if (flat(all) !== flat(now)) { write(me.id, all); got = true; }
+          setBase(me.id, { rev:r.rev, save:r.save });
+          if (flat(all) === flat(r.save)) break;
+        } else { setBase(me.id, { rev:r.rev, save:dirty ? cur : base.save }); if (flat(collect(home(me.id))) === flat(dirty ? cur : base.save)) break; }
+      }
+      tell('점수와 기록이 모두 저장됐어요.');
+    } catch { tell('지금은 서버에 저장하지 못했어요. 이 기기에는 저장돼 있고, 인터넷이 이어지면 다시 올려요.'); later(60000); }
+    return got;
+  }
+  store.changed = k => { if (store.me && !store.device.has(k)) later(2500); };
+  addEventListener('online', () => later(500));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && store.me && flat(collect(home(store.me.id))) !== flat(baseOf(store.me.id).save)) sync(); });
+
+  // ── 창 ──
+  let isNew = false;
+  function show(what, title) {
+    $('acDoor').hidden = what !== 'door'; $('acForm').hidden = what !== 'form'; $('acMe').hidden = what !== 'me'; $('acPw').hidden = what !== 'pw';
+    $('acT').textContent = title || (what === 'door' ? '어떻게 시작할까요?' : what === 'me' ? store.me.name : what === 'pw' ? (weak ? '비밀번호를 바꿔 주세요' : '비밀번호 바꾸기') : isNew ? '새로 가입하기' : '로그인');
+    if (what === 'form') { $('acNameTip').hidden = $('acPassTip').hidden = $('acctKeep').hidden = !isNew; $('acPass').autocomplete = isNew ? 'new-password' : 'current-password'; $('acGo').textContent = isNew ? '가입하고 시작' : '로그인'; $('acErr').textContent = ''; $('acPass').value = ''; }
+    if (what === 'pw') { $('acPwWhy').textContent = weak ? '비밀번호가 이제 여덟 글자 이상이어야 해요. 지금 것이 이미 여덟 글자 이상이면 새 비밀번호에 똑같이 써도 돼요.' : '다른 기기에서 로그인할 때도 새 비밀번호를 써요.'; $('acPwName').value = store.me.name; $('acOld').value = $('acNext').value = $('acPwErr').textContent = ''; }
+    if (!box.open) box.showModal();
+    (what === 'door' ? $('acGuest') : what === 'form' ? $('acName') : what === 'pw' ? $('acOld') : $('acShut')).focus();
+  }
+  const label = () => { $('acct').lastElementChild.textContent = store.me ? store.me.name : '로그인'; };
+  function leave() { store.me = null; localStorage.removeItem('jh-me'); localStorage.removeItem('jh-guest'); label(); }
+  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 스무 글자까지 쓸 수 있어요.', pass:'비밀번호는 여덟 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
+  $('acForm').onsubmit = async e => {
+    e.preventDefault(); if ($('acGo').disabled) return;
+    const p_name = $('acName').value.trim(), p_pass = $('acPass').value, err = s => { $('acErr').textContent = s; };
+    if (isNew && !/^[가-힣A-Za-z0-9]{2,20}$/.test(p_name.normalize('NFC'))) return err(WHY.name);
+    if (isNew && p_pass.length < 8) return err(WHY.pass);
+    $('acGo').disabled = $('acBack').disabled = true; err('잠깐만 기다려 주세요.');
+    try {
+      const r = await call(isNew ? 'racing_signup' : 'racing_login', isNew ? { p_name, p_pass, p_save:$('acKeep').checked ? collect('jh-') : {} } : { p_name, p_pass });
+      if (r.error) return err(WHY[r.error] || '잘 안 됐어요. 다시 해 주세요.');
+      const old = baseOf(r.id), here = collect(home(r.id)); // 인터넷 없이 로그아웃했던 기록이 남아 있으면 합쳐요
+      // 로그인을 잠깐 없앤 동안 게임을 연 기기에는 언제 서버와 같았는지 모르는 사본이 남아 있어요. 더하면 점수가 두 배가 되니, 점수는 많은 쪽만 남기고 차와 꾸미기는 서버 것을 써요
+      if (!localStorage.getItem(baseKey(r.id))) for (const k in here) { const a = here[k], b = r.save[k]; if (b !== undefined && !/^(up-|have-|best|gp-lap-|gp-best-|mini-|wins$|by-)/.test(k)) old.save[k] = /^(pt-|win-n-|cup-n-|gp-cup$)/.test(k) && num(a) > num(b) ? b : a; }
+      write(r.id, merge(old.sent && flat(old.sent) === flat(r.save) ? old.sent : old.save, here, r.save)); setBase(r.id, { rev:r.rev, save:r.save });
+      localStorage.setItem('jh-me', JSON.stringify({ id:r.id, name:r.name, token:r.token }));
+      location.reload(); // 차와 점수를 그 사람 것으로 다시 불러와요
+    } catch { err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'); }
+    finally { $('acGo').disabled = $('acBack').disabled = false; }
+  };
+  $('acPw').onsubmit = async e => {
+    e.preventDefault(); if ($('acPwGo').disabled) return;
+    const p_old = $('acOld').value, p_new = $('acNext').value, err = s => { $('acPwErr').textContent = s; };
+    if (p_new.length < 8) return err(WHY.pass);
+    $('acPwGo').disabled = $('acPwNo').disabled = true; err('잠깐만 기다려 주세요.');
+    try {
+      const r = await call('racing_password', { p_token:store.me.token, p_old, p_new });
+      if (r.error === 'auth') { leave(); show('door', '다시 로그인해 주세요'); return; }
+      if (r.error) return err(r.error === 'old' ? '지금 비밀번호가 달라요.' : WHY[r.error] || '잘 안 됐어요. 다시 해 주세요.');
+      weak = false; note(523); show('me'); tell('비밀번호를 바꿨어요.');
+    } catch { err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'); }
+    finally { $('acPwGo').disabled = $('acPwNo').disabled = false; }
+  };
+  $('acPwOpen').onclick = () => { note(349); show('pw'); }; $('acPwNo').onclick = () => box.close();
+  $('acGuest').onclick = () => { note(262); box.close(); };
+  $('acIn').onclick = () => { note(330); isNew = false; show('form'); };
+  $('acNew').onclick = () => { note(349); isNew = true; show('form'); };
+  $('acBack').onclick = () => show('door'); $('acShut').onclick = () => box.close();
+  $('acOut').onclick = async () => {
+    const me = store.me; $('acOut').disabled = true; tell('저장하고 나가는 중이에요.'); clearTimeout(timer);
+    await busy; await sync(); clearTimeout(timer);
+    if (flat(collect(home(me.id))) === flat(baseOf(me.id).save)) { for (const k of Object.keys(collect(home(me.id)))) localStorage.removeItem(home(me.id) + k); localStorage.removeItem(baseKey(me.id)); } // 서버에 다 올렸을 때만 이 기기에서 지워요
+    try { await call('racing_logout', { p_token:me.token }); } catch {}
+    leave(); location.reload();
+  };
+  box.onclose = () => { if (!store.me) try { localStorage.setItem('jh-guest', '1'); } catch {} }; // 그냥 닫으면 게스트예요
+  for (const ev of ['keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation()); // 글자를 쓸 때 게임 키가 눌리지 않게
+  $('acct').onclick = () => { note(392); if (store.me) { show('me'); tell(state || '저장된 기록을 확인하고 있어요.'); } else show('door'); };
+  label();
+  if (store.me) sync().then(got => { if (mode !== 'menu' || document.querySelector('dialog[open]')) return; if (got) location.reload(); else if (store.me && weak) show('pw'); }); // 바꿀 때까지 게임을 열 때마다 알려요
+  else { let seen = '1'; try { seen = localStorage.getItem('jh-guest'); } catch {} if (!seen) show('door'); }
+  return { merge, sync };
+})();
 </script>
 </body>
 </html>
