@@ -292,8 +292,8 @@ dialog button:hover { background:#ffcf66; }
 .games .row button:hover { background:#ffcf66; }
 #miniEnd { width:min(480px,92vw); }
 #miniList, #raceList { list-style:none; padding:0; margin:0 0 20px; display:grid; gap:6px; }
-#raceList { gap:5px; margin-bottom:14px; } #raceList li { padding:5px 14px; }
-#miniList li, #raceList li { display:grid; grid-template-columns:44px 1fr auto auto; gap:10px; align-items:baseline; padding:7px 14px; border-radius:10px; background:#eadcc0; font-variant-numeric:tabular-nums; }
+#raceList { gap:5px; margin-bottom:14px; } #raceList li { padding:5px 14px; } #doneBox h2, #miniList span, #raceList span { overflow-wrap:anywhere; }
+#miniList li, #raceList li { display:grid; grid-template-columns:44px minmax(0,1fr) auto auto; gap:10px; align-items:baseline; padding:7px 14px; border-radius:10px; background:#eadcc0; font-variant-numeric:tabular-nums; }
 #miniList li.me, #raceList li.me { color:var(--ivory); background:var(--ink); }
 #miniList .pt { font-weight:800; color:#b3202c; } #miniList .me .pt { color:var(--gold); }
 @media (max-height:480px) { #doneBox { width:min(640px,94vw); max-width:none; padding:12px 18px; } #doneBox h2 { margin-bottom:0; font-size:22px; } #doneBox #result { margin-bottom:6px; font-size:14px; } #raceList { grid-template-rows:repeat(3,auto); grid-auto-flow:column; grid-auto-columns:1fr; gap:4px 8px; margin-bottom:8px; } #raceList li { padding:3px 12px; font-size:15px; } #earned { grid-auto-flow:column; grid-auto-columns:1fr; margin-bottom:10px; } #earned div { padding:5px 12px; font-size:14px; line-height:1.35; } #doneBox .row { flex-wrap:nowrap; } #doneBox .row button { min-height:44px; padding:4px 16px; font-size:16px; } }
@@ -316,7 +316,7 @@ dialog button:hover { background:#ffcf66; }
 #winBox .winhead button { min-height:40px; padding:6px 14px; font-size:15px; background:#eadcc0; } #winBox .winhead button:hover { background:#dfcda9; }
 #winList, #winBest { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 #winList li { display:grid; grid-template-columns:52px minmax(0,1fr) auto; column-gap:12px; align-items:center; padding:6px 14px 6px 8px; border-radius:12px; background:#eadcc0; }
-#winList canvas { width:52px; height:59px; } #winList b, #winBest b { font-size:17px; }
+#winList canvas { width:52px; height:59px; } #winList b, #winBest b { font-size:17px; overflow-wrap:anywhere; }
 #winList span, #winBest span { display:block; font-size:14px; line-height:1.4; color:#5b4540; }
 #winList .num { text-align:right; font-weight:800; font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums; }
 #winList em { display:block; font-style:normal; font-size:13px; font-weight:800; color:#b3202c; }
@@ -9638,7 +9638,7 @@ const Net = (() => {
     result = runOut().map(o => ({ who:o.who, time:racers().find(p => p.who === o.who && (p === players[0] || p.net) && !p.done) ? null : o.time, me:o.who === me.who })); endAt = now(); send('end', { list:result }); return true;
   }
   function list() { st = 'end'; stage(); hello(); if ($('pauseBox').open) { $('pauseBox').returnValue = 'go'; $('pauseBox').close(); } return result; }
-  const pals = () => plan.seats.filter(o => o.id && o.id !== me.id).map(o => NAME[o.who]).join(', ');
+  const pals = () => plan.seats.filter(o => o.id && o.id !== me.id).map(o => o.look?.nick || NAME[o.who]).join(', ');
   // 경주는 함께 달리는 중이라 멈출 수 없어요. 나갈지만 물어봐요
   function hold() { clearKeys(); if (document.hidden || !document.hasFocus() || document.querySelector('dialog[open]')) return; $('pt').textContent = '경주에서 나갈까요?'; $('pauseBox').returnValue = ''; $('pauseBox').showModal(); }
 
@@ -9656,18 +9656,19 @@ const Net = (() => {
   return { get on() { return !!plan; }, get st() { return st; }, get code() { return code; }, get host() { return boss(); }, get mates() { return [...mates.values()]; }, far, follow, beat, use, gone, over, list, grid, gather, off, room, leave, undress, hold, pals };
 })();
 // ───────── 우승 기록 ─────────
-// 이긴 경기마다 {w: 이긴 사람, t: 때, g: 경기, s: 기록, o: 상대나 우리 편, r: 새 기록인지}를 남겨요
+// 이긴 경기마다 {w: 이긴 사람, t: 때, g: 경기, s: 기록, o: 상대나 우리 편, r: 새 기록인지, n: 로그인한 사람이 몰았으면 별명}을 남겨요
 const Wins = (() => {
   const GAMES = { run:'가족 달리기 시합', tug:'줄다리기', fly:'종이비행기 멀리 던지기', burger:'햄버거 순서대로 만들기', mart:'이마트 계산대 놀이', air:'비행기 별 따기', 'gp-harbor':'지중해 항구 그랑프리', 'gp-alps':'알프스 숲 그랑프리', 'gp-night':'나이트 시티 그랑프리', 'gp-desert':'이집트 사막 그랑프리', 'gp-cup':'월드 챔피언십' }, KEEP = 500, PAGE = 8;
   const read = (k, d) => { try { return JSON.parse(store.get(k, '')) ?? d; } catch { return d; } };
   const list = () => { const a = read('wins', []); return Array.isArray(a) ? a.filter(e => e && NAME[e.w] && titleOf(e.g) && e.t > 0) : []; };
   const titleOf = g => COURSES[g]?.name || GAMES[g] || CUPS[String(g).slice(4)]?.name, countOf = w => Math.max(0, parseInt(store.get('win-n-' + w, '0')) || 0);
   const keyOf = g => COURSES[g]?.best || 'mini-' + g;
+  const nick = w => store.me && w === store.get('mine', 'jh') ? { n:store.me.name } : {}, nameOf = e => typeof e.n === 'string' && e.n || NAME[e.w]; // 별명이 없는 기록은 가족 이름으로 보여 줘요
   function add(w, g, s, o = '', r = false) {
-    const a = list(); a.unshift({ w, t:Date.now(), g, s, o, r }); a.length = Math.min(a.length, KEEP);
+    const a = list(); a.unshift({ w, t:Date.now(), g, s, o, r, ...nick(w) }); a.length = Math.min(a.length, KEEP);
     store.set('wins', JSON.stringify(a)); store.set('win-n-' + w, countOf(w) + 1);
   }
-  const best = (w, g) => store.set('by-' + keyOf(g), JSON.stringify({ w, t:Date.now() })); // 최고 기록의 주인공
+  const best = (w, g) => store.set('by-' + keyOf(g), JSON.stringify({ w, t:Date.now(), ...nick(w) })); // 최고 기록의 주인공
   const day = t => { const d = new Date(t), n = new Date(), ago = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return ago === 0 ? '오늘' : ago === 1 ? '어제' : `${d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const when = t => day(t) + ' ' + new Date(t).toLocaleTimeString('ko-KR', { hour:'numeric', minute:'2-digit' });
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -9683,13 +9684,13 @@ const Wins = (() => {
     }));
     $('winTitle').textContent = who ? NAME[who] + '의 지난 우승' : '지난 우승'; $('winAll').hidden = !who;
     $('winList').replaceChildren(...some.slice(0, shown).map(e => {
-      const li = make('li'), mid = make('div'), end = make('div', e.s, 'num'); mid.append(make('b', NAME[e.w] + ' 우승'), make('span', titleOf(e.g) + (e.o ? ', ' + e.o : '')), make('span', when(e.t))); if (e.r) end.append(make('em', '새 기록')); li.append(photo(e.w, 52), mid, end); return li;
+      const li = make('li'), mid = make('div'), end = make('div', e.s, 'num'); mid.append(make('b', nameOf(e) + ' 우승'), make('span', (e.n ? NAME[e.w] + ', ' : '') + titleOf(e.g) + (e.o ? ', ' + e.o : '')), make('span', when(e.t))); if (e.r) end.append(make('em', '새 기록')); li.append(photo(e.w, 52), mid, end); return li;
     }));
     if (!some.length) $('winList').append(make('li', who ? `${NAME[who]}의 우승은 아직 없어요. 다음 경주에서 도전해 봐요!` : '아직 남은 우승이 없어요. 자동차 경주나 미니 게임에서 이기면 누가, 언제 이겼는지 여기에 남아요.', 'none'));
     $('winMore').hidden = some.length <= shown;
     $('winBest').replaceChildren(...[...Object.keys(COURSES), 'run', 'fly', 'burger', 'mart', 'air'].map(g => {
       const v = parseFloat(store.get(keyOf(g), '')) || 0, by = read('by-' + keyOf(g), null), li = make('li', '', v ? '' : 'blank'), l = make('div');
-      l.append(make('b', titleOf(g))); if (v) l.append(make('span', by && NAME[by.w] ? `${NAME[by.w]}, ${day(by.t)}` : '예전에 세운 기록'));
+      l.append(make('b', titleOf(g))); if (v) l.append(make('span', by && NAME[by.w] ? `${nameOf(by)}, ${day(by.t)}` : '예전에 세운 기록'));
       li.append(l, make('div', !v ? '아직 없어요' : COURSES[g] ? fmt(v) : g === 'fly' ? v.toFixed(1) + 'm' : g === 'air' ? v + '점' : v.toFixed(2) + '초', 'num')); return li;
     }));
   }
@@ -9831,8 +9832,8 @@ const Cup = (() => {
   function go() { setCourse(c.list[c.round]); startRace(c.who); }
   function score(list, record) { // 결과 창의 표를 컵 점수표로 바꿔요
     if (!c) return; list.forEach((o, i) => c.got[o.who].push(o.time === null ? 0 : i + 1)); const all = order(), lead = all[0];
-    $('result').textContent = (record ? '새로운 최고 기록! ' : '') + (last() ? '세 코스를 모두 달렸어요. 누가 우승했을까요?' : `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}. 지금 1위는 ${NAME[lead]}, ${sum(lead)}점!`);
-    $('raceList').replaceChildren(...all.map((w, i) => { const li = make('li', '', c.who.includes(w) ? 'me' : ''), n = c.got[w].at(-1); li.append(make('span', i + 1 + '위'), make('span', NAME[w]), make('small', n ? `이번 ${n}등 +${PTS[n - 1]}` : '완주 못 함'), make('b', sum(w) + '점')); return li; }));
+    $('result').textContent = (record ? '새로운 최고 기록! ' : '') + (last() ? '세 코스를 모두 달렸어요. 누가 우승했을까요?' : `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}. 지금 1위는 ${tagName(lead)}, ${sum(lead)}점!`);
+    $('raceList').replaceChildren(...all.map((w, i) => { const li = make('li', '', c.who.includes(w) ? 'me' : ''), n = c.got[w].at(-1); li.append(make('span', i + 1 + '위'), make('span', tagName(w)), make('small', n ? `이번 ${n}등 +${PTS[n - 1]}` : '완주 못 함'), make('b', sum(w) + '점')); return li; }));
   }
   function next(v) {
     if (v === 'menu') return toMenu();
@@ -9857,12 +9858,12 @@ function finish() {
   if (record) { store.set(course.best, a.time.toFixed(2)); Wins.best(a.who, id); }
   if (top) Wins.add(first.who, id, fmt(first.time), b ? pals + ' 둘이 경주' : Net.on ? '인터넷 대전, 상대 ' + Net.pals() : '혼자 달리기', record);
   for (const p of players) award(p, placeOf(p), record);
-  $('dt').textContent = `${NAME[first.who]} ${at}등!`;
+  $('dt').textContent = `${tagName(first.who)} ${at}등!`;
   if (b) { // 두 사람끼리의 승부도 따로 세요
     if (Math.round(a.time * 100) !== Math.round(b.time * 100)) wins[first.who]++;
-    $('result').textContent = `둘의 대결은 지금까지 ${NAME[a.who]} ${wins[a.who]}승, ${NAME[b.who]} ${wins[b.who]}승`;
+    $('result').textContent = `둘의 대결은 지금까지 ${tagName(a.who)} ${wins[a.who]}승, ${tagName(b.who)} ${wins[b.who]}승`;
   } else $('result').textContent = !a.done ? '시간이 다 되어 경주를 마쳤어요. 다음에는 끝까지 달려 봐요!' : record ? '새로운 최고 기록이에요!' : `최고 기록은 ${fmt(old)}예요.`;
-  $('raceList').replaceChildren(...list.map((o, i) => { const li = document.createElement('li'); if (o.me) li.className = 'me'; for (const s of [i + 1 + '등', NAME[o.who], o.time === null ? '완주 못 함' : fmt(o.time)]) { const e = document.createElement('span'); e.textContent = s; li.append(e); } return li; }));
+  $('raceList').replaceChildren(...list.map((o, i) => { const li = document.createElement('li'); if (o.me) li.className = 'me'; for (const s of [i + 1 + '등', tagName(o.who), o.time === null ? '완주 못 함' : fmt(o.time)]) { const e = document.createElement('span'); e.textContent = s; li.append(e); } return li; }));
   // [축하할 사람, 큰 글씨, 작은 글씨, 1등인지]
   const cheer = [first.who, (b ? NAME[first.who] + ' ' : '') + at + '등!', Cup.score(list, record) || record ? `새로운 최고 기록! 축하해요, ${NAME[a.who]}!` : b ? '둘 다 정말 잘 달렸어요!' : top ? `축하해요, ${NAME[a.who]}!` : `끝까지 정말 잘 달렸어요, ${NAME[a.who]}!`, top];
   document.querySelector('#doneBox [value=again]').textContent = Net.on ? '대기실로' : Cup.on() ? Cup.nextText() : '다시 달리기';
@@ -10783,7 +10784,7 @@ const Mini = (() => {
     $('me').textContent = title; $('miniNote').textContent = info; $('miniList').replaceChildren(...rows.map(o => {
       if (o.pt) store.set('pt-' + o.who, pointsOf(o.who) + o.pt);
       const li = document.createElement('li'); if (o.me) li.className = 'me';
-      for (const [s, c] of [[o.no], [o.name || NAME[o.who]], [o.info], [o.pt ? `+${o.pt}점` : '', 'pt']]) { const e = document.createElement('span'); e.textContent = s; if (c) e.className = c; li.append(e); } return li;
+      for (const [s, c] of [[o.no], [o.name || tagName(o.who)], [o.info], [o.pt ? `+${o.pt}점` : '', 'pt']]) { const e = document.createElement('span'); e.textContent = s; if (c) e.className = c; li.append(e); } return li;
     }));
     const wait = at > 3 ? 900 : Party.start(star, title, sub, won); // 4등부터는 축하 장면 없이 결과만
     setTimeout(() => { if (my !== turn) return; doneAt = performance.now(); $('miniEnd').returnValue = ''; $('miniEnd').showModal(); Party.settle(); }, wait);
@@ -12135,7 +12136,7 @@ void main(){ int m=int(vM+.5); if(uHat>.5&&m==3&&vB>1.9&&vB<2.1) discard; vec3 V
   let slow = 0; function tuneUp(dt) { // 기기가 힘들어하면 선명도와 효과를 조금씩 낮춰요
     if (dt > .09) { if (document.hidden || !document.hasFocus() || ++slow < 14) return; slow = 0; avg = .03; } else slow = 0; avg += (dt - avg) * .04; if (stT < 1 && st === 'intro') return; if (avg > .0215) { avg = 1 / 60; if (scale > .72) scale *= .86; else if (level < 3) { level++; if (level === 1) scale = Math.max(.55, scale * .9); } else scale = Math.max(.42, scale * .9); } }
   async function start(trackId, by, difficulty, champ) {
-    phoneReady(); const my = ++turn; who = by; lvl = LEVEL[difficulty] || LEVEL.pro; season = champ; mode = 'gp'; st = 'load'; keys = {}; cancelAnimationFrame(raf); cancelAnimationFrame(id); $('hero').hidden = true; document.querySelector('.ui').hidden = true; $('race').hidden = true; City.hide(); box.hidden = false; box.className = ''; document.activeElement?.blur(); $('gpLamps').className = ''; $('gpMsg').classList.remove('on'); $('gpLoad').hidden = false; const d = TRACKS[trackId]; $('gpLoad').querySelector('b').textContent = d.name; $('gpLoad').querySelector('span').textContent = '서킷을 준비하고 있어요';
+    store.set('mine', by); showTags(); phoneReady(); const my = ++turn; who = by; lvl = LEVEL[difficulty] || LEVEL.pro; season = champ; mode = 'gp'; st = 'load'; keys = {}; cancelAnimationFrame(raf); cancelAnimationFrame(id); $('hero').hidden = true; document.querySelector('.ui').hidden = true; $('race').hidden = true; City.hide(); box.hidden = false; box.className = ''; document.activeElement?.blur(); $('gpLamps').className = ''; $('gpMsg').classList.remove('on'); $('gpLoad').hidden = false; const d = TRACKS[trackId]; $('gpLoad').querySelector('b').textContent = d.name; $('gpLoad').querySelector('span').textContent = '서킷을 준비하고 있어요';
     const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(60); if (my !== turn) return; try { if (!init()) throw new Error('WebGL2 없음'); if (!T || T.id !== trackId) { T = makeTrack(trackId); await nap(20); if (my !== turn) return; const w = makeWorld(T); if (world) for (const q of world) { gl.deleteVertexArray(q.vao); gl.deleteBuffer(q.b); gl.deleteBuffer(q.e); } world = w.map(q => upload(q)); } lineUp(); if (audio && $('sound').checked) crowd(); }
     catch (e) { console.error(e); T = null; toMenu(); $('gpNo').showModal(); return; }
     await nap(30); if (my !== turn) return; order = [...cars]; buildHud(); parts = []; marks = []; tipAt = 0; sh1At = null; prevVP = null; faceN = 0; guide = !!lvl.guide; raceT = time = stT = 0; lastRank = 0; finalAt = 0; tv = null; msg = ['', 0]; hitAt = 0; shake = 0; avg = 1 / 60; fade = 0; $('gpTitle').querySelector('small').textContent = champ ? `월드 챔피언십 ${champ.round + 1} / ${ROUNDS.length} 라운드` : `월드 그랑프리, ${lvl.name}`; $('gpTitle').querySelector('b').textContent = d.name; $('gpTitle').querySelector('span').textContent = `${d.place}. ${(T.L / 1000).toFixed(2)}km, ${LAPN}바퀴`;
@@ -12447,7 +12448,9 @@ function askWho(n, game = '') {
   box.returnValue = ''; box.showModal();
 }
 // 로그인한 사람이 모는 카트(둘이면 1번 선수)의 이름표에 별명을 써요. 인터넷 대전에서는 다른 사람 별명도 받아서 써요
-function showTags(others = {}) { const w = store.get('mine', 'jh'); G3?.names(store.me ? { ...others, [NAME[w] ? w : 'jh']:store.me.name } : others); }
+var tagNow; // 지금 별명을 단 사람 { 사람: 별명 }
+function showTags(others = {}) { const w = store.get('mine', 'jh'); tagNow = store.me ? { ...others, [NAME[w] ? w : 'jh']:store.me.name } : others; G3?.names(tagNow); }
+function tagName(w) { return tagNow?.[w] || NAME[w]; } // 순위표에 쓰는 이름
 showTags();
 const goWith = who => { store.set('mine', who[0]); showTags(); return miniPick ? Mini.start(miniPick, who) : askCourse(who); };
 $('duo').onclick = () => { note(262); askWho(2); };
