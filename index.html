@@ -454,7 +454,7 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 #acct { position:fixed; top:72px; right:18px; z-index:2; display:flex; align-items:center; gap:10px; max-width:min(240px,46vw); min-height:44px; padding:8px 16px; border:0; font-size:15px; font-weight:600; color:#fff; background:linear-gradient(100deg,#142052e0,#1d2f78c8); box-shadow:inset 0 0 0 1.5px #8fb4ff52; }
 #acct:hover { background:#2a5fdc; } #acct svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; } #acct span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (max-aspect-ratio:1/1) { #acct { top:18px; right:auto; left:18px; padding:8px 12px; } }
-#acctBox { max-height:94vh; overflow:auto; } #acctBox h2 { margin-bottom:8px; } #acctBox p { margin-bottom:16px; }
+#acctBox { max-height:94vh; overflow:auto; } #acctBox h2 { margin-bottom:8px; overflow-wrap:anywhere; } #acctBox p { margin-bottom:16px; }
 #acctBox button { width:100%; margin-bottom:10px; } #acctBox .plain { background:#eadcc0; } #acctBox .plain:hover { background:#dfcda9; } #acctBox button:disabled { opacity:.5; cursor:default; }
 #acctBox label.fld { display:block; margin-bottom:14px; font-weight:700; } #acctBox label.fld input { display:block; width:100%; height:50px; margin-top:6px; padding:0 14px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:18px; }
 #acctBox label.fld small { display:block; margin-top:5px; font-size:14px; font-weight:500; } #acctKeep { display:flex; align-items:center; gap:10px; margin-bottom:14px; line-height:1.4; } #acctKeep input { flex:none; }
@@ -1147,7 +1147,7 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
     <button type="button" id="acNew" class="plain">새로 가입하기</button>
   </div>
   <form id="acForm" hidden>
-    <label class="fld">별명<input id="acName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="10" required><small id="acNameTip">한글, 영어, 숫자로 두 글자에서 열 글자. 진짜 이름은 쓰지 마세요.</small></label>
+    <label class="fld">별명<input id="acName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small id="acNameTip">한글, 영어, 숫자로 두 글자에서 스무 글자. 진짜 이름은 쓰지 마세요.</small></label>
     <label class="fld">비밀번호<input id="acPass" type="password" maxlength="64" required><small id="acPassTip">여섯 글자 이상. 잊어버리면 스스로 되찾을 수 없으니 꼭 적어 두세요.</small></label>
     <label id="acctKeep"><input type="checkbox" id="acKeep" checked>이 기기에서 게스트로 모은 점수와 기록 가져오기</label>
     <p class="err" id="acErr" role="alert"></p>
@@ -12002,11 +12002,11 @@ const Acct = (() => {
   }
   const label = () => { $('acct').lastElementChild.textContent = store.me ? store.me.name : '로그인'; };
   function leave() { store.me = null; localStorage.removeItem('jh-me'); localStorage.removeItem('jh-guest'); label(); }
-  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 열 글자까지 쓸 수 있어요.', pass:'비밀번호는 여섯 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
+  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 스무 글자까지 쓸 수 있어요.', pass:'비밀번호는 여섯 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
   $('acForm').onsubmit = async e => {
     e.preventDefault(); if ($('acGo').disabled) return;
     const p_name = $('acName').value.trim(), p_pass = $('acPass').value, err = s => { $('acErr').textContent = s; };
-    if (isNew && !/^[가-힣A-Za-z0-9]{2,10}$/.test(p_name.normalize('NFC'))) return err(WHY.name);
+    if (isNew && !/^[가-힣A-Za-z0-9]{2,20}$/.test(p_name.normalize('NFC'))) return err(WHY.name);
     if (isNew && p_pass.length < 6) return err(WHY.pass);
     $('acGo').disabled = $('acBack').disabled = true; err('잠깐만 기다려 주세요.');
     try {
