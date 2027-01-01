@@ -260,6 +260,16 @@ dialog button:hover { background:#ffcf66; }
 /* 완주 축하 */
 #party { position:fixed; inset:0; z-index:4; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:none; pointer-events:none; }
 #doneBox.plain::backdrop { background:#0008 !important; } #doneBox::backdrop { background:none; } /* 폭죽이 밝게 보이게, 어둡게 하는 건 축하 그림이 맡아요 */
+/* 가족 컵 */
+.cups { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px; } .cups button { padding:11px 12px; font-size:18px; line-height:1.3; text-align:left; color:var(--ivory); background:#8e1f2b; } .cups button:hover { background:#a92a38; } .cups small { display:block; margin-top:3px; font-size:13px; font-weight:500; opacity:.9; }
+#courseBox h3 { margin:0 0 9px; font-size:16px; } #courseBox h3 small { font-weight:500; opacity:.75; }
+#cupBox { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border-radius:0; overflow:hidden; color:#fff; background:#120a2a; } #cupBox::backdrop { background:#120a2a; }
+#cupView { position:absolute; inset:0; width:100%; height:100%; } #cupBox form { position:relative; display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom)); text-align:center; pointer-events:none; } #cupFoot { pointer-events:auto; }
+#cupT { margin:0; font-size:min(9vh,8.5vw); font-weight:900; line-height:1.15; color:#ffd34f; text-shadow:0 3px 0 #741019,0 0 22px #ffb84a88; } #cupNote { margin:0; min-height:1.5em; font-size:min(4.6vh,20px); font-weight:700; text-shadow:0 2px 6px #000; }
+#cupFoot { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 18px; } #cupFoot[hidden] { display:none; } #cupFoot .row { justify-content:center; margin:0; } #cupBonus { margin:0; font-size:18px; font-weight:800; color:#ffe27a; text-shadow:0 2px 6px #000; }
+@media (max-width:559px) { #cupFoot .row button { padding:12px 14px; font-size:16px; } }
+@media (max-height:480px) and (min-width:560px) { #cupBox form { padding-top:8px; padding-bottom:8px; } #cupBox form > div:first-child { display:flex; justify-content:center; align-items:center; gap:14px; } #cupT { font-size:28px; } #cupNote { font-size:16px; } #cupFoot .row button { padding:9px 16px; font-size:16px; } }
+@media (max-width:559px) { .cups { grid-template-columns:1fr 1fr; } .cups button { font-size:16px; padding:9px 10px; } .cups small { font-size:12px; } }
 #race.over, #race.over ~ #ctrl { visibility:hidden; }
 /* 미니 게임 */
 #mini { position:fixed; inset:0; background:#7cc4ec; }
@@ -1301,6 +1311,9 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
 <dialog id="courseBox" aria-labelledby="ct"><form method="dialog">
   <h2 id="ct">어느 코스를 달릴까요?</h2>
   <fieldset class="types pickers" id="levels"><legend>난이도</legend></fieldset>
+  <h3>가족 컵 <small>세 코스를 이어 달려 점수를 모아요</small></h3>
+  <div class="cups"></div>
+  <h3>한 코스만 달리기</h3>
   <div class="course">
     <button value="volcano" autofocus>화산 용암 탐험<small>용암 강과 수정 동굴을 지나, 떨어지는 돌을 피해 용암 축제로</small></button>
     <button value="ant">개미만 해진 우리 집<small>식탁 위와 소파 밑, 싱크대를 지나 커다란 고양이의 방으로</small></button>
@@ -1437,6 +1450,11 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
   <ol id="raceList"></ol>
   <div id="earned"></div>
   <div class="row"><button value="again">다시 달리기</button><button value="garage">차고로</button><button value="menu">시작화면으로</button></div></form></dialog>
+
+<!-- 가족 컵 시상식 -->
+<dialog id="cupBox" aria-labelledby="cupT"><canvas id="cupView" aria-hidden="true"></canvas><form method="dialog">
+  <div><h2 id="cupT"></h2><p id="cupNote" role="status"></p></div>
+  <div id="cupFoot" hidden><p id="cupBonus"></p><div class="row"><button value="again">한 번 더</button><button value="other">다른 컵</button><button value="menu">시작화면으로</button></div></div></form></dialog>
 
 <!-- 월드 그랑프리 -->
 <dialog id="gpBox" aria-labelledby="gpT"><form method="dialog">
@@ -1662,7 +1680,7 @@ function playBand(song, n, t, d) {
 function bgmTick() {
   if (audio && band.state === 'found') tuneBand();
   const ready = audio?.state === 'running' && $('music').checked && !document.hidden && (band.state === 'ready' || band.state === 'none');
-  const want = !ready ? '' : mode === 'race' || (mode === 'mini' && Mini.tune() === 'race') ? 'race' : mode === 'menu' || (mode === 'mini' && Mini.tune() === 'menu') || (mode === 'done' && $('doneBox').open) ? ($('gpBox').open ? '' : 'menu') : ''; // 축하 팡파르가 울릴 때는 음악이 기다려요
+  const want = !ready ? '' : mode === 'race' || (mode === 'mini' && Mini.tune() === 'race') ? 'race' : mode === 'menu' || (mode === 'mini' && Mini.tune() === 'menu') || (mode === 'done' && ($('doneBox').open || $('cupBox').open)) ? ($('gpBox').open ? '' : 'menu') : ''; // 축하 팡파르가 울릴 때는 음악이 기다려요
   if (want !== bgm.now) {
     if (bgm.bus) { // 앞의 곡은 부드럽게 줄여요
       const old = bgm.bus; old.gain.setTargetAtTime(0, audio.currentTime, .05); setTimeout(() => old.disconnect(), 400);
@@ -9311,7 +9329,7 @@ const Wins = (() => {
   const GAMES = { run:'가족 달리기 시합', tug:'줄다리기', fly:'종이비행기 멀리 던지기', burger:'햄버거 순서대로 만들기', mart:'이마트 계산대 놀이', air:'비행기 별 따기', 'gp-harbor':'지중해 항구 그랑프리', 'gp-alps':'알프스 숲 그랑프리', 'gp-night':'나이트 시티 그랑프리', 'gp-desert':'이집트 사막 그랑프리', 'gp-cup':'월드 챔피언십' }, KEEP = 500, PAGE = 8;
   const read = (k, d) => { try { return JSON.parse(store.get(k, '')) ?? d; } catch { return d; } };
   const list = () => { const a = read('wins', []); return Array.isArray(a) ? a.filter(e => e && NAME[e.w] && titleOf(e.g) && e.t > 0) : []; };
-  const titleOf = g => COURSES[g]?.name || GAMES[g], countOf = w => Math.max(0, parseInt(store.get('win-n-' + w, '0')) || 0);
+  const titleOf = g => COURSES[g]?.name || GAMES[g] || CUPS[String(g).slice(4)]?.name, countOf = w => Math.max(0, parseInt(store.get('win-n-' + w, '0')) || 0);
   const keyOf = g => COURSES[g]?.best || 'mini-' + g;
   function add(w, g, s, o = '', r = false) {
     const a = list(); a.unshift({ w, t:Date.now(), g, s, o, r }); a.length = Math.min(a.length, KEEP);
@@ -9329,7 +9347,7 @@ const Wins = (() => {
     $('winRank').replaceChildren(...[...WHO].sort((a, b) => n[b] - n[a]).map(w => {
       const b = make('button', '', top && n[w] === top ? 'king' : ''); b.type = 'button'; b.dataset.who = w; b.setAttribute('aria-pressed', who === w);
       if (top && n[w] === top) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.500 7 11l5-7.500L17 11l5-4.500L20 19H4z"/></svg>';
-      b.append(photo(w, 104), make('span', NAME[w]), make('b', n[w] + '승')); b.onclick = () => { who = who === w ? '' : w; shown = PAGE; note(440); show(); $('winRank').querySelector(`[data-who=${w}]`).focus(); }; return b;
+      b.append(photo(w, 104), make('span', NAME[w]), make('b', n[w] + '승')); { const cups = parseInt(store.get('cup-n-' + w, '0')) || 0; if (cups) b.append(make('small', `컵 ${cups}개`)); } b.onclick = () => { who = who === w ? '' : w; shown = PAGE; note(440); show(); $('winRank').querySelector(`[data-who=${w}]`).focus(); }; return b;
     }));
     $('winTitle').textContent = who ? NAME[who] + '의 지난 우승' : '지난 우승'; $('winAll').hidden = !who;
     $('winList').replaceChildren(...some.slice(0, shown).map(e => {
@@ -9346,7 +9364,157 @@ const Wins = (() => {
   $('winAll').onclick = () => { who = ''; shown = PAGE; show(); $('winRank').firstChild.focus(); };
   $('winMore').onclick = () => { shown += PAGE; show(); if ($('winMore').hidden) document.querySelector('.winfoot button').focus(); };
   const kings = () => { const top = Math.max(...WHO.map(countOf)); return { top, who:WHO.filter(w => top && countOf(w) === top) }; }; // 지금 1등인 사람들
-  return { add, best, countOf, kings, open() { who = ''; shown = PAGE; show(); $('winBox').showModal(); $('winBox').scrollTop = 0; } };
+  return { add, best, countOf, kings, photo, open() { who = ''; shown = PAGE; show(); $('winBox').showModal(); $('winBox').scrollTop = 0; } };
+})();
+// ───────── 가족 컵: 세 코스를 이어 달려 점수를 합쳐요 ─────────
+const CUPS = { // list가 없으면 달릴 때마다 코스를 새로 뽑아요
+  town:  { name:'우리 동네 컵', info:'왕십리, 청라, 운동회', list:['wang', 'cheongna', 'gaeul'] },
+  korea: { name:'대한민국 컵', info:'부산, 제주, 한양', list:['busan', 'jeju', 'joseon'] },
+  wild:  { name:'모험 컵', info:'공룡, 해적, 화산', list:['dino', 'pirate', 'volcano'] },
+  dream: { name:'꿈나라 컵', info:'과자, 장난감, 구름', list:['candy', 'toy', 'cloud'] },
+  star:  { name:'별빛 탐험 컵', info:'바다, 로봇, 우주', list:['ocean', 'robo', 'space'] },
+  mix:   { name:'깜짝 컵', info:'어떤 코스가 나올까?' }
+};
+// ───────── 가족 컵 시상식: 식구들이 차에서 내려 시상대에 올라요 ─────────
+const Podium = (() => {
+  const k = $('cupView'), g = k.getContext('2d'), box = $('cupBox'), FW = 480, FH = 558, SOLE = .135, film = new Map();
+  const SIZE = { jh:.84, yj:.95, gp:1, gm:.93, ju:1.04, un:1.04 }, IN = [4.7, 1.9, .7], CUP = 5.7, END = 7.2; // IN: 1, 2, 3위가 올라오는 때(초)
+  const cl = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v), wave = (i, n) => Math.sin(i / n * TAU);
+  const POSE = {
+    cheer:[8, i => ({ yaw:wave(i, 8) * .12, arms:[[2.2 + wave(i, 8) * .3, 0, 0], [2.2 - wave(i, 8) * .3, 0, 0]] })],
+    hello:[8, i => ({ yaw:.12, arms:[[.16, 0, 0], [2.25 + wave(i, 8) * .38, 0, 0]] })],
+    clap:[4, i => ({ yaw:0, arms:[[0, 1.25, .4 + (i & 1) * .3], [0, 1.25, .4 + (i & 1) * .3]] })],
+    lift:[8, i => ({ yaw:wave(i, 8) * .1, arms:[[2.72 + wave(i, 8) * .05, 0, 0], [2.72 - wave(i, 8) * .05, 0, 0]] })],
+    hop:[1, () => ({ yaw:0, arms:[[1.9, 0, 0], [1.9, 0, 0]], legs:[.6, -.6] })]
+  };
+  let on = false, id = 0, was = 0, T = 0, W = 0, H = 0, back = null, list = [], done = false, said = 0, drum = 0, sparks = [], paper = [], nextBurst = 0, text = [], plan = null;
+  function doll(who, pose, t) { // 자세마다 한 번만 3D로 찍어 두고 다시 써요
+    if (!G3) return Wins.photo(who, FW / 2);
+    const [n, f] = POSE[pose], i = Math.floor(t) % n, key = who + pose + i; let p = film.get(key);
+    if (!p) {
+      const q = f(i); G3.shoot(who, FW, FH, { yaw:q.yaw || 0, eye:[0, 3, 12], aim:[0, 1.9, 0], wide:4.4, limbs:{ arms:q.arms, legs:q.legs || [0, 0], air:true } });
+      p = document.createElement('canvas'); p.width = FW; p.height = FH; p.getContext('2d').drawImage(G3.glc, 0, 0, FW, FH, 0, 0, FW, FH); film.set(key, p);
+    }
+    return p;
+  }
+  function person(who, pose, t, x, foot, h, up = 0) {
+    h *= SIZE[who]; g.fillStyle = '#0005'; g.beginPath(); g.ellipse(x, foot, h * .2, h * .035, 0, 0, TAU); g.fill();
+    g.drawImage(doll(who, pose, t), -h * FW / FH / 2 + x, foot - up - h * (1 - SOLE), h * FW / FH, h);
+  }
+  const font = (px, w = 900) => g.font = `${w} ${px}px ${getComputedStyle(document.body).fontFamily}`;
+  function label(s, x, y, px, col, max = 1e9) { font(px); px *= Math.min(1, max / g.measureText(s).width); font(px); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); }
+  function trophy(x, y, s) { // y: 받침 바닥, s: 높이
+    g.save(); g.translate(x, y); g.scale(s, s); const gold = g.createLinearGradient(-.34, 0, .34, 0); [[0, '#b36b08'], [.25, '#ffe98f'], [.5, '#ffc42e'], [.75, '#fff3b8'], [1, '#a85f05']].forEach(v => gold.addColorStop(...v));
+    g.strokeStyle = '#e39a14'; g.lineWidth = .06; for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * .31, -.72, .13, .16, 0, 0, TAU); g.stroke(); }
+    g.fillStyle = '#5a2410'; g.beginPath(); g.roundRect(-.24, -.13, .48, .13, .03); g.fill(); g.fillStyle = gold; g.beginPath(); g.roundRect(-.17, -.2, .34, .08, .03); g.fill(); g.fillRect(-.045, -.42, .09, .24);
+    g.beginPath(); g.moveTo(-.34, -.96); g.lineTo(.34, -.96); g.bezierCurveTo(.33, -.55, .16, -.38, 0, -.38); g.bezierCurveTo(-.16, -.38, -.33, -.55, -.34, -.96); g.fill();
+    g.fillStyle = '#ffeaa0'; g.beginPath(); g.ellipse(0, -.96, .34, .05, 0, 0, TAU); g.fill();
+    g.fillStyle = '#c0392b'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .06 : .13; g.lineTo(Math.cos(a) * r, -.7 + Math.sin(a) * r); } g.fill(); g.restore();
+  }
+  function medal(x, y, r, col) { g.strokeStyle = '#d3121e'; g.lineWidth = r * .55; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x - r * 1.1, y - r * 2.2); g.lineTo(x, y - r * .5); g.lineTo(x + r * 1.1, y - r * 2.2); g.stroke(); g.fillStyle = col; g.strokeStyle = '#fff9'; g.lineWidth = r * .2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke(); }
+  function lay() { // 화면 크기에 맞춘 자리
+    const wide = W > H * 1.05, bw = wide ? Math.min(W * .17, H * .36) : W * .295, floor = wide ? Math.min(H * .8, H * .97 - 92) : H * .66, tall = [H * (wide ? .18 : .17), H * (wide ? .14 : .115), H * (wide ? .095 : .08)], head = $('cupNote').getBoundingClientRect().bottom, ph = Math.min(H * (wide ? .36 : .26), bw * (wide ? 1.5 : 1.42), (floor - tall[0] - bw * .045 - head) / 1.3); // 우승컵이 위쪽 글자에 닿지 않게
+    return { wide, bw, ph, floor, tall, x:[W / 2, W / 2 - bw * 1.03, W / 2 + bw * 1.03] };
+  }
+  function scenery(L) { // 밤의 경기장, 관중, 무대 바닥은 한 번만 그려 둬요
+    const old = back; back = old || document.createElement('canvas'); back.width = k.width; back.height = k.height; const b = back.getContext('2d'), d = k.width / W; b.setTransform(d, 0, 0, d, 0, 0);
+    const sky = b.createLinearGradient(0, 0, 0, L.floor); sky.addColorStop(0, '#150b33'); sky.addColorStop(.6, '#41206b'); sky.addColorStop(1, '#8a3a7c'); b.fillStyle = sky; b.fillRect(0, 0, W, H);
+    const s = Math.max(9, H * .024); for (let r = 0; r < 7; r++) { const y = L.floor - H * .3 + r * H * .042, n = Math.ceil(W / (s * 2.1)) + 1; for (let i = 0; i < n; i++) { const q = rnd(i + r * 91), x = (i + (r % 2) / 2) * s * 2.1; b.fillStyle = `hsl(${q * 360} 45% ${20 + r * 3}%)`; b.beginPath(); b.roundRect(x - s * .8, y + s * .5, s * 1.6, s * 2.4, s * .6); b.fill(); b.fillStyle = `hsl(25 45% ${34 + r * 4}%)`; b.beginPath(); b.arc(x, y, s * .58, 0, TAU); b.fill(); } }
+    const f = b.createLinearGradient(0, L.floor - H * .05, 0, H); f.addColorStop(0, '#5b2a86'); f.addColorStop(.25, '#3a1a63'); f.addColorStop(1, '#170a30'); b.fillStyle = f; b.beginPath(); b.moveTo(0, L.floor - H * .025); b.quadraticCurveTo(W / 2, L.floor - H * .075, W, L.floor - H * .025); b.lineTo(W, H); b.lineTo(0, H); b.fill();
+    b.strokeStyle = '#ffd34f'; b.lineWidth = Math.max(2, H * .006); b.beginPath(); b.moveTo(0, L.floor - H * .025); b.quadraticCurveTo(W / 2, L.floor - H * .075, W, L.floor - H * .025); b.stroke();
+    b.fillStyle = '#b3152a'; b.beginPath(); b.moveTo(W / 2 - L.bw * .45, L.floor); b.lineTo(W / 2 + L.bw * .45, L.floor); b.lineTo(W / 2 + L.bw * .8, H); b.lineTo(W / 2 - L.bw * .8, H); b.fill(); // 붉은 융단
+  }
+  function paint(moving) {
+    const d = Math.min(devicePixelRatio || 1, 1.5), w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, kw = Math.round(w * d), kh = Math.round(h * d);
+    W = w; H = h; if (k.width !== kw || k.height !== kh || !back) { k.width = kw; k.height = kh; plan = lay(); scenery(plan); } const L = plan;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(back, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+    const t = T, roll = t > 3 && t < IN[0], star = list[0];
+    g.globalCompositeOperation = 'lighter'; // 조명: 북소리가 울릴 때는 두리번거리다가 우승자를 비춰요
+    for (let i = 0; i < 6; i++) {
+      const x0 = W * (i + .5) / 6, find = ease(cl((t - IN[0] + .25) / .4)), x1 = W / 2 + (x0 - W / 2) * .6 * (1 - find) + Math.sin(t * (roll ? 4.2 : .9) + i * 1.9) * W * (roll ? .3 : .16) * (1 - find * .75), y1 = L.floor, r = L.bw * .42, q = g.createLinearGradient(x0, 0, x1, y1);
+      q.addColorStop(0, ['#fff0b066', '#9fd0ff55', '#ffb0e055'][i % 3]); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.beginPath(); g.moveTo(x0 - 5, 0); g.lineTo(x0 + 5, 0); g.lineTo(x1 + r, y1); g.lineTo(x1 - r, y1); g.fill();
+    }
+    for (let i = 0; i < 9; i++) { const u = (t * .9 + rnd(i) * 3) % 1; if (u < .12) { const n = i + Math.floor(t * .9 + rnd(i) * 3) * 13, x = rnd(n) * W, y = L.floor - H * (.08 + rnd(n + 5) * .24), r = H * .03; g.globalAlpha = 1 - u / .12; g.drawImage(glowOf('#ffffff'), x - r, y - r, r * 2, r * 2); } } // 관중석의 사진 불빛
+    g.globalAlpha = 1;
+    for (const s of sparks) { g.globalAlpha = Math.min(1, (1 - s.age / s.life) * 1.6); const z = s.z; g.drawImage(glowOf(s.col), s.x - z, s.y - z, z * 2, z * 2); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const rest = list.slice(3), spots = L.wide ? [[L.x[1] - L.bw * .98, 0], [L.x[2] + L.bw * .98, 0], [L.x[2] + L.bw * 1.62, 0]] : [[W * .2, H * .125], [W * .5, H * .135], [W * .8, H * .125]];
+    if (L.wide) { const room = W / 2 - L.bw * 1.55; spots[0][0] = L.x[1] - L.bw * .52 - room * .5; spots[1][0] = L.x[2] + L.bw * .52 + room * .26; spots[2][0] = L.x[2] + L.bw * .52 + room * .76; }
+    const clapper = () => rest.forEach((o, i) => { const [x, dy] = spots[i], hh = L.ph * (L.wide ? .8 : .72), y = L.floor + dy + (L.wide ? H * .03 : 0); person(o.who, 'clap', moving ? t * 7 + i * 1.3 : 1, x, y, hh, moving ? Math.abs(Math.sin(t * 5 + i)) * hh * .03 : 0); g.fillStyle = o.me ? '#ffd34f' : '#0009'; let px = Math.max(12, L.ph * .105); const tx = `${i + 4}위 ${NAME[o.who]} ${o.pts}점`, most = L.wide ? (W / 2 - L.bw * 1.55) * .47 : W * .31; font(px); px *= Math.min(1, most / (g.measureText(tx).width + px)); font(px); const tw = g.measureText(tx).width + px; g.beginPath(); g.roundRect(x - tw / 2, y + px * .35, tw, px * 1.55, px * .5); g.fill(); label(tx, x, y + px * 1.16, px, o.me ? '#3a1408' : '#fff', tw - px * .6); });
+    if (L.wide) clapper();
+    for (const i of [2, 1, 0]) { // 시상대: 앞면과 윗면
+      const x = L.x[i], y = L.floor - L.tall[i], b = L.bw, lip = b * .09, [top, a, z] = [['#fff0b0', '#ffcb45', '#c9820f'], ['#ffffff', '#dfe5ee', '#8e99ab'], ['#ffd9b5', '#dd9a62', '#8d5127']][i], q = g.createLinearGradient(0, y, 0, L.floor);
+      q.addColorStop(0, a); q.addColorStop(1, z); g.fillStyle = q; g.fillRect(x - b / 2, y, b, L.tall[i]); g.fillStyle = top; g.beginPath(); g.moveTo(x - b / 2, y); g.lineTo(x - b / 2 + lip, y - lip); g.lineTo(x + b / 2 - lip, y - lip); g.lineTo(x + b / 2, y); g.fill();
+      const big = Math.min(L.tall[i] * .5, b * .42), came = !moving || t > IN[i] + .35; label(String(i + 1), x, y + L.tall[i] * (came ? .32 : .5), big, '#3a1408'); if (came) label(`${NAME[list[i].who]} ${list[i].pts}점`, x, y + L.tall[i] * .76, Math.min(L.tall[i] * .25, b * .17), list[i].me ? '#a30d1c' : '#3a1408', b * .92);
+    }
+    for (const i of [2, 1, 0]) { // 폴짝 뛰어 올라오는 식구
+      const u = moving ? cl((t - IN[i]) / .55) : 1; if (!u) continue; const o = list[i], foot = L.floor - L.tall[i] - L.bw * .045, h = L.ph * (i ? .94 : 1.06), side = i === 1 ? -1 : 1, x = L.x[i] + (1 - u) * side * L.bw * (i ? 1.1 : .2), up = Math.sin(Math.PI * u) * H * .1 - (1 - u) * L.tall[i], held = !i && (!moving || t > CUP + .75), beat = moving ? t * 8 : 2;
+      const jig = u === 1 && moving ? Math.abs(Math.sin(t * (i ? 3.4 : 5))) * h * (i ? .02 : .045) : 0; person(o.who, u < 1 ? 'hop' : i ? 'hello' : t > CUP || !moving ? 'lift' : 'cheer', beat, x, foot, h, up + jig);
+      if (u === 1) medal(x, foot - jig - h * SIZE[o.who] * .2, h * .034, ['#ffcb45', '#dfe5ee', '#dd9a62'][i]);
+      if (!i && (t > CUP || !moving)) { // 우승컵이 빛을 내며 내려와요
+        const v = moving ? ease(cl((t - CUP) / .75)) : 1, s = L.ph * .36, y = foot - jig - h * SIZE[o.who] * .8, yy = y - (1 - v) * H * .5; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + Math.sin(t * 5) * .15; const r = s * 1.5; g.drawImage(glowOf('#ffd34f'), x - r, yy - s * .6 - r, r * 2, r * 2); g.restore(); trophy(x, yy, s);
+      }
+    }
+    if (!L.wide) clapper();
+    for (const q of paper) { g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.scale(1, Math.cos(q.f)); g.fillStyle = q.col; g.fillRect(-q.s / 2, -q.s * .3, q.s, q.s * .6); g.restore(); }
+  }
+  const any = (a, b) => a + Math.random() * (b - a), col = () => RAINBOW[Math.floor(Math.random() * RAINBOW.length)];
+  function burst(x, y, n = 46) { const q = col(), v = Math.min(W, H) * .5; for (let i = 0; i < n; i++) { const a = i / n * TAU, s = v * any(.6, 1); sparks.push({ x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, age:0, life:any(.8, 1.3), col:q, z:Math.max(4, H * .011) }); } }
+  function move(dt) {
+    const old = T; T += dt; const at = v => old < v && T >= v;
+    for (const i of [2, 1]) if (at(IN[i] + .5)) { [523, 659, 784].forEach((f, n) => setTimeout(() => on && note(f * (i === 1 ? 1.122 : 1), .6), n * 90)); $('cupNote').textContent = `${i + 1}위, ${NAME[list[i].who]}!`; }
+    if (T > 3 && T < IN[0]) { if (old <= 3) $('cupNote').textContent = '두구두구두구… 우승은?'; if (T > drum) { drum = T + .065; Party.sound('drum'); } }
+    if (at(IN[0] + .45)) win();
+    if (T > END && !done) ready();
+    if (T > IN[0] + .45) { if (T > nextBurst) { nextBurst = T + any(.5, .95); burst(W * any(.08, .92), H * any(.1, .36)); } if (paper.length < 130) paper.push({ x:any(0, W), y:-15, vx:any(-25, 25), vy:H * any(.14, .26), s:Math.max(7, H * any(.012, .02)), a:any(0, 6), va:any(-4, 4), f:any(0, 6), vf:any(4, 9), col:col() }); }
+    const drag = Math.exp(-dt * 2.2); for (const s of sparks) { s.age += dt; s.vx *= drag; s.vy = s.vy * drag + H * .2 * dt; s.x += s.vx * dt; s.y += s.vy * dt; } sparks = sparks.filter(s => s.age < s.life);
+    for (const q of paper) { q.a += q.va * dt; q.f += q.vf * dt; q.x += (q.vx + Math.sin(q.f * .4) * 24) * dt; q.y += q.vy * dt; } paper = paper.filter(q => q.y < H + 30);
+  }
+  function win() { if (said) return; said = 1; $('cupT').textContent = `우승! ${NAME[list[0].who]}`; $('cupNote').textContent = text[0]; Party.sound('fanfare'); }
+  function ready() { done = true; doneAt = performance.now() - 900; win(); $('cupFoot').hidden = false; $('cupFoot').querySelector('button').focus(); }
+  function frame(t) { if (!on) return; move(Math.min(.1, Math.max(0, (t - was) / 1000))); was = t; paint(true); id = requestAnimationFrame(frame); }
+  const skip = () => { if (on && !done && T > .6) { T = END + .01; ready(); } }; // 화면을 누르면 바로 끝으로 가요
+  k.onclick = skip; box.addEventListener('cancel', e => { if (!done) { e.preventDefault(); skip(); } });
+  addEventListener('resize', () => { if (box.open && !on) paint(false); });
+  return {
+    start(name, order, line, gift) {
+      this.stop(); film.clear(); back = null; list = order; text = [line]; T = drum = said = nextBurst = 0; done = false; sparks = []; paper = [];
+      $('cupT').textContent = name + ' 시상식'; $('cupNote').textContent = ''; $('cupBonus').textContent = gift; $('cupBonus').hidden = !gift; $('cupFoot').hidden = true; box.returnValue = ''; box.showModal(); doneAt = performance.now();
+      if ($('motion').checked) { on = true; was = performance.now(); id = requestAnimationFrame(frame); } else { T = 99; ready(); paint(false); }
+    },
+    stop() { on = false; cancelAnimationFrame(id); }
+  };
+})();
+const Cup = (() => {
+  const PTS = [10, 7, 5, 3, 2, 1], GIFT = [500, 300, 200], box = $('cupBox');
+  let c = null; // 지금 달리는 컵. got: 사람마다 받은 등수들
+  const last = () => !!c && c.round === c.list.length - 1;
+  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const sum = w => c.got[w].reduce((s, n) => s + (PTS[n - 1] || 0), 0), firsts = w => c.got[w].filter(n => n === 1).length;
+  const order = () => [...WHO].sort((a, b) => sum(b) - sum(a) || firsts(b) - firsts(a) || (c.got[a].at(-1) || 0) - (c.got[b].at(-1) || 0)); // 점수가 같으면 1등을 많이 한 사람, 그다음은 마지막 경주에서 앞선 사람
+  for (const k in CUPS) { const b = make('button', CUPS[k].name); b.value = 'cup-' + k; b.append(make('small', CUPS[k].info)); document.querySelector('.cups').append(b); }
+  function begin(id, who) { // 상대의 실력은 컵이 끝날 때까지 그대로라서 맞수가 생겨요
+    c = { id, who:[...who], list:CUPS[id].list || mix(Object.keys(COURSES).filter(k => k !== 'first' && k !== 'tour')).slice(0, 3), round:0, got:Object.fromEntries(WHO.map(w => [w, []])), rest:mix(WHO.filter(w => !who.includes(w))) }; go();
+  }
+  function go() { setCourse(c.list[c.round]); startRace(c.who); }
+  function score(list, record) { // 결과 창의 표를 컵 점수표로 바꿔요
+    if (!c) return; list.forEach((o, i) => c.got[o.who].push(o.time === null ? 0 : i + 1)); const all = order(), lead = all[0];
+    $('result').textContent = (record ? '새로운 최고 기록! ' : '') + (last() ? '세 코스를 모두 달렸어요. 누가 우승했을까요?' : `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}. 지금 1위는 ${NAME[lead]}, ${sum(lead)}점!`);
+    $('raceList').replaceChildren(...all.map((w, i) => { const li = make('li', '', c.who.includes(w) ? 'me' : ''), n = c.got[w].at(-1); li.append(make('span', i + 1 + '위'), make('span', NAME[w]), make('small', n ? `이번 ${n}등 +${PTS[n - 1]}` : '완주 못 함'), make('b', sum(w) + '점')); return li; }));
+  }
+  function next(v) {
+    if (v === 'menu') return toMenu();
+    if (v !== 'again') { doneAt = performance.now(); return $('doneBox').showModal(); } // Esc를 잘못 눌러도 컵이 끝나지 않아요
+    if (++c.round < c.list.length) go(); else end();
+  }
+  function end() {
+    mode = 'done'; doneAt = performance.now(); const all = order(), star = all.find(w => c.who.includes(w)), at = all.indexOf(star) + 1, name = CUPS[c.id].name;
+    const gifts = c.who.map(w => [w, GIFT[all.indexOf(w)] || 0]).filter(e => e[1]); for (const [w, n] of gifts) store.set('pt-' + w, pointsOf(w) + n);
+    if (at === 1) { store.set('cup-n-' + star, (parseInt(store.get('cup-n-' + star, '0')) || 0) + 1); Wins.add(star, 'cup-' + c.id, sum(star) + '점', LEVELS[levelNow()].name + (c.who.length > 1 ? ', 둘이 경주' : ', 혼자 달리기')); }
+    Podium.start(name, all.map(w => ({ who:w, pts:sum(w), me:c.who.includes(w) })), at === 1 ? `축하해요, ${NAME[star]}! 우승컵을 받았어요.` : `${NAME[star]} ${at}위! 다음에는 우승컵을 가져와요.`, gifts.map(([w, n]) => `${NAME[w]} 상금 +${n}점`).join(', '));
+  }
+  box.onclose = () => { const v = box.returnValue, { id, who } = c; Podium.stop(); Party.stop(); if (v === 'again') return begin(id, who); toMenu(); if (v === 'other') askCourse(who); };
+  return { begin, score, next, drop() { c = null; }, on:() => !!c, last, rest:() => c?.rest, where:() => `${CUPS[c.id].name} ${c.round + 1} / ${c.list.length}, ${course.name}`, nextText:() => last() ? '시상식 보기!' : `다음: ${COURSES[c.list[c.round + 1]].name}` };
 })();
 function finish() {
   mode = 'done'; doneAt = performance.now(); engine(false); clearKeys();
@@ -9364,8 +9532,9 @@ function finish() {
   } else $('result').textContent = !a.done ? '시간이 다 되어 경주를 마쳤어요. 다음에는 끝까지 달려 봐요!' : record ? '새로운 최고 기록이에요!' : `최고 기록은 ${fmt(old)}예요.`;
   $('raceList').replaceChildren(...list.map((o, i) => { const li = document.createElement('li'); if (o.me) li.className = 'me'; for (const s of [i + 1 + '등', NAME[o.who], o.time === null ? '완주 못 함' : fmt(o.time)]) { const e = document.createElement('span'); e.textContent = s; li.append(e); } return li; }));
   // [축하할 사람, 큰 글씨, 작은 글씨, 1등인지]
-  const cheer = [first.who, (b ? NAME[first.who] + ' ' : '') + at + '등!', record ? `새로운 최고 기록! 축하해요, ${NAME[a.who]}!` : b ? '둘 다 정말 잘 달렸어요!' : top ? `축하해요, ${NAME[a.who]}!` : `끝까지 정말 잘 달렸어요, ${NAME[a.who]}!`, top];
-  document.querySelector('#doneBox [value=again]').textContent = Net.on ? '대기실로' : '다시 달리기';
+  const cheer = [first.who, (b ? NAME[first.who] + ' ' : '') + at + '등!', Cup.score(list, record) || record ? `새로운 최고 기록! 축하해요, ${NAME[a.who]}!` : b ? '둘 다 정말 잘 달렸어요!' : top ? `축하해요, ${NAME[a.who]}!` : `끝까지 정말 잘 달렸어요, ${NAME[a.who]}!`, top];
+  document.querySelector('#doneBox [value=again]').textContent = Net.on ? '대기실로' : Cup.on() ? Cup.nextText() : '다시 달리기';
+  document.querySelector('#doneBox [value=garage]').hidden = Cup.on(); { const m = document.querySelector('#doneBox [value=menu]'); m.hidden = Cup.last(); m.textContent = Cup.on() ? '컵 그만하기' : '시작화면으로'; }
   $('doneBox').classList.toggle('plain', at > 3); if (at > 3) note(523, .8);
   const wait = at > 3 ? 900 : Party.start(...cheer); // 축하 장면은 1, 2, 3등일 때만 나와요
   // 폭죽과 축하를 먼저 보여 주고, 잠시 뒤에 결과 창을 열어요
@@ -9657,6 +9826,11 @@ const Party = (() => {
       }
       return $('motion').checked ? (dance ? 9600 : proud ? 7900 : relax ? 6800 : 3200) : proud ? 4000 : relax ? 3000 : 1200;
     },
+    // 가족 컵 시상식에서 쓰는 소리
+    sound(what) {
+      if (!$('sound').checked) return; audio ??= new AudioContext(); audio.resume(); if (!out) { out = audio.createGain(); out.gain.value = .8; out.connect(audio.destination); }
+      if (what === 'drum') { if (loud()) { noise ??= hiss(1, (d, n) => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }); play(noise, 'lowpass', 320, .34, .07); } } else { fanfare(); clap(); }
+    },
     settle() { if (!on) return; open = Math.max(T, .001); if (!$('motion').checked) paint(false); },
     stop() {
       on = false; cancelAnimationFrame(id); try { window.speechSynthesis?.cancel(); } catch {} $('race').classList.remove('over');
@@ -9666,6 +9840,7 @@ const Party = (() => {
   };
 })();
 function toMenu() {
+  Cup.drop();
   $('stop').hidden = false; Mini.hide(); GP.hide(); City.hide(); mode = 'menu'; $('race').hidden = true; $('hero').hidden = false; document.querySelector('.ui').hidden = false;
   draw(); setMotion($('motion').checked); $('duo').focus();
 }
@@ -9683,7 +9858,7 @@ async function startRace(who) {
   $('race').replaceChildren(); things = []; booms = []; clock = 0; pace = 1 / 60; setTraffic();
   // 사람은 뒷줄에서, 컴퓨터가 운전하는 나머지 식구는 빈자리에서 출발해요. [좌우, 앞뒤]
   bots = []; players = who.map((w, i) => makePlayer(w, i ? .3 : -.3));
-  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), rest = mix(WHO.filter(w => !who.includes(w))), spots = mix([[.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]].slice(who.length - 1)), most = k => Math.max(...players.map(p => p.spec[k]));
+  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), rest = Cup.rest() || mix(WHO.filter(w => !who.includes(w))), spots = mix([[.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]].slice(who.length - 1)), most = k => Math.max(...players.map(p => p.spec[k]));
   bots = Net.on ? Net.grid() : rest.map((w, n) => {
     const p = makePlayer(w, spots[n][0]); p.ui.racer.closest('.view').remove(); // 컴퓨터는 자기 화면이 없어요
     return Object.assign(p, { bot:true, n, skill:foe.skill[n], dist:spots[n][1], think:2 + Math.random() * 6, boost:Math.random() < .5 ? .8 : 0 /* 컴퓨터도 가끔 출발 부스터를 써요 */, spec:{ ...CARS.own, speed:1 + (most('speed') - 1) * foe.speed, accel:1 + (most('accel') - 1) * foe.tune, boost:2.2 + (most('boost') - 2.2) * foe.tune } /* 사람이 좋은 차를 타면 컴퓨터도 함께 빨라져서 계속 겨룰 만해요 */ });
@@ -9708,6 +9883,7 @@ async function startRace(who) {
   if (Net.on && !await Net.gather()) return; const jobs = [G3?.warm(racers()), course.real && City.thin()].filter(Boolean), work = () => { while (jobs.length) { if (!jobs[0].next().done) return true; jobs.shift(); } };
   for (const [s, f] of [['3', 262], ['2', 262], ['1', 262], ['출발!', 523]]) {
     $('count').textContent = s;
+    if (s === '2' && Cup.on()) players.forEach(p => p.ui.msg.textContent = Cup.where());
     if (s === '1') players.forEach(p => p.ui.msg.textContent = '출발!에 맞춰 달리기!');
     if (s === '출발!') goAt = performance.now();
     $('count').style.fontSize = s.length > 1 ? 'min(30vh,24vw)' : '';
@@ -11677,7 +11853,7 @@ $('pauseBox').onclose = e => { if (Net.on) { if (e.target.returnValue === 'menu'
 $('stop').onclick = e => { e.currentTarget.blur(); pause(); };
 $('quit').onclick = e => { e.currentTarget.blur(); pause(); if ($('pauseBox').open && !Net.on) $('pt').textContent = '정말 그만할까요?'; };
 $('doneBox').onclose = e => { Party.stop(); if (!Net.on) return doneNext(e.target.returnValue); const v = e.target.returnValue; if (v === 'again') { Net.undress(); toMenu(); Net.room(); } else { Net.leave(); toMenu(); if (v === 'garage') openGarage(players[0].who); } };
-const doneNext = v => (v === 'again' ? startRace(players.map(p => p.who)) : (toMenu(), v === 'garage' && openGarage(players[0].who)));
+const doneNext = v => Cup.on() ? Cup.next(v) : (v === 'again' ? startRace(players.map(p => p.who)) : (toMenu(), v === 'garage' && openGarage(players[0].who)));
 
 // e.code를 써서 한글 입력 상태에서도 W A S D가 눌려요
 // 선수마다 쓰는 키: 설정의 '키보드 설정'에서 바꿀 수 있어요
@@ -11916,8 +12092,8 @@ for (const [k, v] of Object.entries(LEVELS)) { // 난이도 단추
   r.onchange = () => { store.set('level', k); note({ easy:392, normal:440, hard:523, expert:659 }[k]); }; r.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); }; // Enter로 첫 코스가 바로 시작되지 않게
   l.append(r, v.name, s); $('levels').append(l);
 }
-function askCourse(who) { entry = who; document.querySelector(`[name=level][value=${levelNow()}]`).checked = true; $('courseBox').returnValue = ''; $('courseBox').showModal(); }
-$('courseBox').onclose = e => { const id = e.target.returnValue; if (COURSES[id]) { setCourse(id); startRace(entry); } };
+function askCourse(who) { entry = who; document.querySelector(`[name=level][value=${levelNow()}]`).checked = true; $('courseBox').returnValue = ''; $('courseBox').showModal(); $('courseBox').scrollTop = 0; }
+$('courseBox').onclose = e => { const id = e.target.returnValue; if (COURSES[id]) { setCourse(id); startRace(entry); } else if (id.startsWith('cup-')) Cup.begin(id.slice(4), entry); };
 // 둘이 경주: 세 사람 중 두 사람을 골라요. 같은 사람을 고르면 서로 자리를 바꿔요
 const pair = [store.get('p1', 'jh'), store.get('p2', 'yj')];
 if (!NAME[pair[0]] || !NAME[pair[1]] || pair[0] === pair[1]) pair.splice(0, 2, 'jh', 'yj');
@@ -11980,7 +12156,7 @@ const Acct = (() => {
       const a = mine[k], b = theirs[k], o = base[k];
       if (a === b || a === o) continue;
       if (b === undefined || b === o) { out[k] = a; continue; }
-      if (/^(pt-|win-n-|gp-cup$)/.test(k)) out[k] = String(Math.max(0, num(b) + num(a) - num(o)));
+      if (/^(pt-|win-n-|cup-n-|gp-cup$)/.test(k)) out[k] = String(Math.max(0, num(b) + num(a) - num(o)));
       else if (/^(up-|have-|mini-fly$|mini-air$)/.test(k)) out[k] = num(a) > num(b) ? a : b;
       else if (/^(best|gp-lap-|gp-best-|mini-)/.test(k)) out[k] = num(a) < num(b) ? a : b;
       else if (k === 'wins') { try { const all = new Map(); for (const e of [...JSON.parse(a), ...JSON.parse(b)]) all.set(e.t + e.w + e.g, e); out[k] = JSON.stringify([...all.values()].sort((x, y) => y.t - x.t).slice(0, Math.max(JSON.parse(a).length, JSON.parse(b).length, 100))); } catch {} }
