@@ -450,6 +450,16 @@ nav #gpGo::before { background:linear-gradient(100deg,#d3121e,#5d060c); box-shad
 @media (max-width:760px) { #gpTracks { grid-template-columns:1fr 1fr; } #gpLevels { grid-template-columns:1fr; } #gpWho { grid-template-columns:repeat(3,1fr); } #gpTower { width:168px; } #gpEnd { margin:auto; } }
 @media (max-height:760px) { #gpTower li { height:22px; } #gpList li { padding:3px 12px; } #gpBox label svg { height:58px; } #gpBox { padding:16px 22px; } #gpBox .row { bottom:-16px; } #gpBox fieldset { margin-bottom:10px; } }
 @media (max-height:480px) { #gpBox label { padding:7px 10px; } #gpBox label svg { height:34px; margin-bottom:4px; } #gpList { columns:2; } #gpList li { break-inside:avoid; grid-template-columns:20px 4px 1fr auto; font-size:14px; } #gpList li em { display:none; } #gpEnd { width:min(700px,94vw); } #gpEt { font-size:26px; } #gpInfo .b { display:none; } #gpMap { width:96px; } }
+/* 로그인: 오른쪽 위 단추와 창 */
+#acct { position:fixed; top:72px; right:18px; z-index:2; display:flex; align-items:center; gap:10px; max-width:min(240px,46vw); min-height:44px; padding:8px 16px; border:0; font-size:15px; font-weight:600; color:#fff; background:linear-gradient(100deg,#142052e0,#1d2f78c8); box-shadow:inset 0 0 0 1.5px #8fb4ff52; }
+#acct:hover { background:#2a5fdc; } #acct svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; } #acct span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-aspect-ratio:1/1) { #acct { top:18px; right:auto; left:18px; padding:8px 12px; } }
+#acctBox { max-height:94vh; overflow:auto; } #acctBox h2 { margin-bottom:8px; } #acctBox p { margin-bottom:16px; }
+#acctBox button { width:100%; margin-bottom:10px; } #acctBox .plain { background:#eadcc0; } #acctBox .plain:hover { background:#dfcda9; } #acctBox button:disabled { opacity:.5; cursor:default; }
+#acctBox label.fld { display:block; margin-bottom:14px; font-weight:700; } #acctBox label.fld input { display:block; width:100%; height:50px; margin-top:6px; padding:0 14px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:18px; }
+#acctBox label.fld small { display:block; margin-top:5px; font-size:14px; font-weight:500; } #acctKeep { display:flex; align-items:center; gap:10px; margin-bottom:14px; line-height:1.4; } #acctKeep input { flex:none; }
+#acctBox .err { min-height:1.6em; margin-bottom:10px; font-weight:700; color:#b3202c; }
+@media (max-height:480px) and (min-aspect-ratio:1/1) { #acct { max-width:150px; } #acctBox { width:min(620px,94vw); padding:14px 20px; } #acForm { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } #acctBox label.fld { margin-bottom:8px; } #acctBox label.fld input { height:44px; } #acctBox label.fld small { font-size:13px; } #acctKeep, #acctBox .err { grid-column:1/-1; margin-bottom:6px; } #acctBox button { margin-bottom:6px; } #acGo { order:1; } }
 </style>
 <!-- 게임 글꼴 페이퍼로지(Paperlogy). 라이선스 글과 함께 넣어요. 원본은 '글꼴' 폴더에 있어요
 Copyright 2024 The PAPERLOGY Authors (https://freesentation.blog/paperlogy)
@@ -1124,8 +1134,31 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
     <button id="opt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M17 7h4M3 17h4M12 17h9"/><circle cx="14.500" cy="7" r="2.500"/><circle cx="9.500" cy="17" r="2.500"/></svg>설정</button>
     <p id="pads" role="status"></p>
   </nav>
+  <button id="acct"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.300 3-7 7.500-7s7.500 2.700 7.500 7"/></svg><span>로그인</span></button>
   <button id="full" aria-keyshortcuts="F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>전체 화면<span class="nokey"> (F)</span></span></button>
 </main>
+
+<dialog id="acctBox" aria-labelledby="acT">
+  <h2 id="acT"></h2>
+  <div id="acDoor">
+    <p>로그인하면 점수와 산 차, 기록이 저장돼서 다른 기기에서도 이어서 할 수 있어요.</p>
+    <button type="button" id="acGuest">게스트로 시작</button>
+    <button type="button" id="acIn">로그인</button>
+    <button type="button" id="acNew" class="plain">새로 가입하기</button>
+  </div>
+  <form id="acForm" hidden>
+    <label class="fld">별명<input id="acName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="10" required><small id="acNameTip">한글, 영어, 숫자로 두 글자에서 열 글자. 진짜 이름은 쓰지 마세요.</small></label>
+    <label class="fld">비밀번호<input id="acPass" type="password" maxlength="64" required><small id="acPassTip">여섯 글자 이상. 잊어버리면 스스로 되찾을 수 없으니 꼭 적어 두세요.</small></label>
+    <label id="acctKeep"><input type="checkbox" id="acKeep" checked>이 기기에서 게스트로 모은 점수와 기록 가져오기</label>
+    <p class="err" id="acErr" role="alert"></p>
+    <button id="acGo"></button>
+    <button type="button" id="acBack" class="plain">뒤로</button>
+  </form>
+  <div id="acMe" hidden>
+    <p id="acState" role="status"></p>
+    <button type="button" id="acShut">닫기</button>
+    <button type="button" id="acOut" class="plain">로그아웃</button>
+  </div></dialog>
 
 <dialog id="storeBox" aria-labelledby="stT"><form method="dialog">
   <div class="stTop"><h2 id="stT">카 스토어</h2><b id="stPt"></b></div>
@@ -1447,8 +1480,11 @@ for (const [from, set] of [[$('hero-jh'), e => { e.id = 'hero-gp'; }], [document
 }
 const store = {
   mask: null, // 인터넷 대전에서 다른 사람 차를 입혀 볼 때만 써요. 이때는 저장하지 않아요
-  get(k, d) { if (store.mask && k in store.mask) return store.mask[k]; try { return localStorage.getItem('jh-' + k) ?? d; } catch { return d; } },
-  set(k, v) { if (store.mask) return; try { localStorage.setItem('jh-' + k, v); } catch {} }
+  me: (() => { try { const m = JSON.parse(localStorage.getItem('jh-me')); return m?.id && m.token ? m : null; } catch { return null; } })(), // 로그인한 사람 { id, name, token }
+  device: new Set(['gfx', 'sound', 'music', 'motion', 'auto', 'voice', 'assist', 'keys', 'gp-cam']), // 사람이 아니라 기기에 맞춘 설정
+  key(k) { return (store.me && !store.device.has(k) ? `jh@${store.me.id}-` : 'jh-') + k; }, // 게스트와 로그인한 사람의 기록은 따로 둬요
+  get(k, d) { if (store.mask && k in store.mask) return store.mask[k]; try { return localStorage.getItem(store.key(k)) ?? d; } catch { return d; } },
+  set(k, v) { if (store.mask) return; try { localStorage.setItem(store.key(k), v); } catch {} store.changed?.(k); }
 };
 
 // 버튼을 누르면 피아노처럼 짧은 음이 나요
@@ -11888,6 +11924,120 @@ $('wins').onclick = () => { note(370); Wins.open(); };
 $('items').onclick = () => { note(311); $('itemBox').showModal(); $('itemBox').scrollTop = 0; };
 $('pick').onclick = () => { note(330); openGarage(); };
 $('opt').onclick = () => { note(392); $('optBox').showModal(); };
+
+// ───────── 로그인 ─────────
+// 기록은 늘 기기에 먼저 저장하고, 로그인했으면 잠시 뒤 서버에도 올려요. 인터넷이 끊겨도 놀 수 있고, 이어지면 다시 맞춰요
+const Acct = (() => {
+  const API = 'https://jmuhfhncufsxtgjvmjnf.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_7U9u01kHUVw_PmtSVwXrZQ_itmWPDPZ';
+  const box = $('acctBox'), num = v => parseFloat(v) || 0, flat = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  const home = id => `jh@${id}-`, baseKey = id => `jh@${id}@base`;
+  async function call(name, body) {
+    const text = JSON.stringify(body), r = await fetch(API + name, { method:'POST', headers:{ apikey:KEY, 'Content-Type':'application/json' }, body:text, keepalive:text.length < 20000, signal:AbortSignal.timeout?.(12000) });
+    if (!r.ok) throw new Error('서버 응답 ' + r.status);
+    return r.status === 204 ? null : r.json();
+  }
+  function collect(pre) { // 이 기기에 있는 한 사람의 기록 모두
+    const o = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith(pre)) continue; const n = k.slice(pre.length); if (!store.device.has(n) && !/^(lic-|me$|guest$)/.test(n)) o[n] = localStorage.getItem(k); }
+    return o;
+  }
+  const write = (id, o) => { for (const k in o) localStorage.setItem(home(id) + k, o[k]); };
+  const baseOf = id => { try { const b = JSON.parse(localStorage.getItem(baseKey(id))); if (b?.save) return b; } catch {} return { rev:0, save:{} }; };
+  const setBase = (id, b) => localStorage.setItem(baseKey(id), JSON.stringify(b));
+  // 두 기기에서 따로 놀았을 때 합치기. base는 마지막으로 서버와 같았던 기록이에요
+  function merge(base, mine, theirs) {
+    const out = { ...theirs };
+    for (const k in mine) {
+      const a = mine[k], b = theirs[k], o = base[k];
+      if (a === b || a === o) continue;
+      if (b === undefined || b === o) { out[k] = a; continue; }
+      if (/^(pt-|win-n-|gp-cup$)/.test(k)) out[k] = String(Math.max(0, num(b) + num(a) - num(o)));
+      else if (/^(up-|have-|mini-fly$|mini-air$)/.test(k)) out[k] = num(a) > num(b) ? a : b;
+      else if (/^(best|gp-lap-|gp-best-|mini-)/.test(k)) out[k] = num(a) < num(b) ? a : b;
+      else if (k === 'wins') { try { const all = new Map(); for (const e of [...JSON.parse(a), ...JSON.parse(b)]) all.set(e.t + e.w + e.g, e); out[k] = JSON.stringify([...all.values()].sort((x, y) => y.t - x.t).slice(0, Math.max(JSON.parse(a).length, JSON.parse(b).length, 100))); } catch {} }
+      else if (!k.startsWith('by-')) out[k] = a;
+    }
+    for (const k in mine) if (k.startsWith('by-') && mine[k] !== theirs[k]) { const r = k.slice(3); if (out[r] === mine[r] && out[r] !== theirs[r]) out[k] = mine[k]; } // 최고 기록의 주인공은 기록을 따라가요
+    return out;
+  }
+
+  let busy = null, timer = 0, state = '';
+  const tell = s => { state = s; $('acState').textContent = s; };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
+  function sync() { return busy ??= run().finally(() => { busy = null; }); }
+  async function run() { // 바뀐 것이 있으면 올리고, 다른 기기에서 바뀐 것이 있으면 받아요. 받아서 달라졌으면 true
+    const me = store.me; let got = false; if (!me) return got;
+    try {
+      for (let i = 0; i < 4; i++) {
+        const base = baseOf(me.id), cur = collect(home(me.id)), dirty = flat(cur) !== flat(base.save);
+        if (dirty) setBase(me.id, { ...base, sent:cur });
+        const r = await call('racing_sync', { p_token:me.token, p_rev:base.rev, ...(dirty ? { p_save:cur } : {}) });
+        if (store.me !== me) return got;
+        if (r.error === 'auth') { leave(); tell(''); show('door', '다시 로그인해 주세요'); return got; }
+        if (r.error) throw new Error(r.error);
+        if (r.save) {
+          // 올린 것이 저장됐는데 답만 못 받았다면 그때 올린 기록부터 비교해요. 안 그러면 점수가 두 번 더해져요
+          const from = base.sent && flat(base.sent) === flat(r.save) ? base.sent : base.save, now = collect(home(me.id)), all = merge(from, now, r.save);
+          if (flat(all) !== flat(now)) { write(me.id, all); got = true; }
+          setBase(me.id, { rev:r.rev, save:r.save });
+          if (flat(all) === flat(r.save)) break;
+        } else { setBase(me.id, { rev:r.rev, save:dirty ? cur : base.save }); if (flat(collect(home(me.id))) === flat(dirty ? cur : base.save)) break; }
+      }
+      tell('점수와 기록이 모두 저장됐어요.');
+    } catch { tell('지금은 서버에 저장하지 못했어요. 이 기기에는 저장돼 있고, 인터넷이 이어지면 다시 올려요.'); later(60000); }
+    return got;
+  }
+  store.changed = k => { if (store.me && !store.device.has(k)) later(2500); };
+  addEventListener('online', () => later(500));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && store.me && flat(collect(home(store.me.id))) !== flat(baseOf(store.me.id).save)) sync(); });
+
+  // ── 창 ──
+  let isNew = false;
+  function show(what, title) {
+    $('acDoor').hidden = what !== 'door'; $('acForm').hidden = what !== 'form'; $('acMe').hidden = what !== 'me';
+    $('acT').textContent = title || (what === 'door' ? '어떻게 시작할까요?' : what === 'me' ? store.me.name : isNew ? '새로 가입하기' : '로그인');
+    if (what === 'form') { $('acNameTip').hidden = $('acPassTip').hidden = $('acctKeep').hidden = !isNew; $('acPass').autocomplete = isNew ? 'new-password' : 'current-password'; $('acGo').textContent = isNew ? '가입하고 시작' : '로그인'; $('acErr').textContent = ''; $('acPass').value = ''; }
+    if (!box.open) box.showModal();
+    (what === 'door' ? $('acGuest') : what === 'form' ? $('acName') : $('acShut')).focus();
+  }
+  const label = () => { $('acct').lastElementChild.textContent = store.me ? store.me.name : '로그인'; };
+  function leave() { store.me = null; localStorage.removeItem('jh-me'); localStorage.removeItem('jh-guest'); label(); }
+  const WHY = { name:'별명은 한글, 영어, 숫자로 두 글자에서 열 글자까지 쓸 수 있어요.', pass:'비밀번호는 여섯 글자 이상이어야 해요. 너무 길어도 안 돼요.', taken:'누가 이미 쓰는 별명이에요. 다른 별명을 지어 주세요.', wrong:'별명이나 비밀번호가 달라요.', wait:'여러 번 틀려서 잠깐 잠겼어요. 10분 뒤에 다시 해 주세요.', busy:'지금은 가입하는 사람이 많아요. 조금 뒤에 다시 해 주세요.', save:'이 기기의 기록을 가져올 수 없어요. 아래 "가져오기"를 끄고 다시 해 주세요.' };
+  $('acForm').onsubmit = async e => {
+    e.preventDefault(); if ($('acGo').disabled) return;
+    const p_name = $('acName').value.trim(), p_pass = $('acPass').value, err = s => { $('acErr').textContent = s; };
+    if (isNew && !/^[가-힣A-Za-z0-9]{2,10}$/.test(p_name.normalize('NFC'))) return err(WHY.name);
+    if (isNew && p_pass.length < 6) return err(WHY.pass);
+    $('acGo').disabled = $('acBack').disabled = true; err('잠깐만 기다려 주세요.');
+    try {
+      const r = await call(isNew ? 'racing_signup' : 'racing_login', isNew ? { p_name, p_pass, p_save:$('acKeep').checked ? collect('jh-') : {} } : { p_name, p_pass });
+      if (r.error) return err(WHY[r.error] || '잘 안 됐어요. 다시 해 주세요.');
+      const old = baseOf(r.id), here = collect(home(r.id)); // 인터넷 없이 로그아웃했던 기록이 남아 있으면 합쳐요
+      write(r.id, merge(old.sent && flat(old.sent) === flat(r.save) ? old.sent : old.save, here, r.save)); setBase(r.id, { rev:r.rev, save:r.save });
+      localStorage.setItem('jh-me', JSON.stringify({ id:r.id, name:r.name, token:r.token }));
+      location.reload(); // 차와 점수를 그 사람 것으로 다시 불러와요
+    } catch { err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'); }
+    finally { $('acGo').disabled = $('acBack').disabled = false; }
+  };
+  $('acGuest').onclick = () => { note(262); box.close(); };
+  $('acIn').onclick = () => { note(330); isNew = false; show('form'); };
+  $('acNew').onclick = () => { note(349); isNew = true; show('form'); };
+  $('acBack').onclick = () => show('door'); $('acShut').onclick = () => box.close();
+  $('acOut').onclick = async () => {
+    const me = store.me; $('acOut').disabled = true; tell('저장하고 나가는 중이에요.'); clearTimeout(timer);
+    await busy; await sync(); clearTimeout(timer);
+    if (flat(collect(home(me.id))) === flat(baseOf(me.id).save)) { for (const k of Object.keys(collect(home(me.id)))) localStorage.removeItem(home(me.id) + k); localStorage.removeItem(baseKey(me.id)); } // 서버에 다 올렸을 때만 이 기기에서 지워요
+    try { await call('racing_logout', { p_token:me.token }); } catch {}
+    leave(); location.reload();
+  };
+  box.onclose = () => { if (!store.me) try { localStorage.setItem('jh-guest', '1'); } catch {} }; // 그냥 닫으면 게스트예요
+  for (const ev of ['keydown', 'keyup']) box.addEventListener(ev, e => e.stopPropagation()); // 글자를 쓸 때 게임 키가 눌리지 않게
+  $('acct').onclick = () => { note(392); if (store.me) { show('me'); tell(state || '저장된 기록을 확인하고 있어요.'); } else show('door'); };
+  label();
+  if (store.me) sync().then(got => { if (got && mode === 'menu' && !document.querySelector('dialog[open]')) location.reload(); });
+  else { let seen = '1'; try { seen = localStorage.getItem('jh-guest'); } catch {} if (!seen) show('door'); }
+  return { merge, sync };
+})();
 </script>
 </body>
 </html>
