@@ -337,19 +337,23 @@ dialog button:hover { background:#ffcf66; }
 #netBox h2 { margin-bottom:6px; } #netBox h3 { font-size:18px; margin-bottom:10px; } #netBox p { margin-bottom:16px; }
 #netBox .types { flex-wrap:wrap; border:0; padding:0; margin:0 0 18px; display:flex; gap:8px; } #netBox .types legend { font-size:18px; font-weight:800; margin-bottom:10px; }
 #netBox .types label { flex:1 0 28%; padding:11px 6px; font-size:16px; background:#eadcc0; } #netBox .types label:has(:checked) { background:var(--ink); } #netBox .types label:has(:disabled) { opacity:.45; cursor:default; }
-.netways { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
-.netways section { display:flex; flex-direction:column; padding:18px; border-radius:14px; background:#eadcc0; } .netways p { flex:1; font-size:15px; }
-#netCode { width:100%; height:52px; margin-bottom:10px; padding:0 12px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:26px; font-weight:800; letter-spacing:.3em; text-align:center; user-select:text; -webkit-user-select:text; } #netCode::placeholder { font-size:16px; font-weight:600; letter-spacing:0; color:#7a6456; }
-.netways button { width:100%; }
+/* 열린 방 목록과 비밀번호 */
+.doorhead { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; } #netBox .doorhead h3 { margin:0; } .doorhead button { padding:8px 20px; font-size:17px; }
+#roomList { list-style:none; margin:0 0 12px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; min-height:150px; } #roomList .none { grid-column:1/-1; display:grid; place-items:center; padding:18px; text-align:center; line-height:1.6; color:#6b5546; border:2px dashed #cdb98f; border-radius:14px; }
+#roomList button { position:relative; display:flex; flex-direction:column; align-items:center; width:100%; height:100%; padding:10px 8px 12px; gap:2px; border-radius:14px; font-size:17px; line-height:1.35; text-align:center; background:#eadcc0; } #roomList button:hover:enabled { background:#f6d68c; } #roomList canvas { width:84px; height:auto; } #roomList svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#roomList .lock { position:absolute; top:10px; right:10px; width:20px; height:20px; } #roomList .many { display:flex; align-items:center; gap:6px; margin-top:4px; padding:3px 12px; border-radius:99px; font-size:16px; font-weight:800; color:var(--ivory); background:var(--ink); font-variant-numeric:tabular-nums; } #roomList .many svg { width:18px; height:18px; } #roomList small { font-size:13px; font-weight:600; }
+#pinBox { width:min(400px,92vw); } #pinBox p { margin-bottom:12px; } #pinMsg { min-height:1.6em; font-weight:700; color:#b3202c; }
+#pinIn { width:100%; height:58px; margin-bottom:8px; padding:0 12px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:30px; font-weight:800; letter-spacing:.3em; text-align:center; user-select:text; -webkit-user-select:text; } #pinIn::placeholder { font-size:16px; font-weight:600; letter-spacing:0; color:#7a6456; } #pinBox button:disabled { opacity:.5; cursor:default; }
+#netNum strong { font-size:22px; }
 #netMsg { min-height:1.6em; margin:0 0 12px !important; font-weight:700; color:#b3202c; }
-#netNum { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 18px; margin-bottom:16px; } #netNum b { font-size:58px; line-height:1.1; font-weight:900; letter-spacing:.1em; color:#b3202c; font-variant-numeric:tabular-nums; } #netNum span { font-size:15px; line-height:1.5; }
+#netNum { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 16px; margin-bottom:12px; } #netNum b { font-size:36px; line-height:1.1; font-weight:900; letter-spacing:0; color:#b3202c; font-variant-numeric:tabular-nums; } #netNum span { font-size:15px; line-height:1.5; }
 #netList { list-style:none; margin:0 0 18px; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
 #netList li { min-width:0; padding:8px 4px 10px; border-radius:12px; text-align:center; font-weight:700; line-height:1.35; background:#eadcc0; } #netList li.me { background:var(--gold); } #netList li.empty { display:grid; place-items:center; min-height:120px; font-weight:500; font-size:14px; color:#6b5546; background:none; border:2px dashed #cdb98f; }
 #netList canvas { display:block; width:min(100%,96px); height:auto; margin:0 auto; } #netList small { display:block; font-size:13px; font-weight:500; }
 #netBox .row button:not(#netGo) { background:#eadcc0; } #netBox .row button:not(#netGo):hover { background:#dfcda9; } #netBox .row #netGo { flex:1; background:var(--gold); font-size:22px; } #netBox button:disabled { opacity:.5; cursor:default; }
 nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-shadow:inset 0 0 0 1.5px #8ff0de66,0 6px 16px #0a0e2a59; } nav #net:is(:hover,.padon)::before { background:linear-gradient(100deg,#0f8a8a,#1fc0a4); box-shadow:inset 0 0 0 1.5px #d2fff5,0 8px 20px #0a0e2a73; } nav #net svg { stroke:#9ff5e2; }
-@media (max-width:700px) { #netBox { padding:20px 16px; } .netways { grid-template-columns:1fr; } .netways section { padding:14px; } #netNum b { font-size:46px; } #netList { grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; } #netList li { grid-column:span 2; } #netList li:nth-child(n+4) { grid-column:span 3; } #netList canvas { width:min(100%,72px); } #netList li.empty { min-height:64px; } }
-@media (max-height:480px) { #netBox { padding:14px 18px; } #netNum b { font-size:36px; } #netNum, #netList, #netBox .types { margin-bottom:10px; } #netList canvas { width:58px; } #netList li.empty { min-height:80px; } #netBox .types label { flex:1; padding:8px 4px; font-size:14px; } #netBox .row { position:sticky; bottom:-14px; padding:8px 0; background:var(--ivory); } .netways section { padding:10px 14px 12px; } .netways h3 { margin-bottom:6px !important; } #netCode { height:44px; margin-bottom:8px; } #netDoor > p:first-child { display:none; } #netDoor .row { position:absolute; top:10px; right:18px; bottom:auto; padding:0; } #netShut { min-height:38px; padding:4px 16px; font-size:16px; } .netways { margin-bottom:8px; } #netMsg { margin:0 !important; font-size:15px; } }
+@media (max-width:700px) { #netBox { padding:20px 16px; } #roomList { grid-template-columns:1fr 1fr; } #netNum b { font-size:32px; } #netList { grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; } #netList li { grid-column:span 2; } #netList li:nth-child(n+4) { grid-column:span 3; } #netList canvas { width:min(100%,72px); } #netList li.empty { min-height:64px; } }
+@media (max-height:480px) { #netBox { padding:14px 18px; } #netNum b { font-size:36px; } #netNum, #netList, #netBox .types { margin-bottom:10px; } #netList canvas { width:58px; } #netList li.empty { min-height:80px; } #netBox .types label { flex:1; padding:8px 4px; font-size:14px; } #netBox .row { position:sticky; bottom:-14px; padding:8px 0; background:var(--ivory); } #roomList { min-height:96px; margin-bottom:6px; } #roomList canvas { width:52px; } #roomList button { padding:6px; font-size:15px; } #roomList .none { padding:8px; } .doorhead { margin-bottom:6px; } .doorhead button { min-height:40px; padding:4px 16px; } #pinBox p { margin-bottom:6px; } #pinIn { height:46px; } #netNum strong { font-size:16px; } #netDoor > p:first-child { display:none; } #netDoor .row { position:absolute; top:10px; right:18px; bottom:auto; padding:0; } #netShut { min-height:38px; padding:4px 16px; font-size:16px; } #netMsg { margin:0 !important; font-size:15px; } }
 /* 인터넷 대전 채팅 */
 .talk { display:flex; gap:8px; } .talk input { flex:1; min-width:0; width:auto; height:46px; padding:0 14px; border:2px solid #cdb98f; border-radius:12px; color:var(--ink); background:#fff; font:inherit; font-size:16px; font-weight:600; user-select:text; -webkit-user-select:text; } .talk input::placeholder { color:#7a6456; font-weight:500; } .talk button { flex:none; min-height:46px; padding:4px 18px; font-size:16px; }
 .quick { display:flex; gap:6px; margin-bottom:8px; overflow-x:auto; scrollbar-width:none; } .quick button { flex:none; min-height:44px; padding:4px 13px; font-size:15px; font-weight:600; color:var(--ink); background:#eadcc0; } .quick button:hover { background:#dfcda9; } .quick small { margin-right:6px; font-size:13px; opacity:.7; }
@@ -359,7 +363,7 @@ nav #net::before { background:linear-gradient(100deg,#0c5f63f2,#128a7ed9); box-s
 #talkBox { width:min(560px,92vw); padding:10px; border-radius:16px; background:#1b0b10e0; } #talkBox .talk button { background:var(--gold); }
 #netRoom .row { position:sticky; bottom:-28px; padding:10px 0; background:var(--ivory); } #netRoom:has(#netSay:focus) .row { position:static; }
 @media (pointer:fine) { #netTalk:has(#talkBox:not([hidden])) ~ #netFeed { bottom:156px; } }
-@media (max-height:480px) { #netRoom .row { bottom:-14px; padding:6px 0; } #netLog { height:58px; padding:6px 12px; font-size:15px; } #netChat { margin-bottom:10px; } #netRoom #netNum { position:absolute; top:8px; right:22px; margin:0; } #netNum span { display:none; } #netRoom #netList canvas { width:46px; } #netRoom #netList li { padding:4px; } #netRoom #netList li.empty { min-height:60px; } #netChat .quick { margin-bottom:6px; } }
+@media (max-height:480px) { #netRoom .row { bottom:-14px; padding:6px 0; } #netLog { height:58px; padding:6px 12px; font-size:15px; } #netChat { margin-bottom:10px; } #netRoom #netNum { position:absolute; top:12px; right:22px; margin:0; } #netRoom #netNum b { font-size:24px; letter-spacing:0; } #netNum span { display:none; } #netRoom #netList canvas { width:46px; } #netRoom #netList li { padding:4px; } #netRoom #netList li.empty { min-height:60px; } #netChat .quick { margin-bottom:6px; } }
 @media (pointer:coarse) { #netTalk { left:50%; bottom:auto; top:calc(48px + env(safe-area-inset-top)); } #talkOpen { width:48px; height:48px; margin-left:68px; padding:0; justify-content:center; } #talkBox { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); } #netFeed { left:max(18px,env(safe-area-inset-left)); bottom:calc(clamp(44px,15vh,130px) + 82px + env(safe-area-inset-bottom)); max-width:38vw; } #netFeed div { padding:4px 10px; font-size:15px; } }
 @media (pointer:coarse) and (max-aspect-ratio:1/1) { #netFeed { max-width:70vw; bottom:calc(230px + env(safe-area-inset-bottom)); } }
 /* 스마트폰 */
@@ -1292,20 +1296,26 @@ nav #lic::before { background:linear-gradient(100deg,#0a6b3d,#0f8f52); box-shado
   <fieldset class="types pickers" data-n="1"><legend>2번 선수 <small class="nokey" data-allkeys="1"></small></legend></fieldset>
   <button value="go" id="duoGo" autofocus>코스 고르기</button></form></dialog>
 
+<!-- 인터넷 대전 위에 겹쳐 열려요. 컨트롤러와 뒤로 가기가 먼저 찾도록 앞에 둬요 -->
+<dialog id="pinBox" aria-labelledby="pinT"><form method="dialog">
+  <h2 id="pinT"></h2>
+  <p id="pinHelp"></p>
+  <input id="pinIn" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="숫자 4개" aria-label="비밀번호 숫자 4개">
+  <p id="pinMsg" role="status"></p>
+  <div class="row"><button id="pinOk"></button><button type="button" id="pinNo">취소</button></div></form></dialog>
+
 <dialog id="netBox" aria-labelledby="nt"><form method="dialog">
   <h2 id="nt">인터넷 대전</h2>
   <div id="netDoor">
     <p>멀리 있는 가족과 각자 기기로 함께 달려요. 최대 다섯 명이고, 남는 자리는 컴퓨터가 달려요.</p>
     <fieldset class="types" id="netWho"><legend>누가 달릴까요?</legend></fieldset>
-    <div class="netways">
-      <section><h3>방 만들기</h3><p>방 번호 네 자리가 나와요. 가족에게 알려 주세요.</p><button type="button" id="netMake">방 만들기</button></section>
-      <section><h3>방에 들어가기</h3><input id="netCode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="방 번호 네 자리" aria-label="방 번호 네 자리"><button type="button" id="netJoin">들어가기</button></section>
-    </div>
+    <div class="doorhead"><h3>열린 방</h3><button type="button" id="netMake">방 만들기</button></div>
+    <ul id="roomList" aria-label="열린 방"></ul>
     <p id="netMsg" role="status"></p>
     <div class="row"><button type="button" id="netShut">닫기</button></div>
   </div>
   <div id="netRoom" hidden>
-    <div id="netNum"><b></b><span>방 번호예요. 다른 기기에서 "인터넷 대전"을 열고<br>이 번호를 넣으면 들어와요.</span></div>
+    <div id="netNum"><b></b><strong></strong><span>가족이 "인터넷 대전"의 열린 방에서 이 방을 누르고<br>비밀번호를 넣으면 들어와요.</span></div>
     <ol id="netList"></ol>
     <div id="netChat"><div id="netLog" role="log" aria-label="채팅" tabindex="0"></div><div class="quick"></div>
       <div class="talk"><input id="netSay" autocomplete="off" maxlength="60" enterkeyhint="send" placeholder="하고 싶은 말을 써요" aria-label="채팅 쓰기"><button type="button">보내기</button></div></div>
@@ -10162,11 +10172,11 @@ function pause() {
 // ───────── 인터넷 대전 ─────────
 // 내 차는 내 기기가 움직이고, 컴퓨터 차는 방장 기기가 움직여요. 서로 캐릭터, 차 꾸미기, 달리는 위치만 주고받아요
 const Net = (() => {
-  const LINE = 'wss://jmuhfhncufsxtgjvmjnf.supabase.co/realtime/v1/websocket?vsn=1.0.0&apikey=sb_publishable_7U9u01kHUVw_PmtSVwXrZQ_itmWPDPZ', VER = 3, MOST = 5, LATE = 60000;
+  const LINE = 'wss://jmuhfhncufsxtgjvmjnf.supabase.co/realtime/v1/websocket?vsn=1.0.0&apikey=sb_publishable_7U9u01kHUVw_PmtSVwXrZQ_itmWPDPZ', VER = 4, MOST = 5, LATE = 60000;
   const SPOTS = [[-.3, 0], [.3, 0], [.9, 0], [-.6, 1100], [0, 1100], [.6, 1100]], HOW = ['', 'spin', 'fly', 'trap'];
   const me = { id:Array.from(crypto.getRandomValues(new Uint32Array(3)), v => v.toString(36)).join(''), who:'jh', n:0 };
   // st: '' 밖 → join 들어가는 중 → lobby 대기실 → load 준비 → race 경주 → end 결과
-  let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', level0 = 'normal', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0;
+  let ws = null, live = false, code = '', st = '', ref = 0, joinRef = '', mates = new Map(), plan = null, course0 = 'wang', level0 = 'normal', turn = 0, was = 0, sentAt = 0, hiAt = 0, beatAt = 0, ready = new Set(), go = null, result = null, firstAt = 0, startAt = 0, count = 0, endAt = 0, roomNo = '', pass = '';
   const now = () => performance.now(), nap = ms => new Promise(r => setTimeout(r, ms)), num = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : 0)), own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
   const lookOf = w => ({ nick:store.me?.name || '', car:ride[w], kart:color[w], ...Object.fromEntries(Object.keys(DECO).map(k => [k, decoOf(w, k)])) });
   const clean = (w, l) => ({ nick:typeof l?.nick === 'string' && /^[가-힣A-Za-z0-9]{2,20}$/.test(l.nick) ? l.nick : '', car:own(CARS, l?.car) ? l.car : 'own', kart:own(karts, l?.kart) ? l.kart : '', ...Object.fromEntries(Object.keys(DECO).map(k => [k, own(DECO[k].list, l?.[k]) ? l[k] : DECO0[k] || COL0[w]])) });
@@ -10205,7 +10215,7 @@ const Net = (() => {
         if (list[0].id === id && own(COURSES, d.course)) { course0 = d.course; level0 = own(LEVELS, d.level) ? d.level : 'normal'; }
         show();
       }
-    } else if (ev === 'bye') lose(id);
+    } else if (ev === 'bye') { lose(id); hallCheck(); }
     else if (ev === 'start') { if (st === 'lobby' && m && all()[0] === m) begin(d.plan); }
     else if (ev === 'ready') ready.add(id);
     else if (ev === 'go') { if (st === 'load' && m && all()[0] === m) go?.(true); }
@@ -10280,31 +10290,83 @@ const Net = (() => {
   addEventListener('keyup', e => { if (['netSay', 'raceSay'].includes(e.target.id)) e.stopImmediatePropagation(); }, true);
 
   // ── 방 ──
-  const tell = s => $('netMsg').textContent = s, busy = on => { for (const k of ['netMake', 'netJoin']) $(k).disabled = on; };
-  async function enter(make) {
-    const typed = $('netCode').value.replace(/\D/g, ''); if (!make && typed.length !== 4) { tell('방 번호 네 자리를 넣어 주세요.'); return $('netCode').focus(); }
+  // 로비: 방장이 방이 열려 있다고 알리고, 방을 찾는 사람은 그 소식을 들어요. 비밀번호는 알리지 않아요
+  const hall = { ws:null, live:false, ref:0, at:0, beat:0, told:'', rooms:new Map(), drawn:'' }, HALL = 'realtime:juhyuk-hall';
+  const inRoom = () => !!st && st !== 'join', looking = () => $('netBox').open && !$('netDoor').hidden;
+  const hallPush = (event, payload, topic = HALL) => { if (hall.ws?.readyState === 1) hall.ws.send(JSON.stringify({ topic, event, payload, ref:String(++hall.ref), join_ref:'1' })); };
+  const shout = (event, d = {}) => { if (hall.live) hallPush('broadcast', { type:'broadcast', event, payload:{ ...d, id:me.id } }); };
+  function announce() { if (!hall.live || !inRoom() || !boss()) return; const d = { room:roomNo, who:me.who, n:Math.min(MOST, all().length), busy:racing() ? 1 : 0, v:VER }; hall.told = JSON.stringify(d); hall.at = now(); shout('room', d); }
+  function hallCheck() { // 필요할 때만 로비에 이어져 있어요
+    if (!looking() && !(inRoom() && boss())) { if (hall.ws) { const k = hall.ws; hall.ws = null; hall.live = false; hall.rooms.clear(); setTimeout(() => k.close(), 200); } return; }
+    if (hall.ws) return; hall.ref = 0; hall.beat = now(); const k = hall.ws = new WebSocket(LINE);
+    k.onopen = () => { if (k === hall.ws) hallPush('phx_join', { config:{ broadcast:{ ack:false, self:false }, presence:{ enabled:false }, private:false } }); };
+    k.onmessage = e => {
+      if (k !== hall.ws) return; let m; try { m = JSON.parse(e.data); } catch { return; } const d = m.payload?.payload;
+      if (m.event === 'phx_reply' && m.ref === '1') { if (m.payload?.status !== 'ok') return k.close(); hall.live = true; shout('ask'); announce(); setTimeout(rooms, 1200); rooms(); }
+      else if ((m.event === 'phx_error' || m.event === 'phx_close') && m.topic === HALL) k.close();
+      else if (m.event === 'broadcast' && d && typeof d === 'object') {
+        if (m.payload.event === 'ask') { if (inRoom() && boss()) setTimeout(announce, Math.random() * 400); return; }
+        if (typeof d.room !== 'string' || !/^[1-9]\d\d$/.test(d.room)) return;
+        if (m.payload.event === 'shut') hall.rooms.delete(d.room);
+        else if (m.payload.event === 'room' && own(NAME, d.who) && (hall.rooms.has(d.room) || hall.rooms.size < 60)) hall.rooms.set(d.room, { no:d.room, who:d.who, n:num(Math.floor(d.n), 1, MOST), busy:!!d.busy, v:d.v, seen:now() });
+        rooms();
+      }
+    };
+    k.onclose = () => { if (k !== hall.ws) return; hall.live = false; setTimeout(() => { if (k === hall.ws) { hall.ws = null; hallCheck(); } }, 1500); rooms(); };
+  }
+  setInterval(() => {
+    hallCheck(); if (!hall.ws) return; const t = now();
+    if (t - hall.beat > 20000) { hall.beat = t; hallPush('heartbeat', {}, 'phoenix'); }
+    if (inRoom() && boss()) { const d = JSON.stringify({ room:roomNo, who:me.who, n:Math.min(MOST, all().length), busy:racing() ? 1 : 0, v:VER }); if (d !== hall.told || t - hall.at > 4000) announce(); }
+    for (const r of [...hall.rooms.values()]) if (t - r.seen > 14000) hall.rooms.delete(r.no); // 소식이 끊긴 방은 목록에서 빼요
+    rooms();
+  }, 1000);
+  const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', FOLK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.500-6.500 6.500-6.500s6.500 2.500 6.500 6.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.500.900 4 3 4 5.800"/></svg>';
+  function rooms() { // 바뀐 것이 있을 때만 다시 그려요
+    if (!looking()) return; const list = [...hall.rooms.values()].sort((a, b) => a.no - b.no), calmNow = hall.live && now() - hall.beat > 0;
+    const key = JSON.stringify([calmNow, navigator.onLine, list.map(r => [r.no, r.who, r.n, r.busy, r.v])]); if (key === hall.drawn && $('roomList').childElementCount) return; hall.drawn = key;
+    const had = document.activeElement?.dataset?.room;
+    if (!list.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = !navigator.onLine ? '인터넷에 연결되어 있지 않아요.' : calmNow ? '아직 열린 방이 없어요. 방을 만들고 가족을 불러 보세요!' : '열린 방을 찾고 있어요.'; return $('roomList').replaceChildren(li); }
+    $('roomList').replaceChildren(...list.map(r => {
+      const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('canvas'), many = document.createElement('span'), s = document.createElement('small'), from = document.querySelector(`#hero canvas[data-who=${r.who}]`);
+      const why = r.v !== VER ? '게임 버전이 달라요' : r.busy ? '경주하는 중' : r.n >= MOST ? '꽉 찼어요' : '';
+      k.width = 192; k.height = 218; if (from) k.getContext('2d').drawImage(from, 0, 0, 192, 218);
+      b.type = 'button'; b.dataset.room = r.no; b.disabled = !!why; b.innerHTML = LOCK; many.className = 'many'; many.innerHTML = FOLK; many.append(`${r.n} / ${MOST}명`); s.textContent = why || '들어갈 수 있어요';
+      b.append(k, `${r.no}번 방`, many, s); b.setAttribute('aria-label', `${r.no}번 방, 방장 ${NAME[r.who]}, ${MOST}명 중 ${r.n}명, ${s.textContent}`); b.onclick = () => ask(r.no); li.append(b); return li;
+    }));
+    if (had) $('roomList').querySelector(`[data-room="${had}"]`)?.focus();
+  }
+  let asked = ''; // 비밀번호를 묻는 방. 비어 있으면 새로 만드는 중
+  function ask(no) {
+    note(440); asked = no; tell(''); busy(false); $('pinIn').value = ''; $('pinT').textContent = no ? no + '번 방 들어가기' : '방 만들기'; $('pinOk').textContent = no ? '들어가기' : '방 만들기';
+    $('pinHelp').textContent = no ? '방을 만든 사람이 정한 비밀번호를 넣어 주세요.' : '비밀번호로 쓸 숫자 4개를 정해 주세요. 함께할 가족에게만 알려 주세요.'; $('pinBox').showModal(); $('pinIn').focus();
+  }
+
+  const tell = s => { $('netMsg').textContent = $('pinBox').open ? '' : s; $('pinMsg').textContent = s; }, busy = on => { $('pinOk').disabled = on; };
+  async function enter(no, pin) { // no가 없으면 새 방을 만들어요
+    if (!/^\d{4}$/.test(pin)) { tell('숫자 4개를 넣어 주세요.'); return $('pinIn').focus(); }
     if (!navigator.onLine) return tell('인터넷에 연결되어 있지 않아요.');
-    phoneReady(); note(523); busy(true); me.who = document.querySelector('[name=netwho]:checked').value; const my = ++turn, over = () => my !== turn;
+    const make = !no; phoneReady(); note(523); busy(true); me.who = document.querySelector('[name=netwho]:checked').value; const my = ++turn, over = () => my !== turn;
     for (let tries = 0; tries < 5; tries++) {
-      cut(); mates.clear(); st = 'join'; was = now(); code = make ? String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000) : typed; tell(make ? '방을 만들고 있어요.' : '방을 찾고 있어요.'); connect();
+      roomNo = no; if (make) do roomNo = String(100 + crypto.getRandomValues(new Uint32Array(1))[0] % 900); while (hall.rooms.has(roomNo));
+      cut(); mates.clear(); st = 'join'; was = now(); pass = pin; code = roomNo + '-' + pin; tell(make ? '방을 만들고 있어요.' : '방에 들어가고 있어요.'); connect();
       for (let i = 0; i < 100 && !live; i++) { await nap(100); if (over()) return; }
       if (!live) return leave('대전 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
-      if (make) { await nap(1000); if (over()) return; if (mates.size) continue; me.n = 0; level0 = levelNow(); break; } // 이미 쓰는 번호면 다른 번호로 바꿔요
-      for (let i = 0; i < 125 && !mates.size; i++) { if (i === 30) tell('아직 아무도 없어요. 방을 연 사람이 게임 화면을 보고 있어야 이어져요.'); await nap(160); if (over()) return; }
-      if (!mates.size) return leave('그 번호의 방을 찾지 못했어요. 번호를 다시 확인해 주세요.');
+      if (make) { await nap(700); if (over()) return; if (mates.size || hall.rooms.has(roomNo)) continue; me.n = 0; level0 = levelNow(); room(); return; } // 이미 쓰는 번호면 다른 번호로 바꿔요
+      for (let i = 0; i < 28 && !mates.size; i++) { await nap(160); if (over()) return; } // 비밀번호가 다르면 아무도 대답하지 않아요
+      if (!mates.size) { const gone = !hall.rooms.has(no); leave(gone ? '방이 닫혔어요. 다른 방을 골라 주세요.' : '비밀번호가 맞지 않아요. 다시 확인해 주세요.'); if ($('pinBox').open) { $('pinIn').focus(); $('pinIn').select(); } return; }
       await nap(700); if (over()) return; const list = [...mates.values()];
       if (list.some(m => m.v !== VER)) return leave('게임 파일이 서로 달라요. 같은 새 파일로 열어 주세요.');
       if (list.some(m => m.st === 'load' || m.st === 'race')) return leave('지금 경주하는 중이에요. 끝난 뒤에 다시 들어와 주세요.');
       if (list.length >= MOST) return leave('방이 꽉 찼어요. 다섯 명까지 함께할 수 있어요.');
-      me.n = Math.max(...list.map(m => m.n)) + 1; if (list.some(m => m.who === me.who)) me.who = WHO.find(w => !list.some(m => m.who === w)); break;
+      me.n = Math.max(...list.map(m => m.n)) + 1; if (list.some(m => m.who === me.who)) me.who = WHO.find(w => !list.some(m => m.who === w)); return room();
     }
-    if (make && mates.size) return leave('방을 만들지 못했어요. 다시 해 주세요.');
-    room();
+    leave('방을 만들지 못했어요. 다시 해 주세요.');
   }
-  function room() { st = 'lobby'; plan = result = null; stage(); busy(false); tell(''); hello(); $('netDoor').hidden = true; $('netRoom').hidden = false; $('netNum').firstElementChild.textContent = code; show(); if (!$('netBox').open) $('netBox').showModal(); $('netGo').focus(); }
+  function room() { st = 'lobby'; plan = result = null; stage(); busy(false); tell(''); hello(); $('netDoor').hidden = true; $('netRoom').hidden = false; $('netNum').children[0].textContent = roomNo + '번 방'; $('netNum').children[1].textContent = '비밀번호 ' + pass; $('pinBox').close(); show(); hallCheck(); announce(); if (!$('netBox').open) $('netBox').showModal(); $('netGo').focus(); }
   function leave(why = '') {
-    turn++; go?.(false); go = null; if (st && st !== 'join') send('bye'); const k = ws; ws = null; live = false; code = ''; setTimeout(() => { try { k?.close(); } catch {} }, 200); // 인사를 보낼 틈을 줘요
-    undress(); st = ''; plan = result = null; stage(); mates.clear(); busy(false); $('netDoor').hidden = false; $('netRoom').hidden = true; tell(why);
+    turn++; go?.(false); go = null; if (inRoom()) { if (all().length === 1) { shout('shut', { room:roomNo }); hall.rooms.delete(roomNo); } send('bye'); } const k = ws; ws = null; live = false; code = ''; setTimeout(() => { try { k?.close(); } catch {} }, 200); // 인사를 보낼 틈을 줘요
+    undress(); st = ''; plan = result = null; stage(); mates.clear(); busy(false); $('netDoor').hidden = false; $('netRoom').hidden = true; tell(why); hall.drawn = ''; hallCheck(); rooms(); // 로비로 돌아가요
   }
   function show() {
     const list = all(), first = boss();
@@ -10413,13 +10475,15 @@ const Net = (() => {
   for (const w of WHO) radio($('netWho'), 'netwho', w, NAME[w], w === 'jh', () => note(440));
   for (const k of ['usca', 'safari', 'splash', 'body', 'magic', 'sport', 'sleep', 'volcano', 'ant', 'pirate', 'cloud', 'robo', 'ghost', 'toy', 'pyramid', 'joseon', 'silla', 'ocean', 'dino', 'winter', 'candy', 'busan', 'subway', 'space', 'ever', 'jeju', 'gaeul', 'airport', 'trip', 'wang', 'cheongna', 'tour', 'first']) radio($('netCourse'), 'netcourse', k, COURSES[k].name, k === course0, () => { if (boss()) { course0 = k; note(440); hello(); } });
   for (const k in LEVELS) radio($('netLevel'), 'netlevel', k, LEVELS[k].name, k === level0, () => { if (boss()) { level0 = k; store.set('level', k); note(440); hello(); } });
-  $('net').onclick = () => { note(277); tell(''); $('netDoor').hidden = false; $('netRoom').hidden = true; $('netBox').showModal(); };
-  $('netMake').onclick = () => enter(true); $('netJoin').onclick = () => enter(false); $('netGo').onclick = () => { note(523); call(); };
-  $('netCode').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enter(false); } }; $('netCode').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+  $('net').onclick = () => { note(277); tell(''); $('netDoor').hidden = false; $('netRoom').hidden = true; $('netBox').showModal(); hall.drawn = ''; hallCheck(); rooms(); };
+  $('netMake').onclick = () => ask(''); $('netGo').onclick = () => { note(523); call(); };
+  $('pinIn').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); }; $('pinNo').onclick = () => $('pinBox').close();
+  document.querySelector('#pinBox form').onsubmit = e => { e.preventDefault(); if (!$('pinOk').disabled) enter(asked, $('pinIn').value); };
+  $('pinBox').onclose = () => { if (st === 'join') leave(); };
   $('netShut').onclick = () => $('netBox').close(); $('netLeave').onclick = () => leave();
-  $('netBox').onclose = () => { if (st === 'join' || st === 'lobby') leave(); };
-  addEventListener('pagehide', () => { if (st && st !== 'join') send('bye'); });
-  return { get on() { return !!plan; }, get st() { return st; }, get code() { return code; }, get host() { return boss(); }, get mates() { return [...mates.values()]; }, far, follow, beat, use, gone, over, list, grid, gather, off, room, leave, undress, hold, pals };
+  $('netBox').onclose = () => { if (st === 'join' || st === 'lobby') leave(); hallCheck(); };
+  addEventListener('pagehide', () => { if (inRoom()) { if (all().length === 1) shout('shut', { room:roomNo }); send('bye'); } });
+  return { get on() { return !!plan; }, get st() { return st; }, get code() { return code; }, get rooms() { return [...hall.rooms.values()]; }, get host() { return boss(); }, get mates() { return [...mates.values()]; }, far, follow, beat, use, gone, over, list, grid, gather, off, room, leave, undress, hold, pals };
 })();
 // ───────── 우승 기록 ─────────
 // 이긴 경기마다 {w: 이긴 사람, t: 때, g: 경기, s: 기록, o: 상대나 우리 편, r: 새 기록인지, n: 로그인한 사람이 몰았으면 별명}을 남겨요
