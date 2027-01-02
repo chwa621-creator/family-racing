@@ -3340,7 +3340,7 @@ void main(){
   else if (vK == 16) { // LED 전광판: 화면 세 편이 번갈아 나와요
     float turn = smoothstep(0., 1., clamp((uShow.y - vU.x*.35 + vU.y*.12)*1.6, 0., 1.)), z = 1. - .045*(1. - uShow.y*.12);
     vec2 p = (vU - .5)*z + .5; float now = mod(uShow.x + (vC.b < .5 ? 1. : 0.), 3.), old = mod(now + 2., 3.); // 옥상 전광판은 다음 화면을 먼저 보여 줘요
-    vec3 s = mix(texture(uSlide, vec2(p.x, (2. - old + p.y)/3.)).rgb, texture(uSlide, vec2(p.x, (2. - now + p.y)/3.)).rgb, turn); s += vec3(1.,.95,.8)*turn*(1. - turn)*1.6;
+    vec3 s = mix(texture(uSlide, vec2(p.x, (2. - old + p.y)/3.), -.5).rgb, texture(uSlide, vec2(p.x, (2. - now + p.y)/3.), -.5).rgb, turn); s += vec3(1.,.95,.8)*turn*(1. - turn)*1.6;
     s += s*.35*smoothstep(.12, 0., abs(fract(uShow.y*.19 + .5) *1.8 - .4 - vU.x + vU.y*.25)); // 화면을 스치는 빛
     vec2 g = vU*vec2(240., 159.), f = fwidth(g); vec2 q = abs(fract(g) - .5); float dot1 = smoothstep(.55, .25, length(q)); s *= mix(mix(.55, 1.35, dot1), 1., smoothstep(.25, .7, max(f.x, f.y))); // 촘촘한 LED 알
     float e = max(s.r, max(s.g, s.b)); o = vec4(film(s*1.25 + sky(reflect(-V, N))*.02), smoothstep(.5, 1.3, e)*.42); return; }
@@ -3562,7 +3562,7 @@ void main(){
   }
   // 전광판에 나올 화면. 지금 고른 차와 색 그대로 나오고, 가족 광고가 있으면 사이사이에 번갈아 나와요
   const film3 = document.createElement('canvas'), fx = film3.getContext('2d'); film3.width = 768; film3.height = 1536;
-  const slides = tex(9, () => { gl.texStorage2D(gl.TEXTURE_2D, 8, gl.SRGB8_ALPHA8, 768, 1536); par([[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]); });
+  const slides = tex(9, () => { gl.texStorage2D(gl.TEXTURE_2D, 8, gl.SRGB8_ALPHA8, 768, 1536); par([[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); });
   function shootFilm(n) { // n번째 화면. 세 칸 가운데 지금 안 보이는 칸에 그려요
     const slot = n % 3, pick = !Ads ? slot : slot ? -1 : Math.floor(n / 3) % 3;
     const Wd = 768, Hd = 512, who = (w, x, y, s) => { const k = document.querySelector(`#hero canvas[data-who=${w}]`); if (k) fx.drawImage(k, x - 270 * s, y - 612 * s, 540 * s, 612 * s); };
@@ -4877,7 +4877,7 @@ function shine(x, y, r, col, a = 1) { c.globalAlpha = A * a; c.drawImage(glowOf(
 
 // ───────── 길가 장식 ─────────
 // [너비, 높이, 1칸의 픽셀]. 원점은 바닥 가운데
-const BOX = { ad:[2.6, 2.3, 200], lamp:[1.8, 3, 150], flower:[1.9, 2, 150], tree:[2.2, 2.8, 150], pine:[2, 3.1, 150], tower:[2, 5.2, 130], note:[1.3, 1.5, 150],
+const BOX = { ad:[2.6, 2.3, 360], lamp:[1.8, 3, 150], flower:[1.9, 2, 150], tree:[2.2, 2.8, 150], pine:[2, 3.1, 150], tower:[2, 5.2, 130], note:[1.3, 1.5, 150],
   cbus:[1.7, 2.1, 150], police:[1.3, 1.2, 150], fire:[1.6, 2, 150], moto:[1, 1.5, 150], pad:[1.7, .5, 150], ramp:[1.9, .8, 150], cone:[.7, .8, 150], ball:[1.3, 1.3, 150], wall:[.7, .7, 150], crystal:[1.8, 2.4, 150], balloon:[2.2, 5.4, 130], speaker:[1.8, 2.8, 150], arch:[3, 1.4, 400],
   box:[1.5, 1.6, 150], banana:[1.5, 1.35, 150], missile:[1.5, 1.35, 150], super:[1.5, 1.35, 150], jump:[1.5, 1.35, 150], ink:[1.5, 1.35, 150], water:[1.5, 1.35, 150], magnet:[1.5, 1.35, 150], shield:[1.5, 1.35, 150], bubble:[2, 1.85, 200] };
 const PAINT = {
@@ -5531,7 +5531,7 @@ void main(){ vec3 s=iB.xyz; vec3 q=aP*s; float lay=aL; vec2 uv=aU; vec3 col=aC.r
  if(uMirror.x>1.5) w.y=2.*uMirror.y-w.y; else if(uMirror.x>.5) w.y=g.y+2.*uMirror.y-h;
  vec3 nn=normalize(aN/max(s,vec3(.001))); vN=vec3(c*nn.x+n*nn.z,nn.y,-n*nn.x+c*nn.z);
  vW=w; vU=uv; vC=col; vE=(aC.a<0.?-aC.a*(.2+.8*pow(.5+.5*cos(6.2832*(uFlow*.95-aP.z*.13-aP.y*.1)),2.)):aC.a)*iC.a; vL=lay; vS=fract(iA.z*.137+iA.x*.071); gl_Position=uVP*vec4(w,1.); }`,
-    LIGHT + `vec3 cityRefl(vec3 r){ vec3 k=skyCol(r)*ss(-.25,.15,r.y)+uHor*.18*ss(.15,-.25,r.y); float a=atan(r.x,r.z)*9.,i=floor(a),h=.05+.3*hash(vec2(i,7.)); // 유리에 비치는 건너편 건물들
+    LIGHT + `uniform sampler2D uAds; vec3 cityRefl(vec3 r){ vec3 k=skyCol(r)*ss(-.25,.15,r.y)+uHor*.18*ss(.15,-.25,r.y); float a=atan(r.x,r.z)*9.,i=floor(a),h=.05+.3*hash(vec2(i,7.)); // 유리에 비치는 건너편 건물들
  vec3 w=mix(uAmbG,uHor,.4)*(.3+.45*hash(vec2(i,3.))); return mix(k,w,ss(h+.006,h-.006,r.y)*.72); }
 vec4 inRoom(vec2 p,vec2 R,float D,vec3 d,float id,float fp,int shop){ // 창문 안의 방: 눈길이 먼저 닿는 벽을 찾아 그려요
  vec3 q=vec3(d.x>0.?R.x:0.,d.y>0.?R.y:0.,D),e=abs(d)+vec3(1e-4); vec3 T=abs(q-vec3(p,0.))/e; float t=min(T.x,min(T.y,T.z)); vec3 h=vec3(p,0.)+d*t; vec3 wall=mix(vec3(.62,.58,.5),vec3(.5,.56,.6),hash(vec2(id,2.))),c; float lamp=0.;
@@ -5542,7 +5542,7 @@ vec4 inRoom(vec2 p,vec2 R,float D,vec3 d,float id,float fp,int shop){ // 창문 
  return vec4(c*mix(1.,.42,clamp(h.z/D,0.,1.)),lamp); }
 in vec3 vW,vN,vC,vT; in vec2 vU; in float vE; flat in float vL,vS; out vec4 o;
 void main(){ if(uMirror.x>1.5?vW.y>uMirror.y:(uMirror.x>.5&&vT.y<uMirror.y)) discard;
- int lay=int(vL+.5); vec4 t=lay==14||lay==15?vec4(1.):texture(uTex,vec3(vU,float(lay>15?lay-2:lay)),uCity>.5&&(lay<6||(lay>15&&lay<19))?-.5:0.); float vFp=sqrt(length(dFdx(vU))*length(dFdy(vU))); vec3 n=normalize(vN),v=normalize(uCam-vW); float al=1.;
+ int lay=int(vL+.5); vec4 t=lay==14||lay==15?vec4(1.):lay==${L.ad}?texture(uAds,vU,-.5):texture(uTex,vec3(vU,float(lay>15?lay-2:lay)),uCity>.5&&(lay<6||(lay>15&&lay<19))?-.5:0.); float vFp=sqrt(length(dFdx(vU))*length(dFdy(vU))); vec3 n=normalize(vN),v=normalize(uCam-vW); float al=1.;
  if(lay==8){ vec2 dx=dFdx(vU*${TEX}.),dy=dFdy(vU*${TEX}.); float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))); float a=t.a*(1.+lod*.28); al=clamp((a-.42)/max(fwidth(a),.0001)+.5,0.,1.); if(al<.1) discard; }
  if(lay==${L.gran}&&t.a<.5) discard;
  if(lay==8) t.rgb/=max(t.a,.12); vec3 alb=pow(t.rgb,vec3(2.2))*vC; float gls=lay==14?.75:lay==15?1.:0.; float win=(lay>=1&&lay<=5)||(lay>15&&lay<19)?ss(.95,.6,t.a):0.; vec3 em=vec3(0.);
@@ -5571,7 +5571,7 @@ void main(){ if(uMirror.x>1.5?vW.y>uMirror.y:(uMirror.x>.5&&vT.y<uMirror.y)) dis
   else { vec2 cell=floor(vU*3.); float on=step(hash(cell+vS*97.),lay==5?.95:.5); vec3 warm=mix(vec3(1.,.72,.4),vec3(.85,.93,1.),step(.72,hash(cell*1.7+vS*31.))); vec3 room=alb*(.5+.6*hash(cell+3.));
    c=mix(c,mix(room*.6*(uHor+.05),rc,clamp(f+(lay==5?.08:.3),0.,1.)),win); em+=(lay==5?mix(warm,alb*2.2,.6):warm)*win*on*(uNight*(lay==5?.62:.5)*(.3+t.g)+(lay==5?.1:0.)); } }
  vec3 e=(lay==14||lay==15?vC:alb); c+=em+e*vE*mix(.25,.62,uNight);
- o=vec4(tone(fogged(c,vW)),al); }`],
+ o=vec4(tone(fogged(c,vW)),al); if(lay==${L.ad}) o=vec4(mix(o.rgb,t.rgb,.88*exp(-pow(length(vW-uCam)*uFogD,1.35))),0.); }`], // 광고판은 스스로 빛나는 화면이라 사진 본래 색으로 보여요. 투명도 0은 "번지게 하지 말 것" 표시예요
     depth:[null, `uniform sampler2DArray uTex; in vec3 vW,vN,vC,vT; in vec2 vU; in float vE; flat in float vL,vS; void main(){ if(int(vL+.5)==8&&texture(uTex,vec3(vU,8.)).a<.4) discard; if(int(vL+.5)==${L.gran}&&texture(uTex,vec3(vU,${L.gran - 2}.)).a<.5) discard; }`],
     road:[PATH + `layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; out vec3 vW,vT; out vec4 vC; out float vK;
 void main(){ vec4 g=track(aP.z); float h=aP.y; if(uMirror.x>1.5) h=2.*(uMirror.y-g.y)-h; else if(uMirror.x>.5) h=2.*uMirror.y-h; vec3 w=g.xyz+vec3(cos(g.w)*aP.x,h,-sin(g.w)*aP.x); vW=w; vT=aP.xyz; vC=aC; vK=aP.w; gl_Position=uVP*vec4(w,1.); }`,
@@ -5660,8 +5660,8 @@ void main(){ vec3 d=normalize(uR*vP.x/uFov.x+uU*vP.y/uFov.y+uF); d.y*=uFlip; vec
 void main(){ int m=int(uK.x);
  if(m==0){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec3 s=texture(uS,vU+uPx*vec2(i&1,i>>1)-uPx*.5).rgb; float l=max(s.r,max(s.g,s.b)); c+=s*ss(uK.y,1.,l);} o=vec4(c*.25,1.); }
  else if(m==1){ vec3 c=texture(uS,vU).rgb*.2; float w[4]=float[4](.17,.12,.07,.04); for(int i=0;i<4;i++){ vec2 d=uPx*(float(i)*1.6+1.4); c+=(texture(uS,vU+d).rgb+texture(uS,vU-d).rgb)*w[i]; } o=vec4(c,1.); }
- else { vec2 d=vU-vec2(.5,.56); float r=length(d); vec3 c=texture(uS,vU).rgb; float b=uK.y*ss(.16,.75,r); if(b>.002){ for(int i=1;i<6;i++) c+=texture(uS,vU-d*b*float(i)*.2).rgb; c/=6.; }
-  vec3 g=texture(uB,vU).rgb; c=1.-(1.-c)*(1.-g*uK.z); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1); c=mix(c,c*c*(3.-2.*c),.28); c*=1.-.42*ss(.45,1.05,r*1.25); o=vec4(c,1.); } }`],
+ else { vec2 d=vU-vec2(.5,.56); float r=length(d); vec4 c0=texture(uS,vU); vec3 c=c0.rgb; float ad=ss(.55,.1,c0.a),b=uK.y*ss(.16,.75,r)*(1.-ad); if(b>.002){ for(int i=1;i<6;i++) c+=texture(uS,vU-d*b*float(i)*.2).rgb; c/=6.; }
+  vec3 g=texture(uB,vU).rgb; c=1.-(1.-c)*(1.-g*uK.z*(1.-.85*ad)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.1-.06*ad); c=mix(c,c*c*(3.-2.*c),.28-.2*ad); c*=1.-.42*ss(.45,1.05,r*1.25)*(1.-.6*ad); o=vec4(c,1.); } }`],
     last:[`layout(location=0) in vec2 aP; out vec2 vU; void main(){ vU=aP*.5+.5; gl_Position=vec4(aP,0.,1.); }`, LAST3]
   };
   function compile(name) {
@@ -5672,7 +5672,7 @@ void main(){ int m=int(uK.x);
     const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; }
     prog[name] = { p, u };
   }
-  const UNIT = { uTex:0, uPath:1, uShadow:2, uRefl:3, uPano:4, uS:5, uB:6 };
+  const UNIT = { uTex:0, uPath:1, uShadow:2, uRefl:3, uPano:4, uS:5, uB:6, uAds:8 };
   function set(P, vals) {
     for (const k in vals) { const e = P.u[k]; if (!e) continue; const x = vals[k];
       switch (e[1]) { case gl.FLOAT: gl.uniform1f(e[0], x); break; case gl.FLOAT_VEC2: gl.uniform2fv(e[0], x); break; case gl.FLOAT_VEC3: gl.uniform3fv(e[0], x); break; case gl.FLOAT_VEC4: gl.uniform4fv(e[0], x); break; case gl.FLOAT_MAT4: gl.uniformMatrix4fv(e[0], false, x); break; default: gl.uniform1i(e[0], x); } }
@@ -5871,11 +5871,10 @@ void main(){ int m=int(uK.x);
     if (ko2) { c.fillStyle = '#fff'; c.fillRect(cut, 9, 4, 110); type(ko2, 398, 50, 38, '#fff', 124); type(en2, 398, 94, 20, '#fff', 122); arrowUp(480, 64, 52, .75); }
   }
   function type(s, x, y, px, col, max) { c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${px}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`; c.fillText(s, x, y, max); }
-  const adPage = () => { c.fillStyle = '#1b2a8a'; c.fillRect(0, 0, S, S); if (Ads) for (let i = 0; i < 8; i++) { c.save(); c.translate(i % 2 * 512, (i >> 1) * 256); Ads.draw(c, i, 512, 256); c.restore(); } }; // 가족 광고 여덟 장
   function textures() {
     skin = course.town; gl.deleteTexture(texArr || null); gl.deleteTexture(pano || null);
     texArr = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, texArr);
-    const PL = [...LAYERS, () => {}, adPage, granSheet], town3 = CITY.has(course.town); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, S, S, PL.length);
+    const PL = [...LAYERS, () => {}, () => {}, granSheet], town3 = CITY.has(course.town); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, S, S, PL.length);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     PL.forEach((f, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, bake(S, S, town3 && FACADE[i] || f)));
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -9501,8 +9500,14 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
     quad([-2.8, 3.1, 0], [2.8, 3.1, 0], [2.8, 5.9, 0], [-2.8, 5.9, 0], [0, 0, -1], W1, L.ad, 1.9, [[u + .002, v + .248], [u + .498, v + .248], [u + .498, v + .002], [u + .002, v + .002]]);
     for (const x of [-1.9, 0, 1.9]) { tube([x, 6.05, .1], [x, 6.25, -.5], .03, .03, METAL, 0, 4); cube(x, 6.18, -.58, .5, .09, .2, [1, .93, .75], 0, 1.2); } }; }
   addEventListener('family-ads', () => { if (state > 0) { skin = ''; builtFor = null; } });
-  let adAt = [];
-  function adBoards() { adAt = []; // 나무나 건물에 겹치지 않고, 달려오면서 잘 보이는 자리에만 세워요
+  let adAt = [], adTex = null;
+  function adSheet() { // 가족 광고 여덟 장. 가까이 가도 사진이 선명하게 따로 큰 그림(한 장에 1024×512)으로 올려요
+    if (adTex?.done || (adTex && !Ads)) return; if (adTex) gl.deleteTexture(adTex.t); const n = Ads ? 1024 : 2, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bake(n * 2, n * 2, () => { c.fillStyle = '#1b2a8a'; c.fillRect(0, 0, n * 2, n * 2); if (Ads) for (let i = 0; i < 8; i++) { c.save(); c.translate(i % 2 * n, (i >> 1) * n / 2); Ads.draw(c, i, n, n / 2); c.restore(); } }));
+    gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); adTex = { t, done:!!Ads };
+  }
+  function adBoards() { adSheet(); adAt = []; // 나무나 건물에 겹치지 않고, 달려오면서 잘 보이는 자리에만 세워요
     if (!Ads) return; const end = PRE_END() * SL - 25, things = [];
     for (const k in MODELS) { const m = mesh[k]; if (!m.list.length) continue; if (!m.c) sizeOf(m); const [cx, cy, cz] = m.c, [ex, ey, ez] = m.e; for (const v of m.list) { const a = Math.cos(v[3]), b = Math.sin(v[3]), hy = ey * v[5], y = v[1] + cy * v[5]; if (y + hy < .5) continue; things.push([v[0] + a * cx * v[4] + b * cz * v[6], v[2] - b * cx * v[4] + a * cz * v[6], Math.abs(a) * ex * v[4] + Math.abs(b) * ez * v[6], Math.abs(b) * ex * v[4] + Math.abs(a) * ez * v[6], y - hy, y + hy]); } }
     const hit = (x, hw, z0, z1, y0, y1) => things.some(([X, Z, w, d, a, b]) => Math.abs(X - x) < w + hw && Z + d > z0 && Z - d < z1 && a < y1 && b > y0);
