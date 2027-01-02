@@ -4732,14 +4732,14 @@ function step(p, dt) {
     else p.px += Math.sign(p.px - on.x || 1) * dt * 5;
   } else if (p.ride) {
     const k = p.ride; p.ride = null;
-    if (spot >= k.b && p.speed > MAX * .25) { p.vy = k.v * (.55 + .45 * Math.min(1, p.speed / MAX)); p.air = Math.max(p.air, k.h); p.burst = .5; say(p, k.say, .9); note(587, .7); note(880, .5); }
+    if (spot >= k.b && p.speed > MAX * .25) { p.vy = k.v * (.55 + .45 * Math.min(1, p.speed / MAX)); p.air = Math.max(p.air, k.h); p.burst = .5; p.party = clock; say(p, k.say, .9); note(587, .7); note(880, .5); }
   }
   p.float = Math.max(0, (p.float || 0) - dt);
   if (p.air > 0 && !p.sky && !deck) { p.vy -= G_AIR * (p.float > 0 ? .14 : 1) * dt; p.air += p.vy * dt; if (p.air <= 0) { p.air = p.vy = 0; if (!p.done && !stuck) { p.boost = Math.max(p.boost, .45); note(330, .6); } } }
   const fly = !p.done && skyAt(at / SEG);
   if (fly) {
     const up = skyH(fly, at / SEG), open = at / SEG > fly.a + UPHILL;
-    if (p.sky !== fly) { p.sky = fly; p.drift = p.charge = 0; say(p, '하늘을 날아요!', 1.6); [523, 659, 784].forEach((q, i) => setTimeout(() => !p.bot && mode === 'race' && note(q, .7), i * 130)); }
+    if (p.sky !== fly) { p.sky = fly; p.drift = p.charge = 0; p.party = clock; say(p, '하늘을 날아요!', 1.6); [523, 659, 784].forEach((q, i) => setTimeout(() => !p.bot && mode === 'race' && note(q, .7), i * 130)); }
     p.vy = 0; p.air = Math.max(up, p.air - 14 * dt, .01); p.speed = Math.max(open ? MAX * .92 : MAX * .45, p.speed + (p.speed < MAX ? MAX * 1.6 * dt : 0)); { const most = MAX * (p.super > 0 ? 1.6 : 1.2); if (p.speed > most) p.speed = most; }
   } else if (p.sky) { p.sky = null; p.air = p.vy = 0; p.boost = Math.max(p.boost, .8); p.burst = .5; say(p, '멋진 착지!', 1.1); note(330, .7); note(523, .6); }
   const lim = fly ? .95 : City.state === 1 && here.lim || 1.35; // 골목에서는 가게 앞에 부딪혀 살짝 느려져요
@@ -5481,7 +5481,7 @@ vec3 lit(vec3 alb,vec3 n,vec3 v,float gl,vec3 w,vec3 t){ float sh=shadow(w+n*.07
  return alb*(uSunC*nl*sh*ca+amb+lamps(t,n))+uSunC*sp*sh*nl; }
 `;
   const SRC = {
-    mesh:[PATH + `uniform vec3 uCam; uniform float uCull,uCity;
+    mesh:[PATH + `uniform vec3 uCam; uniform float uCull,uCity,uFlow;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in vec4 aC; layout(location=4) in float aL;
 layout(location=5) in vec4 iA; layout(location=6) in vec4 iB; layout(location=7) in vec4 iC;
 out vec3 vW,vN,vC,vT; out vec2 vU; out float vE; flat out float vL,vS;
@@ -5496,7 +5496,7 @@ void main(){ vec3 s=iB.xyz; vec3 q=aP*s; float lay=aL; vec2 uv=aU; vec3 col=aC.r
  float h=w.y-g.y; vT=vec3(iA.x+cos(iA.w)*q.x+sin(iA.w)*q.z,h,az-sin(iA.w)*q.x+cos(iA.w)*q.z);
  if(uMirror.x>1.5) w.y=2.*uMirror.y-w.y; else if(uMirror.x>.5) w.y=g.y+2.*uMirror.y-h;
  vec3 nn=normalize(aN/max(s,vec3(.001))); vN=vec3(c*nn.x+n*nn.z,nn.y,-n*nn.x+c*nn.z);
- vW=w; vU=uv; vC=col; vE=aC.a*iC.a; vL=lay; vS=fract(iA.z*.137+iA.x*.071); gl_Position=uVP*vec4(w,1.); }`,
+ vW=w; vU=uv; vC=col; vE=(aC.a<0.?-aC.a*(.2+.8*pow(.5+.5*cos(6.2832*(uFlow*.95-aP.z*.13-aP.y*.1)),2.)):aC.a)*iC.a; vL=lay; vS=fract(iA.z*.137+iA.x*.071); gl_Position=uVP*vec4(w,1.); }`,
     LIGHT + `vec3 cityRefl(vec3 r){ vec3 k=skyCol(r)*ss(-.25,.15,r.y)+uHor*.18*ss(.15,-.25,r.y); float a=atan(r.x,r.z)*9.,i=floor(a),h=.05+.3*hash(vec2(i,7.)); // 유리에 비치는 건너편 건물들
  vec3 w=mix(uAmbG,uHor,.4)*(.3+.45*hash(vec2(i,3.))); return mix(k,w,ss(h+.006,h-.006,r.y)*.72); }
 vec4 inRoom(vec2 p,vec2 R,float D,vec3 d,float id,float fp,int shop){ // 창문 안의 방: 눈길이 먼저 닿는 벽을 찾아 그려요
@@ -6287,10 +6287,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
       tube([0, -1.7, 14], [0, -3.4, 14], .12, .12, g, 0, 7); wheel(0, -3.45, 14, .38, .5); cube(0, .32, 16.1, 2.1, .62, .9, k, L.window); blob(0, 2.2, 2, .2, .2, .2, [1, .1, .08], 0, 4, 6);
     },
     skyramp() { // 하늘 점프 오르막. 길 전체를 덮고, z는 앞으로 18.2m
-      const LN = 26 * SL, H = t => 3.2 * t ** 1.5, w = 7.1, n = 13; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, nn = norm([0, 1, -.3 * a]); quad([-w, H(a) + .03, a * LN], [w, H(a) + .03, a * LN], [w, H(b) + .03, b * LN], [-w, H(b) + .03, b * LN], nn, i % 2 ? [.06, .32, .85] : [.93, .95, .97], 0, .12);
-        for (const s of [-1, 1]) { quad([s * w, 0, a * LN], [s * w, 0, b * LN], [s * w, H(b) + .03, b * LN], [s * w, H(a) + .03, a * LN], [s, 0, 0], [.16, .2, .3], L.paint); quad([s * w, H(a) + .04, a * LN], [s * w, H(b) + .04, b * LN], [s * (w + .2), H(b) + .5, b * LN], [s * (w + .2), H(a) + .5, a * LN], [-s, .3, 0], [1, .8, .1], 0, 1.3); } }
-      for (const c0 of [-4.2, 0, 4.2]) for (let k = 0; k < 3; k++) { const t = .22 + k * .24, P = (x, u) => [c0 + x, H(u) + .07, u * LN]; for (const s of [-1, 1]) quad(P(0, t + .13), P(s * 1.3, t), P(s * 1.3, t + .07), P(0, t + .2), [0, 1, -.2], [1, .75, .05], 0, 1.7); }
-      quad([-w, 0, LN], [w, 0, LN], [w, 3.23, LN], [-w, 3.23, LN], [0, 0, 1], [.16, .2, .3]);
+      rampDeck(26 * SL, 7.1, t => 3.2 * t ** 1.5 + .03, RLOOK.sky, { cols:3, arrows:5, aw:1.5, arch:0, rocket:1.5 }); rampArch(7.9, 7.4, 1.2, RLOOK.sky, 1.5);
     },
     skyland() { // 내려앉는 과녁
       const C = [[1, .25, .1], [.95, .95, .95], [1, .7, .05], [.95, .95, .95]]; for (let r = 0; r < 4; r++) for (let k = 0; k < 28; k++) { const P = (i, q) => { const a = i / 28 * TAU; return [Math.cos(a) * q, .035, 9 + Math.sin(a) * q]; }; quad(P(k, 6 - r * 1.5), P(k + 1, 6 - r * 1.5), P(k + 1, 4.5 - r * 1.5), P(k, 4.5 - r * 1.5), [0, 1, 0], C[r], 0, .3); }
@@ -6329,22 +6326,50 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
   for (const i of [0, 1]) { FAR3['gmup' + i] = 420; MODELS['gmup' + i] = () => { const a = 646 / 1024, b = 1022 / 1024, v = i / 2 + .003; quad([-2.15, 0, 0], [2.15, 0, 0], [2.15, 5.8, 0], [-2.15, 5.8, 0], [0, 0, -1], W1, L.gran, .85, [[a, v + .494], [b, v + .494], [b, v], [a, v]]); }; } // 이름판 앞에서 두 팔을 흔들며 춤추는 할머니
   Object.assign(FAR3, { jetliner:520, arex:420, aterm:560, atower:950, ypylon:900, dome0:950 });
   for (let i = 0; i < 12; i++) FAR3['rsign' + i] = 120;
+  // 점프대 꾸미기. 밝기를 음수로 적으면 불빛이 앞으로 물결치듯 흘러가요
+  const mixC = (C, t) => { const u = clamp(t) * (C.length - 1), i = Math.min(C.length - 2, u | 0); return C[i].map((v, k) => v + (C[i + 1][k] - v) * (u - i)); };
+  const RLOOK = { basic:{ deck:[[1, .78, .05], [1, .26, .02], [.9, .03, .22]], neon:[1, .5, .05], arrow:[1, .95, .6], wall:[.5, .05, .02], tip:[1, .7, .05] },
+    long:{ deck:[[.08, .8, 1], [.04, .22, 1], [.34, .05, .85]], neon:[.1, .8, 1], arrow:[.85, 1, 1], wall:[.04, .06, .36], tip:[.2, .9, 1] },
+    kick:{ deck:[[.95, .03, .08], [1, .3, .02], [1, .86, .12]], neon:[1, .12, .1], arrow:[1, 1, .75], wall:[.4, .02, .04], tip:[1, .85, .1] },
+    wide:{ deck:[[1, 1, 1], [1, 1, 1]], neon:[1, .2, .65], arrow:[1, 1, 1], wall:[.2, .05, .42], tip:[1, .3, .7], rain:7 },
+    wave:{ deck:[[.55, 1, .08], [.03, .78, .34], [.02, .55, .9]], neon:[.2, 1, .4], arrow:[1, 1, .5], wall:[.01, .26, .2], tip:[.5, 1, .2] },
+    sky:{ deck:[[1, 1, 1], [1, 1, 1]], neon:[.1, .75, 1], arrow:[1, .95, .5], wall:[.05, .08, .4], tip:[1, .75, .05], rain:9 } };
+  const FLATUV = [[.31, .62], [.31, .62], [.31, .62], [.31, .62]]; // 얼룩 없이 고운 한 가지 색
+  const RAIN7 = [[1, .05, .08], [1, .32, .02], [1, .8, .04], [.08, .8, .15], [.02, .6, 1], [.16, .14, .95], [.6, .08, .9]];
+  function starC(x, y, z, r, col, em, s = -1) { const P = i => { const a = i / 10 * TAU, q = i % 2 ? r * .45 : r; return [x + Math.sin(a) * q * -s, y + Math.cos(a) * q, z]; }; for (let i = 0; i < 10; i++) quad([x, y, z + s * r * .18], P(i), P(i + 1), P(i + 1), [0, 0, s], col, 0, em); }
+  function rocketC(x, y, z, k, tip) { // 점프대 끝에 세운 로켓
+    tube([x, y + .35 * k, z], [x, y + 1.9 * k, z], .3 * k, .3 * k, [.95, .96, .98], L.paint, 12, .1); tube([x, y + 1.9 * k, z], [x, y + 2.75 * k, z], .3 * k, .03, tip, L.paint, 12, .25); tube([x, y + 1.05 * k, z], [x, y + 1.2 * k, z], .315 * k, .315 * k, tip, L.paint, 12, .3); tube([x, y + .15 * k, z], [x, y + .35 * k, z], .24 * k, .2 * k, [.2, .21, .24], L.paint, 10);
+    blob(x, y + 1.55 * k, z - .27 * k, .13 * k, .13 * k, .07 * k, [.2, .75, 1], 0, 1.4, 8); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .78, X = Math.cos(a), Z = Math.sin(a); for (const s of [-1, 1]) quad([x + X * .28 * k, y + .95 * k, z + Z * .28 * k], [x + X * .62 * k, y + .45 * k, z + Z * .62 * k], [x + X * .62 * k, y + .1 * k, z + Z * .62 * k], [x + X * .28 * k, y + .35 * k, z + Z * .28 * k], [-Z * s, 0, X * s], tip, L.paint, .25); }
+    tube([x, y + .18 * k, z], [x, y - .5 * k, z], .2 * k, .03, [1, .55, .06], 0, 8, 3.2);
+  }
+  function rampArch(X, top, z, K, big = 1) { // 네온 아치와 별
+    for (const s of [-1, 1]) { const m = 8; for (let i = 0; i < m; i++) tube([s * X, top * i / m, z], [s * X, top * (i + 1) / m, z], .15 * big, .15 * big, i % 2 ? W1 : K.tip, L.paint, 9, .25); blob(s * X, top, z, .27 * big, .27 * big, .27 * big, K.neon, 0, 1.6, 9); cube(s * X, 0, z, .55 * big, .28, .55 * big, [.1, .11, .15], L.paint); }
+    for (const [r, c0] of [[0, K.neon], [.34 * big, K.tip]]) for (let i = 0; i < 16; i++) { const P = t => { const a = t / 16 * Math.PI; return [Math.cos(a) * (X - r), top + Math.sin(a) * (X * .42 + .5 - r), z]; }; tube(P(i), P(i + 1), .075 * big, .075 * big, c0, 0, 7, 1.9); }
+    const H = top + X * .42 + .5; for (let i = 1; i < 12; i++) { const a = i / 12 * Math.PI, c0 = RAIN7[i % 7]; blob(Math.cos(a) * (X - .17 * big), top + Math.sin(a) * (X * .42 + .5 - .17 * big), z - .12, .1 * big, .1 * big, .1 * big, c0, 0, 2.2, 6); }
+    starC(0, H + .35 * big, z - .1, .78 * big, [1, .78, .05], 1.5); starC(0, H + .35 * big, z + .1, .78 * big, [1, .78, .05], 1.5, 1); for (const s of [-1, 1]) starC(s * X * .72, top + X * .3 + .55 * big, z - .1, .4 * big, K.neon, 1.5);
+  }
+  function rampDeck(L0, w, H, K, { cols = 1, arrows = 3, aw = 1.15, rail = 1, rocket = 1, arch = 1 } = {}) { // 경사판: 색이 번지는 바닥, 체크 테두리, 흐르는 화살표, 풍선 난간
+    const n = Math.round(L0 * 2), e = Math.min(.42, w * .14), slope = (a, b) => norm([0, 1, -(H(b) - H(a)) / ((b - a) * L0)]), row = (x0, x1, a, b, col, l, em, up = 0) => quad([x0, H(a) + up, a * L0], [x1, H(a) + up, a * L0], [x1, H(b) + up, b * L0], [x0, H(b) + up, b * L0], slope(a, b), col, l, em, FLATUV);
+    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, m = (a + b) / 2, band = i % 4 < 2 ? 1 : .8;
+      if (K.rain) for (let j = 0; j < K.rain; j++) { const x0 = -w + e + (w - e) * 2 * j / K.rain; row(x0, x0 + (w - e) * 2 / K.rain, a, b, RAIN7[j % 7].map(v => v * band), 0, .5); } else row(-w + e, w - e, a, b, mixC(K.deck, m).map(v => v * band), 0, .5);
+      for (const s of [-1, 1]) { for (let j = 0; j < 2; j++) row(s < 0 ? -w + j * e / 2 : w - e + j * e / 2, s < 0 ? -w + (j + 1) * e / 2 : w - e + (j + 1) * e / 2, a, b, i + j & 1 ? [.02, .02, .03] : [.95, .95, .95], L.paint, .1);
+        quad([s * w, 0, a * L0], [s * w, 0, b * L0], [s * w, H(b), b * L0], [s * w, H(a), a * L0], [s, 0, 0], K.wall, L.paint, .1);
+        if (rail) tube([s * w, H(a) + .12, a * L0], [s * w, H(b) + .12, b * L0], .17, .17, i % 4 < 2 ? K.tip : W1, L.paint, 8, .25); } }
+    const z1 = Math.floor(L0 / 1.1); for (let i = 0; i <= z1; i++) { const u = (i + .3) / (z1 + .6); for (const s of [-1, 1]) { blob(s * w, H(u) + .32, u * L0, .1, .1, .1, [1, .9, .55], 0, -4.5, 6); const y = H(u); if (y > .7) { const q = u * L0; quad([s * (w + .02), .08, q - .5], [s * (w + .02), .08, q + .5], [s * (w + .02), y * .86, q + .1], [s * (w + .02), y * .86, q], [s, 0, 0], mixC(K.rain ? RAIN7 : K.deck, u), 0, .5); } } } // 옆벽의 불꽃무늬
+    for (let q = 0; q < cols; q++) { const c0 = cols > 1 ? (q / (cols - 1) - .5) * w * 1.25 : 0; for (let k = 0; k < arrows; k++) { const t = (k + .35) / (arrows + .15), d = Math.min(1.1, L0 / arrows * .34), P = (x, y, up) => { const u = Math.min(1, t + y / L0); return [c0 + x, H(u) + up, u * L0]; };
+      for (const s of [-1, 1]) { const nn = [0, 1, -.25]; quad(P(0, d * 1.25, .05), P(s * aw * 1.16, -d * .12, .05), P(s * aw * 1.16, d * .78, .05), P(0, d * 2.15, .05), nn, [.02, .02, .06], 0, 0); quad(P(0, d * 1.35, .07), P(s * aw, d * .08, .07), P(s * aw, d * .66, .07), P(0, d * 1.95, .07), nn, K.arrow, 0, -3.4); } } }
+    const m = Math.max(4, Math.round(w * 2)); for (let i = 0; i < m; i++) for (let j = 0; j < 3; j++) { const x0 = -w + i * 2 * w / m, x1 = x0 + 2 * w / m, y0 = H(1) * j / 3, y1 = H(1) * (j + 1) / 3; quad([x0, y0, L0], [x1, y0, L0], [x1, y1, L0], [x0, y1, L0], [0, 0, 1], i + j & 1 ? K.wall : K.tip, L.paint, .15); }
+    row(-w, w, 1 - .3 / L0, 1, [1, 1, .8], 0, 1.6, .03); if (arch) rampArch(w + .3, arch, L0 * .1, K); if (rocket) for (const s of [-1, 1]) { const z = L0 - .5, x = s * (w + .48 * rocket); cube(x, 0, z, .7 * rocket, H(1) * .7, .7 * rocket, K.wall, L.paint, .1); rocketC(x, H(1) * .7 + .5 * rocket, z, rocket, K.tip); }
+  }
+  MODELS.rampland = () => { // 착지 과녁: 길에 그린 별과 흐르는 고리
+    const R = (r0, r1, n, f) => { for (let k = 0; k < n; k++) { const P = (i, q) => { const a = i / n * TAU; return [Math.sin(a) * q, .035, Math.cos(a) * q]; }, [c0, em] = f(k); quad(P(k, r0), P(k + 1, r0), P(k + 1, r1), P(k, r1), [0, 1, 0], c0, 0, em); } };
+    R(2.45, 2.15, 28, k => [RAIN7[(k >> 2) % 7], .9]); R(2.05, 1.9, 28, () => [[1, .95, .7], -2.4]); for (let i = 0; i < 10; i++) { const P = k => { const a = k / 10 * TAU, q = k % 2 ? .78 : 1.75; return [Math.sin(a) * q, .04, Math.cos(a) * q]; }; quad([0, .04, 0], P(i), P(i + 1), P(i + 1), [0, 1, 0], i % 2 ? [1, .72, .03] : [1, .5, .02], 0, .7); }
+  }; FAR3.rampland = 200;
   for (const type in RAMPS) { // 점프대. z는 시작에서 앞으로, 튀어 오르는 끝까지
     FAR3['ramp_' + type] = 300;
     MODELS['ramp_' + type] = () => {
-      const { len:L, h, w:half, up, col } = RAMPS[type], w = half * 7, H = t => h * up(t) + .03, n = Math.round(L * 1.2), side = [.16, .2, .3];
-      for (let i = 0; i < n; i++) {
-        const a = i / n, b = (i + 1) / n, slope = (H(b) - H(a)) / (L / n), row = (x0, x1, c, e = .15) => quad([x0, H(a), a * L], [x1, H(a), a * L], [x1, H(b), b * L], [x0, H(b), b * L], norm([0, 1, -slope]), c, 0, e);
-        if (type === 'wide') for (let j = 0; j < 8; j++) row(-w + j * w / 4, -w + (j + 1) * w / 4, col[(i >> 1) + j & 1]); else row(-w, w, col[(i >> 1) & 1]); // 넓은 점프대는 체크무늬
-        for (const s of [-1, 1]) {
-          quad([s * w, 0, a * L], [s * w, 0, b * L], [s * w, H(b), b * L], [s * w, H(a), a * L], [s, 0, 0], side, L.paint);
-          tube([s * w, H(a) + .06, a * L], [s * w, H(b) + .06, b * L], .1, .1, type === 'long' ? [.2, .9, 1] : type === 'wave' ? [.5, 1, .3] : [1, .85, .1], 0, 6, 1.5);
-        }
-      }
-      quad([-w, 0, L], [w, 0, L], [w, H(1), L], [-w, H(1), L], [0, 0, 1], side);
-      const rows = type === 'long' ? 4 : type === 'wave' ? 3 : 2; // 앞을 가리키는 화살표
-      for (const c0 of type === 'wide' ? [-w * .62, 0, w * .62] : [0]) for (let k = 0; k < rows; k++) { const t = (k + .5) / (rows + .4), P = (x, d) => { const u = Math.min(1, t + d / L); return [c0 + x, H(u) + .06, u * L]; }; for (const s of [-1, 1]) quad(P(0, 1.2), P(s * 1.15, 0), P(s * 1.15, .65), P(0, 1.85), [0, 1, -.3], type === 'wide' ? [1, .2, .05] : [.03, .08, .4], 0, .6); }
-      if (type === 'kick') for (const s of [-1, 1]) { tube([s * (w + .25), 0, L], [s * (w + .25), h + 1.7, L], .09, .09, METAL, 0, 6); blob(s * (w + .25), h + 1.85, L, .24, .24, .24, [1, .25, .05], 0, 4, 8); quad([s * (w + .25), h + 1.6, L], [s * (w + 1.5), h + 1.3, L], [s * (w + 1.5), h + 1.1, L], [s * (w + .25), h + .8, L], [0, 0, -1], [1, .1, .1], 0, .6); } // 가장 높은 점프대에는 깃발
+      const { len, h, w:half, up } = RAMPS[type], big = type === 'wide', K = RLOOK[type];
+      rampDeck(len, half * 7, t => h * up(t) + .03, K, { cols:big ? 3 : 1, arrows:len > 15 ? 5 : len > 10 ? 4 : 3, aw:big ? 1.05 : 1.2, arch:big ? 5.6 : 5.4, rocket:type === 'kick' ? 1.15 : .8 });
     };
   }
   // ── 제주도 모형 ──
@@ -9256,7 +9281,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
     for (let n = 1; n < zoneAt.length; n++) { put('gantry', A(n), 0, 0); put('lite', A(n) - .25, 0, 5.8, { s:[9.6, 2.4, .2], l:cell(L.label, n + 1), e:.35 }); }
     const F = (PRE_END() + 6) * SL; put('gantry', F, 0, 0); put('lite', F - .3, 0, 5.4, { s:[13, 3, .2], l:cell(L.label, 7), e:.8 }); for (const f of [6 * SL, F]) for (let i = 0; i < 28; i++) for (let j = 0; j < 4; j++) put('box', f + j * .5, -6.75 + i * .5, 0, { s:[.5, .025, .5], c:(i + j) % 2 ? [.02, .02, .02] : [1.4, 1.4, 1.4] });
     if (course.tricks) {
-      segs.forEach((s, i) => { const z = i * SL; if (s.ice && i % 6 === 0) put(course.town === 'splash' ? 'wp_flow' : 'ice', z, 0, 0, { l:-1.25 }); for (const o of s.props) { if (o.kind === 'jelly') put(course.town === 'sleep' ? 'dr_pillow' : course.town === 'splash' ? 'wp_wave' : 'jelly', z, 0, 0, { l:-1.25, c:course.town === 'splash' ? [.16, .62, 1] : hue(mod(i * .0137, 1)) }); else if (o.kind === 'pad') put('pad', z, o.x * 7, .01, { l:-1.25 }); else if (o.kind === 'ramp') { put('ramp_' + o.type, z, o.x * 7, 0, { l:-1.25 }); for (const q of [-1, 1]) { put('lite', z - 22, q * 7.9, 2.3, { s:[2.4, .9, .12], l:cell(L.label2, 4), e:.9 }); put('box', z - 21.9, q * 7.9, .1, { s:[.12, 2.3, .1], c:METAL }); } } else if (o.kind === 'wall') { put('median', z + 1.75, 0, 0, { l:-1.25 }); if (o.nose) { put('nose', z - .3, 0, 0); for (const q of [-1, 1]) { put('lite', z - 26, q * 7.9, 2.3, { s:[2.4, .9, .12], l:cell(L.label2, 5), e:.9 }); put('box', z - 25.9, q * 7.9, .1, { s:[.12, 2.3, .1], c:METAL }); } } } } });
+      segs.forEach((s, i) => { const z = i * SL; if (s.ice && i % 6 === 0) put(course.town === 'splash' ? 'wp_flow' : 'ice', z, 0, 0, { l:-1.25 }); for (const o of s.props) { if (o.kind === 'jelly') put(course.town === 'sleep' ? 'dr_pillow' : course.town === 'splash' ? 'wp_wave' : 'jelly', z, 0, 0, { l:-1.25, c:course.town === 'splash' ? [.16, .62, 1] : hue(mod(i * .0137, 1)) }); else if (o.kind === 'pad') put('pad', z, o.x * 7, .01, { l:-1.25 }); else if (o.kind === 'ramp') { put('ramp_' + o.type, z, o.x * 7, 0, { l:-1.25 }); { const R = RAMPS[o.type], z2 = z + R.len + flightOf(R) * MAX / 285 * .9, n2 = Math.round(z2 / SL); let free = true; for (let q = -7; q < 8; q++) if (segs[n2 + q]?.props.some(v => v.kind === 'wall' || v.kind === 'pad' || v.kind === 'ramp')) free = false; if (free && n2 < segs.length) put('rampland', z2, o.x * 7, 0, { l:-1.25, s:[1.5, 1, 1.9] }); } for (const q of [-1, 1]) { put('lite', z - 22, q * 7.9, 2.3, { s:[2.4, .9, .12], l:cell(L.label2, 4), e:.9 }); put('box', z - 21.9, q * 7.9, .1, { s:[.12, 2.3, .1], c:METAL }); } } else if (o.kind === 'wall') { put('median', z + 1.75, 0, 0, { l:-1.25 }); if (o.nose) { put('nose', z - .3, 0, 0); for (const q of [-1, 1]) { put('lite', z - 26, q * 7.9, 2.3, { s:[2.4, .9, .12], l:cell(L.label2, 5), e:.9 }); put('box', z - 25.9, q * 7.9, .1, { s:[.12, 2.3, .1], c:METAL }); } } } } });
       for (let i = 0; i < segs.length; i += 14) { const k = segs[i].curve; if (Math.abs(k) > 2.7 && !(segs[i].lim < 1.05)) put('chev', i * SL, -Math.sign(k) * 7.55, .1, { s:[Math.sign(k), 1, 1], r:Math.sign(k) * -.25 }); }
     }
     adBoards();
@@ -9343,7 +9368,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
     const S0 = 44, c0 = world(z + 30, 0), lf = E.dir.map(v => -v), lr = norm([lf[2], 0, -lf[0]]), lu = [lf[1] * lr[2] - lf[2] * lr[1], lf[2] * lr[0] - lf[0] * lr[2], lf[0] * lr[1] - lf[1] * lr[0]], tx = 2 * S0 / shadowSize, sn = v => { const d = c0[0] * v[0] + c0[1] * v[1] + c0[2] * v[2]; return Math.round(d / tx) * tx; }, dl = sn(lr), du = sn(lu), df = c0[0] * lf[0] + c0[1] * lf[1] + c0[2] * lf[2];
     const sm = new Float32Array([lr[0] / S0, lu[0] / S0, lf[0] / 150, 0, lr[1] / S0, lu[1] / S0, lf[1] / 150, 0, lr[2] / S0, lu[2] / S0, lf[2] / 150, 0, -dl / S0, -du / S0, -df / 150, 1]);
     const river = waters.find(o => z > o.a - 90 && z < o.b + 40), wet = !!prof(zoneAt.length - 1).wet && z > zoneAt[zoneAt.length - 1] - 90, mirror = fine && (river || wet), refl = mirror && (players.length > 1 || !fbo.mirror || tickN % q0.refl === 0); if (!mirror) fbo.mirror = false;
-    const base = { uVP:vp, uCam:cam, uSun:E.dir, uSunC:E.sun, uZen:E.zen, uHor:E.hor, uAmbG:E.gnd, uFogD:E.fog, uNight:E.night, uTime:T, uExp:E.ex, uSM:sm, uMirror:[0, 0], uCar:[lat, 0, z, 0], uRes:[w, h], uRich:fine ? 1 : 0, uR:r, uU:u, uF:f, uFov:[fx, fy], uFlip:1, uCloud:E.cloud, uGround:E.ground, uSpace:E.space || 0, uTurf:course.town === 'space' ? 1 - E.space : E.turf || 0, uTile:E.tile || 0, uCaus:E.caus || 0, uCity:CITY.has(course.town) ? 1 : 0, uTint:E.tint || [0, 0, 0, 0], uWalk:E.walk || [0, 0, 0, 0], uAur:E.aur || 0, uLava:E.lava || 0, uRain:E.rain || 0, uRing:E.ring || 0, uRingC:ringC, uGone:smooth(40, 400, E.deep || 0), uHill:E.hill ?? 1, uEarth:E.ea ? [...norm(E.ea), E.eR] : [0, 1, 0, 0], uSat:E.sa ? [...norm(E.sa), E.sR] : [0, 1, 0, 0], uLane:lane, uPan:TOWNS[course.town] || course.town === 'space' || course.town === 'jeju' || course.town === 'ever' ? 1 : 2, uSea:course.town === 'safari' ? [.03, .2, .15, .55] : course.town === 'splash' ? [mixN(.02, .01, E.night), mixN(.42, .08, E.night), mixN(.62, .2, E.night), .3] : course.town === 'body' ? [.42, .13, .015, .3] : course.town === 'candy' ? [.085, .03, .011, .3] : course.town === 'busan' ? [mixN(.015, .012, E.night), mixN(.2, .035, E.night), mixN(.27, .07, E.night), mixN(.45, .95, E.night)] : course.town === 'dino' ? [.02, .2, .24, .6] : course.town === 'ever' ? [.03, .2, .17, .5] : course.town === 'jeju' ? E.el > 20 ? [.01, .3, .33, .36] : [.03, .12, .15, .7] : [.015, .05, .06, 1] };
+    const base = { uVP:vp, uCam:cam, uSun:E.dir, uSunC:E.sun, uZen:E.zen, uHor:E.hor, uAmbG:E.gnd, uFogD:E.fog, uNight:E.night, uTime:T, uFlow:$('motion').checked ? T : 0, uExp:E.ex, uSM:sm, uMirror:[0, 0], uCar:[lat, 0, z, 0], uRes:[w, h], uRich:fine ? 1 : 0, uR:r, uU:u, uF:f, uFov:[fx, fy], uFlip:1, uCloud:E.cloud, uGround:E.ground, uSpace:E.space || 0, uTurf:course.town === 'space' ? 1 - E.space : E.turf || 0, uTile:E.tile || 0, uCaus:E.caus || 0, uCity:CITY.has(course.town) ? 1 : 0, uTint:E.tint || [0, 0, 0, 0], uWalk:E.walk || [0, 0, 0, 0], uAur:E.aur || 0, uLava:E.lava || 0, uRain:E.rain || 0, uRing:E.ring || 0, uRingC:ringC, uGone:smooth(40, 400, E.deep || 0), uHill:E.hill ?? 1, uEarth:E.ea ? [...norm(E.ea), E.eR] : [0, 1, 0, 0], uSat:E.sa ? [...norm(E.sa), E.sR] : [0, 1, 0, 0], uLane:lane, uPan:TOWNS[course.town] || course.town === 'space' || course.town === 'jeju' || course.town === 'ever' ? 1 : 2, uSea:course.town === 'safari' ? [.03, .2, .15, .55] : course.town === 'splash' ? [mixN(.02, .01, E.night), mixN(.42, .08, E.night), mixN(.62, .2, E.night), .3] : course.town === 'body' ? [.42, .13, .015, .3] : course.town === 'candy' ? [.085, .03, .011, .3] : course.town === 'busan' ? [mixN(.015, .012, E.night), mixN(.2, .035, E.night), mixN(.27, .07, E.night), mixN(.45, .95, E.night)] : course.town === 'dino' ? [.02, .2, .24, .6] : course.town === 'ever' ? [.03, .2, .17, .5] : course.town === 'jeju' ? E.el > 20 ? [.01, .3, .33, .36] : [.03, .12, .15, .7] : [.015, .05, .06, 1] };
     // 2호선 열차
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST);
     if (Math.abs(mesh.trainZ - z) < 330) { const m = mesh.train, x0 = mod(T * 15 + 60, 330) - 165; m.z = []; const d = []; for (let i = 0; i < 6; i++) { m.z.push(mesh.trainZ); d.push(x0 - i * 19.8, 13.2, mesh.trainZ - 2, Math.PI / 2, 1, 1, 1, -1, 1, 1, 1, 1); } gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); } else mesh.train.z = [];
@@ -9428,6 +9453,8 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
         else if (o.kind === 'boom') { const u = o.how === 'smoke' ? 2 : o.how === 'fly' ? 8 : 6; add(boomPic(o), d, o.x, { y:o.how === 'smoke' ? .5 : 1.2 - u / 2, w:u, h:u }); }
         else { const k = o.kind === 'banana' ? 1.5 : 1.9; blobS(d, o.x, 1.5, .5); if (o.kind === 'missile') add(glowOf('#ff9a3d'), d, o.x, { add:true, y:0, w:4, h:4 }); add(artOf(o.kind, 0, ''), d, o.x, { y:o.kind === 'missile' ? .8 : .02, w:1.5 * k * .8, h:1.5 * k * .8 }); }
       }
+      for (const k of ramps) { const d = k.b * SEG, g = d - p.dist - PZ; if (g < 0 || g > 150 * M) continue; const big = k.type === 'kick' ? 1.15 : .8, fl = 1 + .12 * Math.sin(T * 5 + k.a); for (const s of [-1, 1]) add(glowOf('#ff8a1f'), d - .5 * M, k.x + s * (k.w + .48 * big / 7), { add:true, y:k.h * .7 - .9 * big, w:2.2 * big * fl, h:2.2 * big * fl, a:.5 }); } // 로켓 불빛
+      for (const q of racers()) { const t = clock - (q.party ?? -9); if (!(t >= 0 && t < 1.7)) continue; const me = q === p, far = p.dist + PZ + near(q.dist - p.dist), calm3 = !$('motion').checked; for (let i = 0; i < (me ? calm3 ? 10 : 34 : 10); i++) { const s = i & 1 ? 1 : -1, a = rnd(i * 3.7 + 1), b = rnd(i * 5.1 + 2), vy = 5 + b * 5; add(confetti(i % 7), far + (me ? 2.5 + a * 9 - t * 2 : -1 + a * 3) * M, q.px + s * (.28 + t * (.2 + b * .55)), { y:q.air + .6 + vy * t - 5.2 * t * t, w:.2 + a * .16, h:.3 + b * .14, turn:Math.cos(t * (5 + a * 5) + i), a:clamp((1.7 - t) * 2) }); } } // 색종이
       { // 내 차 그림자는 화면에 놓인 차 밑에 맞춰요
         const seat = carSeat(w, h), cw2 = seat.carW * .8, fv = 1 / Math.tan((h > w * 1.1 ? 33 : 28.5) * Math.PI / 180), n = (-1 + 2 * (seat.lift + cw2 * (touch.matches ? .03 : .1)) / h) / fv, d = (2.735 + .29 * n) / (.105 - .9945 * n), back = (4.7 + p.speed / MAX * .35 + (p.boost > 0 ? Math.min(1, p.boost) * .5 : 0)) * seat.pull;
         blobS(p.dist + PZ + (d - back) * M, p.px, cw2 / (h / 2) / fv * d * 1.6 / (1 + p.air * .25), p.air > 3 ? 0 : .85 / (1 + p.air * .5));
@@ -9460,6 +9487,7 @@ fstage() { // 노천극장 공연 무대. -x 쪽을 봐요. 바닥 높이 2.2m
   }
   choose(store.get('gfx-mode', 'auto'));
   let dangerP; const dangerPic = () => dangerP ??= bake(256, 256, () => { c.fillStyle = '#ff2a1a66'; c.beginPath(); c.arc(128, 128, 118, 0, TAU); c.fill(); c.strokeStyle = '#ffe14f'; c.lineWidth = 14; c.stroke(); c.fillStyle = '#ffffff'; c.fillRect(116, 62, 24, 84); dot(128, 180, 15, '#ffffff'); });
+  const confP = []; const confetti = i => confP[i] ??= bake(32, 48, () => { c.fillStyle = ['#ff3b5c', '#ff9a1f', '#ffe14f', '#3fdc6a', '#2fb8ff', '#8a5cff', '#ff6fd0'][i]; if (i % 3 === 2) { c.beginPath(); c.arc(16, 24, 14, 0, TAU); c.fill(); } else c.fillRect(3, 3, 26, 42); c.fillStyle = '#ffffff50'; c.fillRect(6, 6, 8, 30); });
   let shadePic, ringP; const shade = () => shadePic ??= bake(64, 64, () => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, '#000000d0'); g.addColorStop(.6, '#00000080'); g.addColorStop(1, '#00000000'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const ringPic = () => ringP ??= bake(256, 256, () => { c.fillStyle = '#2f9df088'; c.beginPath(); c.arc(128, 128, 118, 0, TAU); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 10; c.stroke(); });
   const API = { show, hide() { cvs.hidden = true; }, setLevel, choose, get mode() { return mode3; }, ready, thin, tune, load(img) { if (state > 0) picture(img); }, get level() { return level; }, get ads() { return adAt; }, get state() { return state; }, get gl() { return gl; }, finish() { const b = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); } }; return API;
